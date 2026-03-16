@@ -1,0 +1,1287 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster Executive - Rapports d'Affaires</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary-500: #475569;
+            --primary-600: #334155;
+            --accent-red: #DC2626;
+            --accent-red-light: #EF4444;
+            --success-500: #10B981;
+            --success-600: #059669;
+            --warning-500: #F59E0B;
+            --warning-600: #D97706;
+            --error-500: #EF4444;
+            --error-600: #DC2626;
+            --info-500: #3B82F6;
+            --info-600: #2563EB;
+        }
+
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-tertiary: #94A3B8;
+            --border-color: #E2E8F0;
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(255, 255, 255, 0.95);
+            --topbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --footer-bg: #0F172A;
+            --neutral-400: #94A3B8;
+            --neutral-500: #64748B;
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-tertiary: #64748B;
+            --border-color: #334155;
+            --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(30, 41, 59, 0.95);
+            --topbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            --footer-bg: #020617;
+            --neutral-400: #64748B;
+            --neutral-500: #94A3B8;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 0;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0; top: 0;
+            height: 100vh;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .sidebar-header { padding: 0; }
+        .client-banner {
+            background: linear-gradient(135deg, rgba(233, 78, 27, 0.12) 0%, rgba(233, 78, 27, 0.05) 100%);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(233, 78, 27, 0.15);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .marjane-logo { height: 50px; width: auto; }
+        .logo-section {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .logo-icon { font-size: 1.75rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; color: white; }
+        .logo-subtitle { font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); margin-top: 0.125rem; }
+        .nav-menu { flex: 1; padding: 1rem 0; }
+        .nav-section-title {
+            font-size: 0.6875rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1px; color: rgba(255, 255, 255, 0.35);
+            padding: 0.75rem 1.25rem 0.5rem; margin-top: 0.5rem;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.625rem 1.25rem;
+            color: var(--sidebar-text); text-decoration: none;
+            font-size: 0.875rem; font-weight: 500;
+            transition: all 150ms ease;
+            border-left: 3px solid transparent;
+        }
+        .nav-item:hover { background: var(--sidebar-hover); color: white; }
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1); color: white;
+            border-left-color: #F59E0B; font-weight: 600;
+        }
+        .nav-item .material-symbols-outlined { font-size: 1.25rem; opacity: 0.7; }
+        .nav-item.active .material-symbols-outlined { opacity: 1; }
+
+        /* ==================== MAIN ==================== */
+        .main-content {
+            flex: 1; margin-left: 260px;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        /* ==================== TOPBAR ==================== */
+        .topbar {
+            height: 70px; background: var(--topbar-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; position: sticky; top: 0; z-index: 999;
+            box-shadow: var(--topbar-shadow);
+        }
+        .page-title-section h1 {
+            font-size: 1.25rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .page-title-section p { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 0.125rem; }
+        .topbar-center { flex: 1; display: flex; justify-content: center; max-width: 600px; margin: 0 2rem; }
+        .ai-search-container { position: relative; width: 100%; }
+        .search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 1.25rem; color: var(--text-secondary); }
+        .ai-search {
+            width: 100%; padding: 0.625rem 4rem 0.625rem 2.5rem;
+            border: 1px solid var(--border-color); border-radius: 10px;
+            background: var(--bg-tertiary); color: var(--text-primary);
+            font-size: 0.875rem; outline: none; transition: all 200ms ease;
+        }
+        .ai-search:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.15); }
+        .ai-badge {
+            position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            color: white; font-size: 0.6875rem; font-weight: 700;
+            padding: 0.25rem 0.5rem; border-radius: 6px;
+        }
+        .topbar-actions { display: flex; align-items: center; gap: 1rem; }
+        .header-icons { display: flex; align-items: center; gap: 0.5rem; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 10px;
+            border: 1px solid var(--border-color); background: var(--bg-primary);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-secondary);
+            transition: all 150ms ease; position: relative;
+        }
+        .icon-btn:hover { border-color: var(--primary-500); color: var(--primary-500); background: var(--bg-tertiary); }
+        .badge {
+            position: absolute; top: -4px; right: -4px;
+            background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+            color: white; font-size: 0.625rem; font-weight: 700;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--bg-primary);
+        }
+        .language-selector {
+            display: flex; align-items: center; gap: 0.25rem;
+            background: var(--bg-tertiary); border-radius: 8px; padding: 0.25rem;
+        }
+        .lang-option {
+            display: flex; align-items: center; gap: 0.25rem;
+            padding: 0.375rem 0.625rem; border: none; background: transparent;
+            color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600;
+            cursor: pointer; border-radius: 6px; transition: all 150ms ease;
+        }
+        .lang-option.active {
+            background: var(--bg-primary); color: var(--text-primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .user-profile {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding-left: 1rem; border-left: 1px solid var(--border-color);
+        }
+        .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 0.875rem;
+        }
+        .user-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+        .user-role { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* ==================== BREADCRUMB ==================== */
+        .breadcrumb {
+            display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem;
+            color: var(--text-secondary); padding: 0.875rem 2rem;
+            background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color);
+        }
+        .breadcrumb a { color: var(--info-500); text-decoration: none; font-weight: 500; transition: color 150ms ease; }
+        .breadcrumb a:hover { color: var(--info-600); text-decoration: underline; }
+        .breadcrumb-separator { color: var(--neutral-400); font-size: 0.75rem; }
+        .breadcrumb-current { color: var(--text-primary); font-weight: 600; }
+
+        /* ==================== PAGE CONTENT ==================== */
+        .page-content { padding: 2rem; flex: 1; }
+
+        /* Period Selector */
+        .period-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 2rem;
+        }
+        .period-tabs {
+            display: flex; gap: 0.25rem; background: var(--bg-tertiary);
+            border-radius: 10px; padding: 0.25rem;
+        }
+        .period-tab {
+            padding: 0.5rem 1.25rem; border: none; background: transparent;
+            color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600;
+            cursor: pointer; border-radius: 8px; transition: all 150ms ease;
+        }
+        .period-tab.active {
+            background: var(--bg-primary); color: var(--text-primary);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .period-label { font-size: 0.875rem; color: var(--text-secondary); font-weight: 500; }
+        .period-label strong { color: var(--text-primary); }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem; margin-bottom: 2.5rem;
+        }
+        .summary-card {
+            background: var(--card-bg); border-radius: 12px; padding: 1.25rem;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            border-left: 4px solid var(--border-color);
+        }
+        .summary-card.green { border-left-color: var(--success-500); }
+        .summary-card.blue { border-left-color: var(--info-500); }
+        .summary-card.amber { border-left-color: var(--warning-500); }
+        .summary-card.teal { border-left-color: #14B8A6; }
+        .summary-label { font-size: 0.8125rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 0.5rem; }
+        .summary-value { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); }
+        .summary-detail { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.375rem; }
+
+        /* Section Headers */
+        .section-header {
+            font-size: 1.25rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle { font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6; }
+
+        /* ==================== IMPACT STORIES ==================== */
+        .impact-stories { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem; }
+
+        .story-card {
+            background: var(--card-bg); border-radius: 14px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .story-header {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);
+        }
+        .story-title-block h3 {
+            font-size: 1rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .story-meta {
+            display: flex; gap: 1rem; margin-top: 0.375rem;
+            font-size: 0.75rem; color: var(--text-tertiary);
+        }
+        .story-meta span { display: flex; align-items: center; gap: 0.25rem; }
+        .story-meta .material-symbols-outlined { font-size: 0.875rem; }
+        .story-outcome-badge {
+            display: inline-flex; align-items: center; gap: 0.375rem;
+            padding: 0.375rem 0.875rem; border-radius: 999px;
+            font-size: 0.75rem; font-weight: 700;
+        }
+        .story-outcome-badge.resolved {
+            background: rgba(16, 185, 129, 0.1); color: var(--success-500);
+        }
+        .story-outcome-badge.improved {
+            background: rgba(59, 130, 246, 0.1); color: var(--info-500);
+        }
+        .story-outcome-badge.monitoring {
+            background: rgba(245, 158, 11, 0.1); color: var(--warning-500);
+        }
+
+        .story-body { padding: 1.5rem; }
+
+        /* Timeline inside story */
+        .story-timeline {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 1.5rem; margin-bottom: 1.25rem;
+        }
+        .timeline-phase { display: flex; flex-direction: column; gap: 0.75rem; }
+        .phase-label {
+            font-size: 0.6875rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 0.5px; color: var(--text-tertiary);
+            display: flex; align-items: center; gap: 0.375rem;
+        }
+        .phase-label .dot {
+            width: 8px; height: 8px; border-radius: 50%;
+        }
+        .phase-label .dot.red { background: var(--error-500); }
+        .phase-label .dot.green { background: var(--success-500); }
+
+        .phase-metrics { display: flex; flex-direction: column; gap: 0.5rem; }
+        .phase-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.5rem 0.75rem; background: var(--bg-tertiary);
+            border-radius: 8px; font-size: 0.8125rem;
+        }
+        .phase-row-label { color: var(--text-secondary); font-weight: 500; }
+        .phase-row-value { font-weight: 700; }
+        .phase-row-value.bad { color: var(--error-500); }
+        .phase-row-value.good { color: var(--success-500); }
+        .phase-row-value.neutral { color: var(--text-primary); }
+
+        /* Narrative */
+        .story-narrative {
+            font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.7;
+            padding: 1rem 1.25rem; background: var(--bg-secondary);
+            border-radius: 10px; border-left: 3px solid var(--info-500);
+        }
+        .story-narrative strong { color: var(--text-primary); font-weight: 600; }
+        .story-narrative .positive { color: var(--success-600); font-weight: 600; }
+        .story-narrative .negative { color: var(--error-500); font-weight: 600; }
+
+        /* Story footer with action + impact */
+        .story-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 1.5rem; background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+        }
+        .story-action {
+            font-size: 0.8125rem; color: var(--text-secondary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .story-action .material-symbols-outlined { font-size: 1.125rem; color: var(--success-500); }
+        .story-action strong { color: var(--text-primary); }
+        .story-savings {
+            font-size: 0.8125rem; font-weight: 600; color: var(--success-600);
+            display: flex; align-items: center; gap: 0.375rem;
+        }
+        .story-savings .material-symbols-outlined { font-size: 1rem; }
+
+        /* ==================== WEEKLY TABLE ==================== */
+        .weekly-section {
+            background: var(--card-bg); border-radius: 12px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            overflow: hidden; margin-bottom: 2.5rem;
+        }
+        .weekly-header {
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);
+        }
+        .weekly-header h3 {
+            font-size: 1rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .weekly-table { width: 100%; border-collapse: collapse; }
+        .weekly-table th {
+            padding: 0.75rem 1rem; text-align: center; font-size: 0.6875rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-tertiary); background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .weekly-table th:first-child { text-align: left; }
+        .weekly-table td {
+            padding: 0.875rem 1rem; text-align: center;
+            font-size: 0.875rem; border-bottom: 1px solid var(--border-color);
+        }
+        .weekly-table td:first-child {
+            text-align: left; font-weight: 600; color: var(--text-primary);
+        }
+        .weekly-table tr:last-child td { border-bottom: none; }
+        .table-trend { font-size: 0.6875rem; margin-left: 0.25rem; }
+        .table-trend.up { color: var(--success-500); }
+        .table-trend.down { color: var(--error-500); }
+        .week-highlight { background: rgba(16, 185, 129, 0.04); }
+
+        /* ==================== SAVINGS ESTIMATE ==================== */
+        .savings-section {
+            background: var(--card-bg); border-radius: 12px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            padding: 1.5rem; margin-bottom: 2rem;
+        }
+        .savings-header {
+            display: flex; align-items: center; gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+        .savings-header h3 {
+            font-size: 1rem; font-weight: 700; color: var(--text-primary);
+        }
+        .savings-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 1rem; margin-bottom: 1.25rem;
+        }
+        .savings-item {
+            padding: 1rem; background: var(--bg-secondary);
+            border-radius: 10px; text-align: center;
+        }
+        .savings-item-label { font-size: 0.75rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 0.5rem; }
+        .savings-item-value { font-size: 1.25rem; font-weight: 700; color: var(--success-600); }
+        .savings-item-note { font-size: 0.6875rem; color: var(--text-tertiary); margin-top: 0.25rem; }
+        .savings-caveat {
+            font-size: 0.75rem; color: var(--text-tertiary); line-height: 1.6;
+            padding: 0.875rem 1rem; background: var(--bg-tertiary);
+            border-radius: 8px; border-left: 3px solid var(--neutral-400);
+        }
+
+        /* ==================== THEME TOGGLE ==================== */
+        .theme-toggle {
+            position: fixed; right: 2rem; bottom: 2rem;
+            width: 56px; height: 56px; border-radius: 50%;
+            background: var(--card-bg); border: 2px solid var(--border-color);
+            box-shadow: var(--card-shadow), 0 4px 16px rgba(0, 0, 0, 0.15);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1001;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-toggle:hover { transform: scale(1.1) rotate(15deg); }
+        .theme-icon { font-size: 1.5rem; }
+        body[data-theme="light"] .theme-icon.sun { display: block; }
+        body[data-theme="light"] .theme-icon.moon { display: none; }
+        body[data-theme="dark"] .theme-icon.sun { display: none; }
+        body[data-theme="dark"] .theme-icon.moon { display: block; }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--footer-bg);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem; margin-top: auto;
+        }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; }
+        .footer-text { color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; }
+        .footer-branding {
+            display: flex; align-items: center; gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.6); font-size: 0.8125rem; margin-top: 0.25rem;
+        }
+        .footer-branding strong {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; font-weight: 700;
+        }
+        .footer-links { display: flex; gap: 2rem; }
+        .footer-links a { color: rgba(255, 255, 255, 0.7); text-decoration: none; font-size: 0.875rem; transition: color 150ms ease; }
+        .footer-links a:hover { color: white; }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════════ */
+        .workflow-bar { background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem 0.625rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+        .workflow-track { display: flex; align-items: flex-start; min-width: 680px; }
+        .wf-node { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; color: var(--text-tertiary); transition: color 0.2s ease; cursor: pointer; }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+        .wf-node:not(:first-child)::before { content: ''; position: absolute; top: 15px; left: 0; right: 50%; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-node:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 50%; right: 0; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); border: 2.5px solid var(--border-color); z-index: 1; position: relative; transition: all 0.25s ease; }
+        .wf-circle .material-symbols-outlined { font-size: 15px; color: var(--text-tertiary); transition: color 0.2s; }
+        .wf-label { margin-top: 0.3rem; font-size: 0.6875rem; font-weight: 500; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .wf-node.done::before, .wf-node.done::after { background: #10B981; }
+        .wf-node.done .wf-circle { background: #10B981; border-color: #10B981; }
+        .wf-node.done .wf-circle .material-symbols-outlined { color: white; }
+        .wf-node.done .wf-label { color: var(--text-secondary); }
+        .wf-node.active::before { background: linear-gradient(90deg, #10B981, #F59E0B); }
+        .wf-node.active .wf-circle { background: #F59E0B; border-color: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+        .wf-node.active .wf-circle .material-symbols-outlined { color: white; font-weight: 600; }
+        .wf-node.active .wf-label { color: #F59E0B; font-weight: 700; }
+        @keyframes wf-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); } 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); } }
+        .wf-node.active .wf-circle { animation: wf-pulse 2.5s ease-in-out infinite; }
+        @media (max-width: 768px) { .workflow-bar { padding: 0.75rem 1rem 0.5rem; } .workflow-track { min-width: 500px; } .wf-label { display: none; } .wf-circle { width: 28px; height: 28px; } .wf-circle .material-symbols-outlined { font-size: 13px; } .wf-node:not(:first-child)::before { top: 13px; height: 2px; } .wf-node:not(:last-child)::after { top: 13px; height: 2px; } }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1400px) {
+            .summary-grid { grid-template-columns: repeat(2, 1fr); }
+            .savings-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 1200px) {
+            .story-timeline { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-260px); }
+            .main-content { margin-left: 0; }
+            .summary-grid { grid-template-columns: 1fr; }
+            .savings-grid { grid-template-columns: 1fr; }
+            .story-footer { flex-direction: column; gap: 0.75rem; align-items: flex-start; }
+            .theme-toggle { right: 1rem; bottom: 1rem; width: 48px; height: 48px; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+    </button>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                        <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                        <text x="100" y="105" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                        <text x="145" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E94E1B" text-anchor="end">market</text>
+                    </svg>
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍎</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span data-i18n="nav.dashboard">Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span data-i18n="nav.regional">Vue Régionale</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">store</span>
+                    <span data-i18n="nav.stores">Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span data-i18n="nav.critical">Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span data-i18n="nav.managers">Performance Managers</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item active">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span data-i18n="nav.reports">Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span data-i18n="nav.trends">Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span data-i18n="nav.practices">Bonnes Pratiques</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span data-i18n="nav.settings">Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1>
+                        <span class="material-symbols-outlined" style="color: var(--info-500);">assessment</span>
+                        <span data-i18n="page.title">Rapports d'Affaires</span>
+                    </h1>
+                    <p data-i18n="page.subtitle">Impact opérationnel & valeur générée par la vision IA</p>
+                </div>
+                <div class="topbar-center">
+                    <div class="ai-search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" class="ai-search" placeholder="Rechercher intervention, magasin, impact..." data-i18n-placeholder="search.placeholder">
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-btn">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span class="badge">8</span>
+                        </button>
+                        <button class="icon-btn">
+                            <span class="material-symbols-outlined">download</span>
+                        </button>
+                    </div>
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">🇲🇦 FR</button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">🇬🇧 EN</button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">SB</div>
+                        <div>
+                            <div class="user-name">Sofiane B.</div>
+                            <div class="user-role" data-i18n="user.role">Directeur des Opérations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node done" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node done" title="Trier les alertes par priorité">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">filter_list</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node done" title="Analyser les causes racines">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">troubleshoot</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node done" title="Exécuter les actions correctives">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node active" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">assessment</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node" title="Anticiper les tendances futures">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node" title="Évaluer la performance des managers">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">share</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <a href="executive-dashboard.html" data-i18n="breadcrumb.dashboard">Tableau de Bord</a>
+                <span class="breadcrumb-separator">›</span>
+                <span class="breadcrumb-current" data-i18n="breadcrumb.current">Rapports d'Affaires</span>
+            </div>
+
+            <div class="page-content">
+
+                <!-- Period Selector -->
+                <div class="period-bar">
+                    <div class="period-tabs">
+                        <button class="period-tab" data-i18n="period.week">Semaine</button>
+                        <button class="period-tab active" data-i18n="period.month">Mois</button>
+                        <button class="period-tab" data-i18n="period.quarter">Trimestre</button>
+                    </div>
+                    <div class="period-label">
+                        <span data-i18n="period.range">Période :</span>
+                        <strong>1 Fév — 28 Fév 2026</strong>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-grid">
+                    <div class="summary-card green">
+                        <div class="summary-label" data-i18n="sum.interventions">Interventions Déclenchées</div>
+                        <div class="summary-value">38</div>
+                        <div class="summary-detail" data-i18n="sum.interventions.detail">dont 14 critiques, 24 préventives</div>
+                    </div>
+                    <div class="summary-card blue">
+                        <div class="summary-label" data-i18n="sum.response">Temps de Réponse Moyen</div>
+                        <div class="summary-value">47 min</div>
+                        <div class="summary-detail" data-i18n="sum.response.detail">↓ 12 min vs janvier (amélioration 20%)</div>
+                    </div>
+                    <div class="summary-card amber">
+                        <div class="summary-label" data-i18n="sum.recovery">Taux de Rétablissement</div>
+                        <div class="summary-value">89%</div>
+                        <div class="summary-detail" data-i18n="sum.recovery.detail">Métriques revenues au seuil acceptable après action</div>
+                    </div>
+                    <div class="summary-card teal">
+                        <div class="summary-label" data-i18n="sum.savings">Coûts Évités (estimation)</div>
+                        <div class="summary-value">18 – 24k</div>
+                        <div class="summary-detail" data-i18n="sum.savings.detail">MAD — basé sur détections caméra + benchmark retail</div>
+                    </div>
+                </div>
+
+                <!-- Impact Stories Section -->
+                <div class="section-header">
+                    <span class="material-symbols-outlined" style="color: var(--success-500);">auto_stories</span>
+                    <span data-i18n="stories.title">Interventions & Résultats Mesurés</span>
+                </div>
+                <p class="section-subtitle" data-i18n="stories.subtitle">
+                    Chaque intervention ci-dessous a été déclenchée par une détection caméra IA. Les métriques « avant / après » sont vérifiées par le même système de vision — même caméra, même algorithme, même seuils. Les estimations financières restent conservatrices.
+                </p>
+
+                <div class="impact-stories">
+
+                    <!-- ===== STORY 1: Temperature / Fridge Repair ===== -->
+                    <div class="story-card">
+                        <div class="story-header">
+                            <div class="story-title-block">
+                                <h3>
+                                    <span class="material-symbols-outlined" style="color: var(--error-500);">thermostat</span>
+                                    <span data-i18n="s1.title">Incident Réfrigération — Casa Blanca Plage</span>
+                                </h3>
+                                <div class="story-meta">
+                                    <span><span class="material-symbols-outlined">calendar_today</span> 25 – 27 Fév 2026</span>
+                                    <span><span class="material-symbols-outlined">store</span> Casa Blanca - Plage</span>
+                                    <span><span class="material-symbols-outlined">inventory_2</span> Section Fraises</span>
+                                </div>
+                            </div>
+                            <span class="story-outcome-badge resolved">
+                                <span class="material-symbols-outlined" style="font-size: 0.875rem;">check_circle</span>
+                                <span data-i18n="badge.resolved">Résolu</span>
+                            </span>
+                        </div>
+
+                        <div class="story-body">
+                            <div class="story-timeline">
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot red"></span>
+                                        <span data-i18n="phase.before">Avant intervention (25 Fév 14h)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s1.metric.defect">Taux de défauts</span>
+                                            <span class="phase-row-value bad">18.2%</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s1.metric.temp">Température frigo</span>
+                                            <span class="phase-row-value bad">7.2°C</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s1.metric.affected">Stock affecté</span>
+                                            <span class="phase-row-value bad">~89 kg</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot green"></span>
+                                        <span data-i18n="phase.after">Après rétablissement (27 Fév 08h)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s1.metric.defect">Taux de défauts</span>
+                                            <span class="phase-row-value good">4.1%</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s1.metric.temp">Température frigo</span>
+                                            <span class="phase-row-value good">2.8°C</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s1.metric.saved">Stock préservé (nouvel arrivage)</span>
+                                            <span class="phase-row-value good">~62 kg</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="story-narrative" data-i18n="s1.narrative">
+                                Le 25 février à 10h20, le système a détecté une <strong>accélération anormale du taux de défauts</strong> sur la section fraises — passant de 5.2% à 8.7% en 3 heures, un rythme inhabituel. L'alerte température a suivi à 12h45 lorsque le frigo a franchi les 6°C. Le technicien a été dépêché à 14h10 et a identifié une <strong>dégradation du compresseur</strong>. Réparation achevée à 17h30. Le lendemain matin, la température était stable à 2.8°C. Après 48h, les caméras IA ont confirmé un <strong class="positive">retour au taux de défauts de base (4.1%)</strong> — contre une moyenne historique de 3.8% pour cette section. L'arrivage suivant (62 kg) a été intégralement préservé, alors que sans intervention, la trajectoire projetait <strong class="negative">~40 kg de pertes supplémentaires</strong> sur le même arrivage.
+                            </div>
+                        </div>
+
+                        <div class="story-footer">
+                            <div class="story-action">
+                                <span class="material-symbols-outlined">build</span>
+                                <span data-i18n="s1.action"><strong>Action :</strong> Réparation compresseur + recalibrage thermostat</span>
+                            </div>
+                            <div class="story-savings">
+                                <span class="material-symbols-outlined">savings</span>
+                                <span data-i18n="s1.savings">~600 – 930 MAD évités (coût produit)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== STORY 2: Stock Trajectory / Delivery Reschedule ===== -->
+                    <div class="story-card">
+                        <div class="story-header">
+                            <div class="story-title-block">
+                                <h3>
+                                    <span class="material-symbols-outlined" style="color: var(--warning-500);">inventory_2</span>
+                                    <span data-i18n="s2.title">Rupture Stock Évitée — Rabat Centre Ville</span>
+                                </h3>
+                                <div class="story-meta">
+                                    <span><span class="material-symbols-outlined">calendar_today</span> 26 Fév 2026</span>
+                                    <span><span class="material-symbols-outlined">store</span> Rabat - Centre Ville</span>
+                                    <span><span class="material-symbols-outlined">inventory_2</span> Section Bananes</span>
+                                </div>
+                            </div>
+                            <span class="story-outcome-badge resolved">
+                                <span class="material-symbols-outlined" style="font-size: 0.875rem;">check_circle</span>
+                                <span data-i18n="badge.resolved">Résolu</span>
+                            </span>
+                        </div>
+
+                        <div class="story-body">
+                            <div class="story-timeline">
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot red"></span>
+                                        <span data-i18n="s2.phase.before">Alerte prédictive (26 Fév 11h15)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s2.metric.density">Densité rayon</span>
+                                            <span class="phase-row-value bad">68%</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s2.metric.decline">Rythme de déclin</span>
+                                            <span class="phase-row-value bad">-4.5% / heure</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s2.metric.predicted">Rupture projetée</span>
+                                            <span class="phase-row-value bad">~13h00 (rush déjeuner)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot green"></span>
+                                        <span data-i18n="s2.phase.after">Après réappro d'urgence (26 Fév 14h)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s2.metric.density">Densité rayon</span>
+                                            <span class="phase-row-value good">88%</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s2.metric.stockout">Rupture visible client</span>
+                                            <span class="phase-row-value good">Aucune</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s2.metric.coverage">Couverture pic 12h–14h</span>
+                                            <span class="phase-row-value good">Maintenue > 70%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="story-narrative" data-i18n="s2.narrative">
+                                À 11h15, le système a projeté que la <strong>trajectoire de consommation atteindrait le seuil critique de 55% vers 13h00</strong> — en plein rush déjeuner, quand le trafic augmente de 40%. Le responsable section a contacté le fournisseur de secours AgriSOUK à 11h30. La livraison est arrivée à 13h30, soit <strong class="positive">30 minutes après le début du pic</strong> mais avant rupture visible. Le rayon n'est jamais descendu sous 62%. <strong>Changement durable :</strong> suite à cet épisode et à 3 incidents similaires en janvier, le planning de livraison pour Rabat a été décalé de <strong class="positive">08h00 à 11h00</strong>. Depuis ce changement (semaine 9), la densité moyenne à 13h est passée de 68% à 84%.
+                            </div>
+                        </div>
+
+                        <div class="story-footer">
+                            <div class="story-action">
+                                <span class="material-symbols-outlined">local_shipping</span>
+                                <span data-i18n="s2.action"><strong>Action :</strong> Réappro urgence (700 MAD) + planning livraison recalé</span>
+                            </div>
+                            <div class="story-savings">
+                                <span class="material-symbols-outlined">savings</span>
+                                <span data-i18n="s2.savings">~2h de rupture évitées (est. 3 000 – 6 000 MAD)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== STORY 3: Supplier Quality Pattern ===== -->
+                    <div class="story-card">
+                        <div class="story-header">
+                            <div class="story-title-block">
+                                <h3>
+                                    <span class="material-symbols-outlined" style="color: var(--info-500);">local_shipping</span>
+                                    <span data-i18n="s3.title">Tendance Fournisseur — AgriMaroc Fraises</span>
+                                </h3>
+                                <div class="story-meta">
+                                    <span><span class="material-symbols-outlined">calendar_today</span> 15 Jan — 28 Fév 2026</span>
+                                    <span><span class="material-symbols-outlined">store</span> 3 magasins concernés</span>
+                                    <span><span class="material-symbols-outlined">local_shipping</span> Fournisseur AgriMaroc</span>
+                                </div>
+                            </div>
+                            <span class="story-outcome-badge improved">
+                                <span class="material-symbols-outlined" style="font-size: 0.875rem;">trending_up</span>
+                                <span data-i18n="badge.improved">En amélioration</span>
+                            </span>
+                        </div>
+
+                        <div class="story-body">
+                            <div class="story-timeline">
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot red"></span>
+                                        <span data-i18n="s3.phase.before">Période Jan 15 – Fév 10 (avant partage données)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s3.metric.quality">Qualité initiale à réception</span>
+                                            <span class="phase-row-value bad">78% moy.</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s3.metric.incidents">Incidents chaîne du froid</span>
+                                            <span class="phase-row-value bad">3 en 4 semaines</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s3.metric.spoilage">Pertes attribuées (est.)</span>
+                                            <span class="phase-row-value bad">~4 000 MAD / trim.</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot green"></span>
+                                        <span data-i18n="s3.phase.after">Fév 10 – 28 (après partage données IA)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s3.metric.quality">Qualité initiale à réception</span>
+                                            <span class="phase-row-value good">86% moy.</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s3.metric.incidents">Incidents chaîne du froid</span>
+                                            <span class="phase-row-value good">0 en 3 semaines</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s3.metric.note">Note</span>
+                                            <span class="phase-row-value neutral">Suivi 8 sem. requis</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="story-narrative" data-i18n="s3.narrative">
+                                Sur 4 semaines, les caméras IA ont mesuré que la qualité des fraises AgriMaroc à la réception était <strong>systématiquement inférieure</strong> (78%) à celle d'AgriSOUK (93%) et FruitsMaroc (91%). Trois incidents de chaîne du froid ont été détectés — produit arrivant au-dessus de 8°C. Le 10 février, l'équipe achats a <strong>partagé un dossier de données IA</strong> avec le fournisseur : photos horodatées, courbes de dégradation, comparaison avec les performances des autres fournisseurs. Depuis, la qualité mesurée est passée à <strong class="positive">86%</strong> et aucun incident froid n'a été enregistré. <strong>Réserve :</strong> 3 semaines ne suffisent pas à confirmer un changement durable — l'évaluation complète nécessite un <strong>suivi de 8 semaines minimum</strong>. Les données resteront sous surveillance.
+                            </div>
+                        </div>
+
+                        <div class="story-footer">
+                            <div class="story-action">
+                                <span class="material-symbols-outlined">handshake</span>
+                                <span data-i18n="s3.action"><strong>Action :</strong> Partage dossier preuves IA + SLA qualité renégocié</span>
+                            </div>
+                            <div class="story-savings">
+                                <span class="material-symbols-outlined">savings</span>
+                                <span data-i18n="s3.savings">Tendance positive — évaluation à 8 semaines</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ===== STORY 4: Process Adoption / Agadir ===== -->
+                    <div class="story-card">
+                        <div class="story-header">
+                            <div class="story-title-block">
+                                <h3>
+                                    <span class="material-symbols-outlined" style="color: var(--success-500);">emoji_events</span>
+                                    <span data-i18n="s4.title">Adoption Processus — Agadir Founty</span>
+                                </h3>
+                                <div class="story-meta">
+                                    <span><span class="material-symbols-outlined">calendar_today</span> Jan — Fév 2026 (8 semaines)</span>
+                                    <span><span class="material-symbols-outlined">store</span> Agadir - Founty</span>
+                                    <span><span class="material-symbols-outlined">person</span> Manager : Rachid Amine #M4521</span>
+                                </div>
+                            </div>
+                            <span class="story-outcome-badge resolved">
+                                <span class="material-symbols-outlined" style="font-size: 0.875rem;">star</span>
+                                <span data-i18n="badge.best_practice">Bonne Pratique</span>
+                            </span>
+                        </div>
+
+                        <div class="story-body">
+                            <div class="story-timeline">
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot red"></span>
+                                        <span data-i18n="s4.phase.before">Décembre 2025 (avant adoption)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s4.metric.density">Densité moyenne</span>
+                                            <span class="phase-row-value neutral">81%</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s4.metric.empty">Alertes rayons vides / sem.</span>
+                                            <span class="phase-row-value bad">2.3</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s4.metric.response">Temps de réaction moyen</span>
+                                            <span class="phase-row-value neutral">68 min</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="timeline-phase">
+                                    <div class="phase-label">
+                                        <span class="dot green"></span>
+                                        <span data-i18n="s4.phase.after">Février 2026 (après 6 semaines)</span>
+                                    </div>
+                                    <div class="phase-metrics">
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s4.metric.density">Densité moyenne</span>
+                                            <span class="phase-row-value good">96%</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s4.metric.empty">Alertes rayons vides / sem.</span>
+                                            <span class="phase-row-value good">0</span>
+                                        </div>
+                                        <div class="phase-row">
+                                            <span class="phase-row-label" data-i18n="s4.metric.response">Temps de réaction moyen</span>
+                                            <span class="phase-row-value good">22 min</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="story-narrative" data-i18n="s4.narrative">
+                                Le manager Rachid Amine a mis en place un <strong>roulement de réapprovisionnement toutes les 4 heures</strong>, guidé par les lectures de densité IA plutôt que par un planning fixe. Quand la densité descend sous 85%, l'équipe intervient <strong>avant</strong> que le rayon ne paraisse vide aux clients. Résultat sur 6 semaines : la densité est passée de 81% à <strong class="positive">96%</strong>, les alertes rayons vides ont disparu, et le temps de réaction aux alertes est tombé de 68 à <strong class="positive">22 minutes</strong>. Ce n'est pas un effet de seuil — c'est un <strong>changement de culture</strong> : l'équipe utilise activement les données caméra comme outil de travail quotidien. Le processus a été documenté et partagé lors de la réunion régionale du 20 février. <strong>3 magasins</strong> (Casa Maârif, Tanger, Fès) ont entamé l'adoption en semaine 9.
+                            </div>
+                        </div>
+
+                        <div class="story-footer">
+                            <div class="story-action">
+                                <span class="material-symbols-outlined">share</span>
+                                <span data-i18n="s4.action"><strong>Action :</strong> Processus documenté & partagé (3 magasins en adoption)</span>
+                            </div>
+                            <div class="story-savings">
+                                <span class="material-symbols-outlined">savings</span>
+                                <span data-i18n="s4.savings">0 rupture en 6 sem. — meilleure perf. du réseau</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Weekly Performance Table -->
+                <div class="weekly-section">
+                    <div class="weekly-header">
+                        <h3>
+                            <span class="material-symbols-outlined">calendar_month</span>
+                            <span data-i18n="weekly.title">Évolution Hebdomadaire — Février 2026</span>
+                        </h3>
+                    </div>
+                    <table class="weekly-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="wk.col.period">Période</th>
+                                <th data-i18n="wk.col.interventions">Interventions</th>
+                                <th data-i18n="wk.col.response">Temps Réponse</th>
+                                <th data-i18n="wk.col.quality">Qualité Moy.</th>
+                                <th data-i18n="wk.col.density">Densité Moy.</th>
+                                <th data-i18n="wk.col.resolved">Alertes Résolues</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Sem. 5 (3–9 Fév)</td>
+                                <td>12 <span class="table-trend down">↗</span></td>
+                                <td>58 min</td>
+                                <td>84.1%</td>
+                                <td>79%</td>
+                                <td>34 / 38</td>
+                            </tr>
+                            <tr>
+                                <td>Sem. 6 (10–16 Fév)</td>
+                                <td>11</td>
+                                <td>52 min <span class="table-trend up">↓</span></td>
+                                <td>85.8% <span class="table-trend up">↗</span></td>
+                                <td>80%</td>
+                                <td>37 / 41</td>
+                            </tr>
+                            <tr>
+                                <td>Sem. 7 (17–23 Fév)</td>
+                                <td>9 <span class="table-trend up">↓</span></td>
+                                <td>45 min <span class="table-trend up">↓</span></td>
+                                <td>87.2% <span class="table-trend up">↗</span></td>
+                                <td>83% <span class="table-trend up">↗</span></td>
+                                <td>29 / 31</td>
+                            </tr>
+                            <tr class="week-highlight">
+                                <td>Sem. 8 (24–28 Fév)</td>
+                                <td>6 <span class="table-trend up">↓</span></td>
+                                <td>38 min <span class="table-trend up">↓</span></td>
+                                <td>88.9% <span class="table-trend up">↗</span></td>
+                                <td>86% <span class="table-trend up">↗</span></td>
+                                <td>24 / 24</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Savings Estimate -->
+                <div class="savings-section">
+                    <div class="savings-header">
+                        <span class="material-symbols-outlined" style="color: var(--success-500); font-size: 1.5rem;">account_balance</span>
+                        <h3 data-i18n="savings.title">Estimation Conservatrice — Coûts Évités (Février 2026)</h3>
+                    </div>
+                    <div class="savings-grid">
+                        <div class="savings-item">
+                            <div class="savings-item-label" data-i18n="savings.stockout">Prévention Ruptures Stock</div>
+                            <div class="savings-item-value">8 000 – 12 000 MAD</div>
+                            <div class="savings-item-note" data-i18n="savings.stockout.note">~6 ruptures évitées × 1 500 – 2 000 MAD moy.</div>
+                        </div>
+                        <div class="savings-item">
+                            <div class="savings-item-label" data-i18n="savings.spoilage">Réduction Pertes Produit</div>
+                            <div class="savings-item-value">4 000 – 6 000 MAD</div>
+                            <div class="savings-item-note" data-i18n="savings.spoilage.note">Interventions frigo + isolement stock contaminé</div>
+                        </div>
+                        <div class="savings-item">
+                            <div class="savings-item-label" data-i18n="savings.process">Gains Processus (Agadir)</div>
+                            <div class="savings-item-value">3 000 – 5 000 MAD</div>
+                            <div class="savings-item-note" data-i18n="savings.process.note">0 rupture × 6 sem. — estimation section fruits</div>
+                        </div>
+                    </div>
+                    <div class="savings-caveat" data-i18n="savings.caveat">
+                        Ces estimations sont basées sur les détections caméra IA croisées avec des benchmarks retail (revenus section, coûts unitaires). Elles ne sont pas vérifiées contre les données POS ou comptables. En Phase 2, la corrélation avec les ventes réelles permettra de remplacer ces fourchettes par des mesures exactes. Nous préférons sous-estimer que surpromettre.
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div>
+                        <div class="footer-text" data-i18n="footer.copyright">© 2026 FruitMaster AI - Executive Suite</div>
+                        <div class="footer-branding">
+                            <span data-i18n="footer.poweredby">Propulsé par</span>
+                            <strong>Azure AI Vision</strong>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" data-i18n="footer.support">Support</a>
+                        <a href="#" data-i18n="footer.documentation">Documentation</a>
+                        <a href="#" data-i18n="footer.privacy">Confidentialité</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const translations = {
+            fr: {
+                'page.title': 'Rapports d\'Affaires',
+                'page.subtitle': 'Impact opérationnel & valeur générée par la vision IA',
+                'search.placeholder': 'Rechercher intervention, magasin, impact...',
+                'user.role': 'Directeur des Opérations',
+                'breadcrumb.dashboard': 'Tableau de Bord',
+                'breadcrumb.current': 'Rapports d\'Affaires',
+                'nav.overview': 'Vue d\'ensemble', 'nav.dashboard': 'Tableau de Bord', 'nav.regional': 'Vue Régionale',
+                'nav.operations': 'Opérations', 'nav.stores': 'Performance Magasins', 'nav.critical': 'Alertes Critiques',
+                'nav.alerts_mgmt': 'Gestion des Alertes', 'nav.managers': 'Performance Managers',
+                'nav.insights': 'Analyses', 'nav.reports': 'Rapports d\'Affaires', 'nav.trends': 'Tendances & Prévisions', 'nav.practices': 'Bonnes Pratiques',
+                'nav.system': 'Système', 'nav.settings': 'Paramètres',
+                'period.week': 'Semaine', 'period.month': 'Mois', 'period.quarter': 'Trimestre',
+                'period.range': 'Période :',
+                'sum.interventions': 'Interventions Déclenchées', 'sum.interventions.detail': 'dont 14 critiques, 24 préventives',
+                'sum.response': 'Temps de Réponse Moyen', 'sum.response.detail': '↓ 12 min vs janvier (amélioration 20%)',
+                'sum.recovery': 'Taux de Rétablissement', 'sum.recovery.detail': 'Métriques revenues au seuil acceptable après action',
+                'sum.savings': 'Coûts Évités (estimation)', 'sum.savings.detail': 'MAD — basé sur détections caméra + benchmark retail',
+                'stories.title': 'Interventions & Résultats Mesurés',
+                'stories.subtitle': 'Chaque intervention ci-dessous a été déclenchée par une détection caméra IA. Les métriques « avant / après » sont vérifiées par le même système de vision — même caméra, même algorithme, même seuils. Les estimations financières restent conservatrices.',
+                'badge.resolved': 'Résolu', 'badge.improved': 'En amélioration', 'badge.best_practice': 'Bonne Pratique',
+                's1.title': 'Incident Réfrigération — Casa Blanca Plage',
+                's2.title': 'Rupture Stock Évitée — Rabat Centre Ville',
+                's3.title': 'Tendance Fournisseur — AgriMaroc Fraises',
+                's4.title': 'Adoption Processus — Agadir Founty',
+                'weekly.title': 'Évolution Hebdomadaire — Février 2026',
+                'savings.title': 'Estimation Conservatrice — Coûts Évités (Février 2026)',
+                'savings.stockout': 'Prévention Ruptures Stock',
+                'savings.spoilage': 'Réduction Pertes Produit',
+                'savings.process': 'Gains Processus (Agadir)',
+                'savings.caveat': 'Ces estimations sont basées sur les détections caméra IA croisées avec des benchmarks retail (revenus section, coûts unitaires). Elles ne sont pas vérifiées contre les données POS ou comptables. En Phase 2, la corrélation avec les ventes réelles permettra de remplacer ces fourchettes par des mesures exactes. Nous préférons sous-estimer que surpromettre.',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite',
+                'footer.poweredby': 'Propulsé par', 'footer.support': 'Support',
+                'footer.documentation': 'Documentation', 'footer.privacy': 'Confidentialité',
+                'wf.detect': 'Détecter', 'wf.triage': 'Trier', 'wf.diagnose': 'Diagnostiquer', 'wf.act': 'Agir', 'wf.measure': 'Mesurer', 'wf.predict': 'Prédire', 'wf.accountable': 'Responsabiliser', 'wf.propagate': 'Propager'
+            },
+            en: {
+                'page.title': 'Business Reports',
+                'page.subtitle': 'Operational impact & value generated by AI vision',
+                'search.placeholder': 'Search intervention, store, impact...',
+                'user.role': 'Chief Operations Officer',
+                'breadcrumb.dashboard': 'Dashboard',
+                'breadcrumb.current': 'Business Reports',
+                'nav.overview': 'Overview', 'nav.dashboard': 'Dashboard', 'nav.regional': 'Regional View',
+                'nav.operations': 'Operations', 'nav.stores': 'Store Performance', 'nav.critical': 'Critical Alerts',
+                'nav.alerts_mgmt': 'Alert Management', 'nav.managers': 'Manager Performance',
+                'nav.insights': 'Insights', 'nav.reports': 'Business Reports', 'nav.trends': 'Trends & Forecasts', 'nav.practices': 'Best Practices',
+                'nav.system': 'System', 'nav.settings': 'Settings',
+                'period.week': 'Week', 'period.month': 'Month', 'period.quarter': 'Quarter',
+                'period.range': 'Period:',
+                'sum.interventions': 'Interventions Triggered', 'sum.interventions.detail': 'incl. 14 critical, 24 preventive',
+                'sum.response': 'Average Response Time', 'sum.response.detail': '↓ 12 min vs January (20% improvement)',
+                'sum.recovery': 'Recovery Rate', 'sum.recovery.detail': 'Metrics returned to acceptable threshold after action',
+                'sum.savings': 'Estimated Costs Avoided', 'sum.savings.detail': 'MAD — based on camera detections + retail benchmarks',
+                'stories.title': 'Interventions & Measured Outcomes',
+                'stories.subtitle': 'Each intervention below was triggered by an AI camera detection. The "before / after" metrics are verified by the same vision system — same camera, same algorithm, same thresholds. Financial estimates remain conservative.',
+                'badge.resolved': 'Resolved', 'badge.improved': 'Improving', 'badge.best_practice': 'Best Practice',
+                's1.title': 'Refrigeration Incident — Casa Blanca Beach',
+                's2.title': 'Stock-Out Prevented — Rabat Centre Ville',
+                's3.title': 'Supplier Trend — AgriMaroc Strawberries',
+                's4.title': 'Process Adoption — Agadir Founty',
+                'weekly.title': 'Weekly Progression — February 2026',
+                'savings.title': 'Conservative Estimate — Costs Avoided (February 2026)',
+                'savings.stockout': 'Stock-Out Prevention',
+                'savings.spoilage': 'Product Loss Reduction',
+                'savings.process': 'Process Efficiency Gains (Agadir)',
+                'savings.caveat': 'These estimates are based on AI camera detections cross-referenced with retail benchmarks (section revenue, unit costs). They are not verified against POS or accounting data. In Phase 2, correlation with actual sales data will replace these ranges with exact measurements. We prefer to underestimate rather than overpromise.',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite',
+                'footer.poweredby': 'Powered by', 'footer.support': 'Support',
+                'footer.documentation': 'Documentation', 'footer.privacy': 'Privacy',
+                'wf.detect': 'Detect', 'wf.triage': 'Triage', 'wf.diagnose': 'Diagnose', 'wf.act': 'Act', 'wf.measure': 'Measure', 'wf.predict': 'Predict', 'wf.accountable': 'Accountability', 'wf.propagate': 'Propagate'
+            }
+        };
+
+        function switchLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+            });
+            const search = document.querySelector('.ai-search');
+            if (search && translations[lang]['search.placeholder']) search.placeholder = translations[lang]['search.placeholder'];
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+        }
+
+        function detectLanguage() {
+            const saved = localStorage.getItem('preferredLanguage');
+            if (saved) return saved;
+            return (navigator.language || '').startsWith('fr') ? 'fr' : 'en';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => switchLanguage(detectLanguage()));
+
+        // Period tabs
+        document.querySelectorAll('.period-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+    </script>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const newTheme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+        (function() {
+            document.body.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+        })();
+    </script>
+</body>
+</html>

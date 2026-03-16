@@ -1,0 +1,19 @@
+<!-- Dev Quality Scenario Toggle — visible only in MSW mode (guarded by parent *ngIf) -->
+<button
+  class="dev-quality-toggle"
+  [class.state-crisis]="scenario() === 'crisis'"
+  [class.state-triggered]="scenario() === 'triggered'"
+  [class.state-resolved]="scenario() === 'resolved'"
+  (click)="toggle()"
+  [title]="'DEV · Scénario qualité : ' + scenario()">
+
+  <!-- Quality icon — changes per state -->
+  <span class="material-symbols-outlined quality-icon">
+    <ng-container *ngIf="scenario() === 'crisis'">science</ng-container>
+    <ng-container *ngIf="scenario() === 'triggered'">pending</ng-container>
+    <ng-container *ngIf="scenario() === 'resolved'">verified</ng-container>
+  </span>
+
+  <!-- State dot indicator (bottom-right of circle) -->
+  <span class="state-dot"></span>
+</button>

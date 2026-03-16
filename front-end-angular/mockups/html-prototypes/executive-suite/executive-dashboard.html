@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Executive Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    
+    <!-- Leaflet CSS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Apache ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --primary-600: #0063B1;
+            --success-500: #10B981;
+            --success-600: #059669;
+            --warning-500: #F59E0B;
+            --warning-600: #D97706;
+            --error-500: #EF4444;
+            --error-600: #DC2626;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        /* Theme Variables */
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --border-color: #E2E8F0;
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-tertiary: #94A3B8;
+            --border-color: #334155;
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+            --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --footer-bg: linear-gradient(135deg, #020617 0%, #0F172A 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Default to light theme */
+        body {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --border-color: #E2E8F0;
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 0;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ==================== EXECUTIVE SIDEBAR ==================== */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0;
+        }
+
+        .client-banner {
+            background: linear-gradient(135deg, rgba(233, 78, 27, 0.12) 0%, rgba(233, 78, 27, 0.05) 100%);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(233, 78, 27, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .marjane-logo {
+            height: 50px;
+            width: auto;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: white;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.125rem;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        .nav-section-title {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.35);
+            padding: 0.75rem 1.25rem 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 1.25rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 150ms ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: #F59E0B;
+            font-weight: 600;
+        }
+
+        .nav-item .material-symbols-outlined {
+            font-size: 1.25rem;
+            opacity: 0.7;
+        }
+
+        .nav-item.active .material-symbols-outlined {
+            opacity: 1;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: 70px;
+            background: var(--topbar-bg);
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+            backdrop-filter: blur(8px);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .topbar-center {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+        }
+
+        .ai-search-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .ai-search {
+            width: 100%;
+            padding: 0.625rem 1rem 0.625rem 2.75rem;
+            border: 1.5px solid var(--neutral-300);
+            border-radius: 10px;
+            font-size: 0.875rem;
+            color: var(--neutral-900);
+            background: var(--neutral-50);
+            transition: all 200ms ease;
+        }
+
+        .ai-search:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        .ai-search::placeholder {
+            color: var(--neutral-500);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-500);
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        .ai-badge {
+            position: absolute;
+            right: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-button {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--neutral-50);
+            border: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            color: var(--neutral-600);
+        }
+
+        .icon-button:hover {
+            background: var(--neutral-100);
+            border-color: var(--neutral-300);
+            color: var(--neutral-900);
+        }
+
+        .icon-button .material-symbols-outlined {
+            font-size: 22px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 700;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+            border: 2px solid white;
+        }
+
+        .page-title-section h1 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 700;
+        }
+
+        .page-title-section p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            font-weight: 500;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .language-selector {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 0.25rem;
+            gap: 0.25rem;
+            transition: background 0.3s ease;
+        }
+
+        .lang-option {
+            padding: 0.375rem 0.875rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--neutral-600);
+            cursor: pointer;
+            transition: all 150ms ease;
+            border: none;
+            background: transparent;
+        }
+
+        .lang-option:hover {
+            color: var(--neutral-900);
+        }
+
+        .lang-option.active {
+            background: white;
+            color: var(--primary-500);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--neutral-50);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .user-profile:hover {
+            background: var(--neutral-100);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--neutral-900);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        /* Alert Banner */
+        .alert-banner {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(220, 38, 38, 0.04) 100%);
+            border: 2px solid rgba(220, 38, 38, 0.15);
+            border-left: 4px solid var(--error-500);
+            padding: 1rem 1.5rem;
+            border-radius: 14px;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-banner .material-symbols-outlined {
+            font-size: 28px;
+            color: var(--error-500);
+            flex-shrink: 0;
+        }
+
+        .alert-content {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            flex: 1;
+        }
+
+        .alert-content h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .alert-content p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .alert-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-alert {
+            padding: 0.5rem 1.25rem;
+            border: 1px solid var(--border-color);
+            background: white;
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 150ms ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-alert:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .btn-alert-primary {
+            padding: 0.5rem 1.25rem;
+            background: var(--error-500);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 150ms ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-alert-primary:hover {
+            background: var(--error-600);
+            transform: translateY(-1px);
+        }
+
+        /* KPI Summary Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            border-left: 4px solid var(--border-color);
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(8px);
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            border-color: rgba(148, 163, 184, 0.4);
+        }
+
+        .kpi-link-hint {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            opacity: 0;
+            transform: translateX(-4px);
+            transition: all 200ms ease;
+        }
+
+        .kpi-link-hint .material-symbols-outlined {
+            font-size: 0.875rem;
+        }
+
+        .kpi-card:hover .kpi-link-hint {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .kpi-card.success {
+            border-left-color: var(--success-500);
+        }
+
+        .kpi-card.warning {
+            border-left-color: var(--warning-500);
+        }
+
+        .kpi-card.error {
+            border-left-color: var(--error-500);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .kpi-icon {
+            font-size: 24px;
+            color: var(--neutral-400);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .kpi-trend.up {
+            color: var(--success-500);
+        }
+
+        .kpi-trend.down {
+            color: var(--error-500);
+        }
+
+        /* Map Section */
+        .map-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .section-subtitle {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            margin-top: 0.25rem;
+        }
+
+        #map {
+            height: 450px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--neutral-50);
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.excellent {
+            background: var(--success-500);
+        }
+
+        .legend-color.good {
+            background: #10B981;
+        }
+
+        .legend-color.attention {
+            background: var(--warning-500);
+        }
+
+        .legend-color.critical {
+            background: var(--error-500);
+        }
+
+        .legend-label {
+            font-size: 0.875rem;
+            color: var(--neutral-700);
+            font-weight: 500;
+        }
+
+        /* Store Cards Grid */
+        .stores-section {
+            margin-bottom: 2rem;
+        }
+
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .store-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 200ms ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .store-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary-500);
+        }
+
+        .store-card.critical {
+            border-left: 4px solid var(--error-500);
+        }
+
+        .store-card.warning {
+            border-left: 4px solid var(--warning-500);
+        }
+
+        .store-card.success {
+            border-left: 4px solid var(--success-500);
+        }
+
+        .store-header {
+            padding: 1.5rem;
+            background: var(--neutral-50);
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .store-location {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .store-manager {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+        }
+
+        .manager-code {
+            background: var(--neutral-200);
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+        }
+
+        .store-body {
+            padding: 1.5rem;
+        }
+
+        .issue-section {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .issue-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .issue-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .issue-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--neutral-900);
+        }
+
+        .issue-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .issue-badge.critical {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.12) 0%, rgba(239, 68, 68, 0.08) 100%);
+            color: #DC2626;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.08);
+        }
+
+        .issue-badge.warning {
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.12) 0%, rgba(245, 158, 11, 0.08) 100%);
+            color: #D97706;
+            border: 1px solid rgba(217, 119, 6, 0.2);
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+        }
+
+        .issue-badge.success {
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.12) 0%, rgba(16, 185, 129, 0.08) 100%);
+            color: #059669;
+            border: 1px solid rgba(5, 150, 105, 0.2);
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.08);
+        }
+
+        .issue-metrics {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .metric-icon {
+            font-size: 18px;
+        }
+
+        .metric-value {
+            font-weight: 600;
+            color: var(--neutral-900);
+        }
+
+        .issue-description {
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+            line-height: 1.5;
+        }
+
+        .issue-timeline {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: var(--neutral-50);
+            border-radius: 6px;
+            font-size: 0.8125rem;
+            color: var(--neutral-600);
+        }
+
+        .action-needed {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(239, 68, 68, 0.04) 100%);
+            border-radius: 10px;
+            border-left: 3px solid var(--error-500);
+            border: 1px solid rgba(220, 38, 38, 0.15);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .action-needed .material-symbols-outlined {
+            color: var(--error-500);
+        }
+
+        .action-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--error-600);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--footer-bg);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem;
+            margin-top: auto;
+            transition: background 0.3s ease;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.875rem;
+        }
+
+        .footer-branding {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8125rem;
+        }
+
+        .footer-branding strong {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 150ms ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            right: 2rem;
+            bottom: 2rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            box-shadow: var(--card-shadow), 0 4px 16px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(12px);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: var(--card-shadow), 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95) rotate(0deg);
+        }
+
+        .theme-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        body[data-theme="light"] .theme-icon.sun {
+            display: block;
+        }
+
+        body[data-theme="light"] .theme-icon.moon {
+            display: none;
+        }
+
+        body[data-theme="dark"] .theme-icon.sun {
+            display: none;
+        }
+
+        body[data-theme="dark"] .theme-icon.moon {
+            display: block;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════ */
+        .workflow-bar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem 0.625rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+
+        .workflow-track {
+            display: flex;
+            align-items: flex-start;
+            min-width: 680px;
+        }
+
+        /* ── Individual Node ── */
+        .wf-node {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            text-decoration: none;
+            color: var(--text-tertiary);
+            transition: color 0.2s ease;
+            cursor: pointer;
+        }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+
+        /* ── Wire between nodes ── */
+        .wf-node:not(:first-child)::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 50%;
+            height: 3px;
+            background: var(--border-color);
+            border-radius: 2px;
+            z-index: 0;
+        }
+        .wf-node:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            right: 0;
+            height: 3px;
+            background: var(--border-color);
+            border-radius: 2px;
+            z-index: 0;
+        }
+
+        /* ── Circle / Node hub ── */
+        .wf-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+            border: 2.5px solid var(--border-color);
+            z-index: 1;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+        .wf-circle .material-symbols-outlined {
+            font-size: 15px;
+            color: var(--text-tertiary);
+            transition: color 0.2s;
+        }
+
+        /* ── Label ── */
+        .wf-label {
+            margin-top: 0.3rem;
+            font-size: 0.6875rem;
+            font-weight: 500;
+            text-align: center;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        /* ═══ STATE: Done (completed steps — before active) ═══ */
+        .wf-node.done::before,
+        .wf-node.done::after {
+            background: #10B981;
+        }
+        .wf-node.done .wf-circle {
+            background: #10B981;
+            border-color: #10B981;
+        }
+        .wf-node.done .wf-circle .material-symbols-outlined {
+            color: white;
+        }
+        .wf-node.done .wf-label {
+            color: var(--text-secondary);
+        }
+
+        /* ═══ STATE: Active (current step) ═══ */
+        .wf-node.active::before {
+            background: linear-gradient(90deg, #10B981, #F59E0B);
+        }
+        .wf-node.active .wf-circle {
+            background: #F59E0B;
+            border-color: #F59E0B;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12);
+        }
+        .wf-node.active .wf-circle .material-symbols-outlined {
+            color: white;
+            font-weight: 600;
+        }
+        .wf-node.active .wf-label {
+            color: #F59E0B;
+            font-weight: 700;
+        }
+
+        /* Pulse animation on active node */
+        @keyframes wf-pulse {
+            0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+            50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); }
+        }
+        .wf-node.active .wf-circle {
+            animation: wf-pulse 2.5s ease-in-out infinite;
+        }
+
+        /* ═══ Responsive ═══ */
+        @media (max-width: 768px) {
+            .workflow-bar { padding: 0.75rem 1rem 0.5rem; }
+            .workflow-track { min-width: 500px; }
+            .wf-label { display: none; }
+            .wf-circle { width: 28px; height: 28px; }
+            .wf-circle .material-symbols-outlined { font-size: 13px; }
+            .wf-node:not(:first-child)::before { top: 13px; height: 2px; }
+            .wf-node:not(:last-child)::after { top: 13px; height: 2px; }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stores-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .theme-toggle {
+                right: 1rem;
+                bottom: 1rem;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+    </button>
+
+    <div class="app-container">
+        <!-- Business Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Circle -->
+                        <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                        <!-- M shape body -->
+                        <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                        <!-- Text: marjane -->
+                        <text x="100" y="105" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                        <!-- Text: market -->
+                        <text x="145" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E94E1B" text-anchor="end">market</text>
+                    </svg>
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍎</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item active">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span data-i18n="nav.dashboard">Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span data-i18n="nav.regional">Vue Régionale</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">store</span>
+                    <span data-i18n="nav.stores">Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span data-i18n="nav.critical">Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span data-i18n="nav.managers">Performance Managers</span>
+                </a>
+
+                <div class="nav-section-title">ENTRÉE DONNÉES</div>
+                <a href="upload-video.html" class="nav-item">
+                    <span class="material-symbols-outlined">videocam</span>
+                    <span>Upload vidéo & Détection IA</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span data-i18n="nav.reports">Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span data-i18n="nav.trends">Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span data-i18n="nav.practices">Bonnes Pratiques</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span data-i18n="nav.settings">Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1 data-i18n="dashboard.title">Tableau de Bord Exécutif</h1>
+                    <p data-i18n="dashboard.subtitle">Aperçu en temps réel de vos opérations de qualité des fruits à travers le Maroc</p>
+                </div>
+                
+                <div class="topbar-center">
+                    <div class="ai-search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" class="ai-search" placeholder="Rechercher magasins, produits, alertes... (Recherche IA activée)" data-i18n-placeholder="search.placeholder">
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+                
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-button" title="Notifications">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <button class="icon-button" title="Messages">
+                            <span class="material-symbols-outlined">mail</span>
+                            <span class="notification-badge">7</span>
+                        </button>
+                        <button class="icon-button" title="Tâches">
+                            <span class="material-symbols-outlined">task_alt</span>
+                        </button>
+                    </div>
+                    
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">
+                            <span>🇫🇷</span> FR
+                        </button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">
+                            <span>🇬🇧</span> EN
+                        </button>
+                    </div>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">KA</div>
+                        <div class="user-info">
+                            <div class="user-name">Karim Alami</div>
+                            <div class="user-role" data-i18n="user.role">Directeur des Opérations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node active" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node" title="Trier les alertes par priorité">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">filter_list</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node" title="Analyser les causes racines">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">troubleshoot</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node" title="Exécuter les actions correctives">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">assessment</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node" title="Anticiper les tendances futures">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node" title="Évaluer la performance des managers">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">share</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Critical Alert Banner (updated from BFF store-status-summary) -->
+                <div class="alert-banner" id="alertBanner">
+                    <div class="alert-content">
+                        <span class="material-symbols-outlined">warning</span>
+                        <div>
+                            <h3 id="alertBannerTitle" data-i18n="alert.title">2 Problèmes Critiques Nécessitent une Attention Immédiate</h3>
+                            <p id="alertBannerDesc" data-i18n="alert.description">Rabat Centre-ville : Niveau de stock bas • Casa Blanca Plage : Taux de pourriture élevé</p>
+                        </div>
+                    </div>
+                    <div class="alert-actions">
+                        <a href="critical-issues.html" class="btn-alert-primary" data-i18n="alert.button">🚨 Voir les Problèmes</a>
+                        <a href="critical-issues.html" class="btn-alert" data-i18n="alert.dismiss">Ignorer</a>
+                    </div>
+                </div>
+
+                <!-- Upload vidéo — accès direct à l'interface d'upload -->
+                <div class="upload-cta-card" style="margin-bottom: 1.5rem;">
+                    <a href="upload-video.html" class="upload-cta-link">
+                        <span class="material-symbols-outlined upload-cta-icon">videocam</span>
+                        <div class="upload-cta-text">
+                            <strong>Upload vidéo & Détection IA</strong>
+                            <span>Déposez une vidéo pour l'analyse qualité et rayon → Azure AI Search → MongoDB</span>
+                        </div>
+                        <span class="material-symbols-outlined upload-cta-arrow">arrow_forward</span>
+                    </a>
+                </div>
+                <style>
+                    .upload-cta-card { background: linear-gradient(135deg, #0078D4 0%, #0063B1 100%); border-radius: 12px; padding: 0; overflow: hidden; box-shadow: 0 4px 14px rgba(0,120,212,0.25); }
+                    .upload-cta-link { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 1.5rem; color: white; text-decoration: none; transition: opacity 0.2s; }
+                    .upload-cta-link:hover { opacity: 0.95; }
+                    .upload-cta-icon { font-size: 2.5rem; opacity: 0.95; }
+                    .upload-cta-text { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; }
+                    .upload-cta-text strong { font-size: 1.125rem; }
+                    .upload-cta-text span { font-size: 0.875rem; opacity: 0.9; }
+                    .upload-cta-arrow { font-size: 1.5rem; opacity: 0.9; }
+                </style>
+
+                <!-- KPI Summary -->
+                <div class="kpi-grid">
+                    <a href="quality-breakdown.html" class="kpi-card success">
+                        <div class="kpi-header">
+                            <div class="kpi-label" data-i18n="kpi.overall">Qualité Globale</div>
+                            <span class="material-symbols-outlined kpi-icon">eco</span>
+                        </div>
+                        <div class="kpi-value">87.3%</div>
+                        <div class="kpi-trend up">
+                            <span>↗</span>
+                            <span data-i18n="kpi.overall.trend">+2.4% par rapport à la semaine dernière</span>
+                        </div>
+                        <div class="kpi-link-hint">
+                            <span data-i18n="kpi.link.quality">Qualité par magasin</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </div>
+                    </a>
+
+                    <a href="critical-issues.html" class="kpi-card warning">
+                        <div class="kpi-header">
+                            <div class="kpi-label" data-i18n="kpi.stores">Magasins Nécessitant Attention</div>
+                            <span class="material-symbols-outlined kpi-icon">store</span>
+                        </div>
+                        <div class="kpi-value" id="kpiStoresValue">2 / 8</div>
+                        <div class="kpi-trend down">
+                            <span>↘</span>
+                            <span data-i18n="kpi.stores.trend">Problèmes critiques détectés</span>
+                        </div>
+                        <div class="kpi-link-hint">
+                            <span data-i18n="kpi.link.critical">Voir alertes critiques</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </div>
+                    </a>
+
+                    <a href="stock-breakdown.html" class="kpi-card success">
+                        <div class="kpi-header">
+                            <div class="kpi-label" data-i18n="kpi.stock">Disponibilité Stock</div>
+                            <span class="material-symbols-outlined kpi-icon">inventory_2</span>
+                        </div>
+                        <div class="kpi-value">82%</div>
+                        <div class="kpi-trend up">
+                            <span>↗</span>
+                            <span data-i18n="kpi.stock.trend">Au-dessus du seuil cible</span>
+                        </div>
+                        <div class="kpi-link-hint">
+                            <span data-i18n="kpi.link.stock">Stock par magasin</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </div>
+                    </a>
+
+                    <a href="quality-breakdown.html" class="kpi-card error">
+                        <div class="kpi-header">
+                            <div class="kpi-label" data-i18n="kpi.spoilage">Taux de Pourriture</div>
+                            <span class="material-symbols-outlined kpi-icon">dangerous</span>
+                        </div>
+                        <div class="kpi-value">6.2%</div>
+                        <div class="kpi-trend down">
+                            <span>↗</span>
+                            <span data-i18n="kpi.spoilage.trend">+1.8% nécessite action</span>
+                        </div>
+                        <div class="kpi-link-hint">
+                            <span data-i18n="kpi.link.spoilage">Qualité par magasin</span>
+                            <span class="material-symbols-outlined">arrow_forward</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Interactive Map -->
+                <div class="map-section">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title" data-i18n="map.title">Emplacements & Performance des Magasins</div>
+                            <div class="section-subtitle" data-i18n="map.subtitle">Cliquez sur les marqueurs pour voir les informations détaillées</div>
+                        </div>
+                    </div>
+                    <div id="map"></div>
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-color excellent"></div>
+                            <span class="legend-label" data-i18n="legend.excellent">Excellent (>90%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color good"></div>
+                            <span class="legend-label" data-i18n="legend.good">Bon (80-90%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color attention"></div>
+                            <span class="legend-label" data-i18n="legend.attention">Attention (70-80%)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color critical"></div>
+                            <span class="legend-label" data-i18n="legend.critical">Critique (<70%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Store Cards - Critical & Warning First -->
+                <div class="stores-section">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title" data-i18n="stores.title">Résumé Statut Magasins</div>
+                            <div class="section-subtitle" data-i18n="stores.subtitle">Magasins critiques et nécessitant attention affichés en premier</div>
+                        </div>
+                    </div>
+
+                    <div class="stores-grid" id="storesGrid">
+                        <!-- CRITICAL: Rabat Centre-ville - Bananas Low Stock (fallback static; replaced by JS from BFF store-status-summary) -->
+                        <div class="store-card critical" onclick="window.location.href='store-drill-down.html?store=rabat-cv'">
+                            <div class="store-header">
+                                <div class="store-location">
+                                    <span class="material-symbols-outlined">location_on</span>
+                                    Rabat - Centre Ville
+                                </div>
+                                <div class="store-manager">
+                                    <span data-i18n="store.manager">Directrice/Directeur Magasin</span>: Ahmed Benani <span class="manager-code">#M2047</span>
+                                </div>
+                            </div>
+                            <div class="store-body">
+                                <div class="issue-section">
+                                    <div class="issue-header">
+                                        <div class="issue-title">
+                                            <span style="font-size: 1.25rem;">🍌</span>
+                                            <span data-i18n="store.rabat.section">Section Bananes</span>
+                                        </div>
+                                        <span class="issue-badge critical" data-i18n="badge.critical">Critique</span>
+                                    </div>
+                                    <div class="issue-metrics">
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">inventory</span>
+                                            <span><span data-i18n="metric.stockDensity">Densité Stock</span>: <span class="metric-value" style="color: var(--error-500);">60%</span></span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">trending_down</span>
+                                            <span><span data-i18n="metric.trend">Tendance</span>: <span class="metric-value" style="color: var(--error-500);" data-i18n="trend.declining">En Baisse</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="issue-description" data-i18n="store.rabat.description">
+                                        Le niveau de stock diminue continuellement depuis 4 heures sans réapprovisionnement programmé détecté. La densité actuelle de 60% est en dessous du seuil critique de 65%.
+                                    </div>
+                                    <div class="issue-timeline">
+                                        <span class="material-symbols-outlined" style="font-size: 16px;">schedule</span>
+                                        <span data-i18n="store.rabat.timeline">Début: Il y a 4 heures • Dernière mise à jour: Il y a 12 minutes</span>
+                                    </div>
+                                </div>
+                                <div class="action-needed">
+                                    <span class="material-symbols-outlined">Priority_high</span>
+                                    <span class="action-text" data-i18n="store.rabat.action">Action de réapprovisionnement immédiate requise • Contacter le responsable de section</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CRITICAL: Casa Blanca Plage - Strawberries High Spoilage -->
+                        <div class="store-card critical" onclick="window.location.href='quality-drill-down.html?store=casa-plage'">
+                            <div class="store-header">
+                                <div class="store-location">
+                                    <span class="material-symbols-outlined">location_on</span>
+                                    Casa Blanca - Plage
+                                </div>
+                                <div class="store-manager">
+                                    <span data-i18n="store.manager">Directrice/Directeur Magasin</span>: Fatima Zahra El Mansouri <span class="manager-code">#M3128</span>
+                                </div>
+                            </div>
+                            <div class="store-body">
+                                <div class="issue-section">
+                                    <div class="issue-header">
+                                        <div class="issue-title">
+                                            <span style="font-size: 1.25rem;">🍓</span>
+                                            <span data-i18n="store.casa.section">Section Fraises</span>
+                                        </div>
+                                        <span class="issue-badge critical" data-i18n="badge.critical">Critique</span>
+                                    </div>
+                                    <div class="issue-metrics">
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">pest_control</span>
+                                            <span><span data-i18n="metric.spoilageRate">Taux de Pourriture</span>: <span class="metric-value" style="color: var(--error-500);">18%</span></span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">trending_down</span>
+                                            <span><span data-i18n="metric.quality">Qualité</span>: <span class="metric-value" style="color: var(--error-500);" data-i18n="trend.declining">En Baisse</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="issue-description" data-i18n="store.casa.description">
+                                        La qualité des fraises se détériore depuis 2 jours. Le taux de pourriture actuel de 18% nécessite un retrait immédiat et une enquête sur les problèmes de chaîne d'approvisionnement.
+                                    </div>
+                                    <div class="issue-timeline">
+                                        <span class="material-symbols-outlined" style="font-size: 16px;">schedule</span>
+                                        <span data-i18n="store.casa.timeline">Début: Il y a 2 jours • Accélération dans les 8 dernières heures</span>
+                                    </div>
+                                </div>
+                                <div class="action-needed">
+                                    <span class="material-symbols-outlined">priority_high</span>
+                                    <span class="action-text" data-i18n="store.casa.action">Enquête qualité requise • Vérifier fournisseur AgriMaroc (#P891)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WARNING: Tanger Malabata - Mixed Fruits -->
+                        <div class="store-card warning" onclick="window.location.href='store-drill-down.html?store=tanger-mal'">
+                            <div class="store-header">
+                                <div class="store-location">
+                                    <span class="material-symbols-outlined">location_on</span>
+                                    Tanger - Malabata
+                                </div>
+                                <div class="store-manager">
+                                    <span data-i18n="store.manager">Directrice/Directeur Magasin</span>: Youssef Tazi <span class="manager-code">#M4512</span>
+                                </div>
+                            </div>
+                            <div class="store-body">
+                                <div class="issue-section">
+                                    <div class="issue-header">
+                                        <div class="issue-title">
+                                            <span style="font-size: 1.25rem;">🍎</span>
+                                            <span data-i18n="store.tanger.section">Section Fruits Mixtes</span>
+                                        </div>
+                                        <span class="issue-badge warning" data-i18n="badge.attention">Attention</span>
+                                    </div>
+                                    <div class="issue-metrics">
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">eco</span>
+                                            <span><span data-i18n="metric.qualityScore">Score Qualité</span>: <span class="metric-value" style="color: var(--warning-500);">78%</span></span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">inventory</span>
+                                            <span><span data-i18n="metric.stock">Stock</span>: <span class="metric-value" style="color: var(--warning-500);">72%</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="issue-description" data-i18n="store.tanger.description">
+                                        Les scores de qualité sont légèrement tombés en dessous des niveaux optimaux. Surveillance recommandée pour éviter une baisse supplémentaire.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUCCESS: Marrakech Gueliz - Apples Excellent -->
+                        <div class="store-card success" onclick="window.location.href='store-drill-down.html?store=marrakech-gueliz'">
+                            <div class="store-header">
+                                <div class="store-location">
+                                    <span class="material-symbols-outlined">location_on</span>
+                                    Marrakech - Gueliz
+                                </div>
+                                <div class="store-manager">
+                                    <span data-i18n="store.manager">Directrice/Directeur Magasin</span>: Samira Bennani <span class="manager-code">#M1923</span>
+                                </div>
+                            </div>
+                            <div class="store-body">
+                                <div class="issue-section">
+                                    <div class="issue-header">
+                                        <div class="issue-title">
+                                            <span style="font-size: 1.25rem;">🍏</span>
+                                            <span data-i18n="store.marrakech.section">Section Pommes</span>
+                                        </div>
+                                        <span class="issue-badge success" data-i18n="badge.excellent">Excellent</span>
+                                    </div>
+                                    <div class="issue-metrics">
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">eco</span>
+                                            <span><span data-i18n="metric.qualityScore">Score Qualité</span>: <span class="metric-value" style="color: var(--success-500);">94%</span></span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">inventory</span>
+                                            <span><span data-i18n="metric.stock">Stock</span>: <span class="metric-value" style="color: var(--success-500);">88%</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="issue-description" data-i18n="store.marrakech.description">
+                                        Performance exceptionnelle sur toutes les métriques. Les opérations du magasin dépassent constamment les objectifs de qualité et de stock.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUCCESS: Agadir Marina - Citrus -->
+                        <div class="store-card success" onclick="window.location.href='store-drill-down.html?store=agadir-marina'">
+                            <div class="store-header">
+                                <div class="store-location">
+                                    <span class="material-symbols-outlined">location_on</span>
+                                    Agadir - Marina
+                                </div>
+                                <div class="store-manager">
+                                    <span data-i18n="store.manager">Directrice/Directeur Magasin</span>: Hassan Idrissi <span class="manager-code">#M6842</span>
+                                </div>
+                            </div>
+                            <div class="store-body">
+                                <div class="issue-section">
+                                    <div class="issue-header">
+                                        <div class="issue-title">
+                                            <span style="font-size: 1.25rem;">🍋</span>
+                                            <span data-i18n="store.agadir.section">Section Agrumes</span>
+                                        </div>
+                                        <span class="issue-badge success" data-i18n="badge.excellent">Excellent</span>
+                                    </div>
+                                    <div class="issue-metrics">
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">eco</span>
+                                            <span><span data-i18n="metric.qualityScore">Score Qualité</span>: <span class="metric-value" style="color: var(--success-500);">92%</span></span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">trending_up</span>
+                                            <span><span data-i18n="metric.trend">Tendance</span>: <span class="metric-value" style="color: var(--success-500);" data-i18n="trend.improving">En Amélioration</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="issue-description" data-i18n="store.agadir.description">
+                                        Excellente gestion de la qualité avec de fortes tendances à la hausse. La fraîcheur des agrumes est maintenue à des niveaux optimaux.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- WARNING: Fès Médina - Grapes -->
+                        <div class="store-card warning" onclick="window.location.href='store-drill-down.html?store=fes-medina'">
+                            <div class="store-header">
+                                <div class="store-location">
+                                    <span class="material-symbols-outlined">location_on</span>
+                                    Fès - Médina
+                                </div>
+                                <div class="store-manager">
+                                    <span data-i18n="store.manager">Directrice/Directeur Magasin</span>: Mehdi Alaoui <span class="manager-code">#M5673</span>
+                                </div>
+                            </div>
+                            <div class="store-body">
+                                <div class="issue-section">
+                                    <div class="issue-header">
+                                        <div class="issue-title">
+                                            <span style="font-size: 1.25rem;">🍇</span>
+                                            <span data-i18n="store.fes.section">Section Raisins</span>
+                                        </div>
+                                        <span class="issue-badge warning" data-i18n="badge.attention">Attention</span>
+                                    </div>
+                                    <div class="issue-metrics">
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">inventory</span>
+                                            <span><span data-i18n="metric.stockDensity">Densité Stock</span>: <span class="metric-value" style="color: var(--warning-500);">68%</span></span>
+                                        </div>
+                                        <div class="metric-item">
+                                            <span class="material-symbols-outlined metric-icon">local_shipping</span>
+                                            <span><span data-i18n="metric.delivery">Livraison</span>: <span class="metric-value" style="color: var(--warning-500);" data-i18n="delivery.delayed">Retardée</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="issue-description" data-i18n="store.fes.description">
+                                        Les niveaux de stock approchent le seuil d'attention. Livraison programmée retardée de 3 heures par le fournisseur GrapeNatura (#P456).
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div>
+                        <span class="footer-text" data-i18n="footer.copyright">© 2026 FruitMaster AI - Suite Exécutive</span>
+                        <div class="footer-branding">
+                            <span data-i18n="footer.poweredby">Propulsé par</span> <strong>Strategya 2AI</strong>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" data-i18n="footer.intelligence">Intelligence d'Affaires</a>
+                        <a href="#" data-i18n="footer.reports">Rapports Exécutifs</a>
+                        <a href="#" data-i18n="footer.support">Support</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Theme Switcher Script -->
+    <script>
+        // Theme management
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            console.log(`Theme switched to: ${newTheme}`);
+        }
+
+        // Load saved theme or detect system preference on page load
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            
+            if (savedTheme) {
+                document.body.setAttribute('data-theme', savedTheme);
+            } else {
+                // Check system preference
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = prefersDark ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', theme);
+            }
+        }
+
+        // Load theme immediately
+        loadTheme();
+
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (!localStorage.getItem('theme')) {
+                document.body.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            }
+        });
+    </script>
+
+    <script>
+        // Initialize Leaflet Map
+        const map = L.map('map').setView([31.7917, -7.0926], 6); // Center of Morocco
+
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // Store locations with performance data
+        const stores = [
+            {
+                name: 'Rabat - Centre Ville',
+                coords: [34.0209, -6.8416],
+                status: 'critical',
+                quality: 62,
+                manager: 'Ahmed Benani #M2047',
+                issue: 'Banana section - Low stock (60% density)',
+                detailPage: 'store-drill-down.html'
+            },
+            {
+                name: 'Casa Blanca - Plage',
+                coords: [33.5731, -7.5898],
+                status: 'critical',
+                quality: 58,
+                manager: 'Fatima Zahra El Mansouri #M3128',
+                issue: 'Strawberry section - High spoilage (18%)',
+                detailPage: 'quality-drill-down.html'
+            },
+            {
+                name: 'Marrakech - Gueliz',
+                coords: [31.6295, -7.9811],
+                status: 'excellent',
+                quality: 94,
+                manager: 'Samira Bennani #M1923',
+                issue: 'All sections performing excellently'
+            },
+            {
+                name: 'Tanger - Malabata',
+                coords: [35.7595, -5.8340],
+                status: 'warning',
+                quality: 78,
+                manager: 'Youssef Tazi #M4512',
+                issue: 'Mixed fruits - Quality below optimal'
+            },
+            {
+                name: 'Agadir - Marina',
+                coords: [30.4278, -9.5981],
+                status: 'excellent',
+                quality: 92,
+                manager: 'Hassan Idrissi #M6842',
+                issue: 'Citrus section - Excellent quality'
+            },
+            {
+                name: 'Fès - Médina',
+                coords: [34.0331, -5.0003],
+                status: 'warning',
+                quality: 75,
+                manager: 'Mehdi Alaoui #M5673',
+                issue: 'Grape section - Stock attention needed'
+            }
+        ];
+
+        // Define marker colors based on status
+        const getMarkerColor = (status) => {
+            switch(status) {
+                case 'excellent': return '#10B981';
+                case 'warning': return '#F59E0B';
+                case 'critical': return '#EF4444';
+                default: return '#6B7280';
+            }
+        };
+
+        // Add custom markers for each store
+        stores.forEach(store => {
+            const markerHtml = `
+                <div style="
+                    background: ${getMarkerColor(store.status)};
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 50%;
+                    border: 3px solid white;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 16px;
+                    cursor: pointer;
+                ">🏪</div>
+            `;
+
+            const icon = L.divIcon({
+                className: 'custom-marker',
+                html: markerHtml,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16]
+            });
+
+            const marker = L.marker(store.coords, { icon: icon }).addTo(map);
+
+            // Popup content
+            const popupContent = `
+                <div style="min-width: 200px;">
+                    <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem; color: #111827;">${store.name}</h3>
+                    <p style="margin: 0.25rem 0; font-size: 0.875rem; color: #6B7280;">
+                        <strong>Manager:</strong> ${store.manager}
+                    </p>
+                    <p style="margin: 0.25rem 0; font-size: 0.875rem; color: #6B7280;">
+                        <strong>Quality Score:</strong> <span style="color: ${getMarkerColor(store.status)}; font-weight: 600;">${store.quality}%</span>
+                    </p>
+                    <p style="margin: 0.5rem 0 0 0; font-size: 0.8125rem; color: #374151; line-height: 1.4;">
+                        ${store.issue}
+                    </p>
+                    <button onclick="window.location.href='${store.detailPage || 'store-drill-down.html'}'" style="
+                        margin-top: 0.75rem;
+                        padding: 0.5rem 1rem;
+                        background: #0078D4;
+                        color: white;
+                        border: none;
+                        border-radius: 6px;
+                        font-size: 0.875rem;
+                        font-weight: 600;
+                        cursor: pointer;
+                        width: 100%;
+                    ">View Details</button>
+                </div>
+            `;
+
+            marker.bindPopup(popupContent);
+        });
+
+        // Add region polygons with color coding (simplified example)
+        // In production, you would use actual GeoJSON data for Morocco regions
+        const regions = [
+            {
+                name: 'Grand Casablanca',
+                coords: [[33.3, -7.8], [33.8, -7.8], [33.8, -7.3], [33.3, -7.3]],
+                color: '#EF4444', // Critical - has Casa Blanca Plage
+                opacity: 0.15
+            },
+            {
+                name: 'Rabat-Salé',
+                coords: [[33.8, -7.0], [34.3, -7.0], [34.3, -6.5], [33.8, -6.5]],
+                color: '#EF4444', // Critical - has Rabat Centre Ville
+                opacity: 0.15
+            },
+            {
+                name: 'Marrakech-Safi',
+                coords: [[31.2, -8.5], [32.0, -8.5], [32.0, -7.5], [31.2, -7.5]],
+                color: '#10B981', // Excellent - Marrakech Gueliz
+                opacity: 0.15
+            },
+            {
+                name: 'Tanger-Tétouan',
+                coords: [[35.4, -6.2], [35.9, -6.2], [35.9, -5.5], [35.4, -5.5]],
+                color: '#F59E0B', // Warning - Tanger Malabata
+                opacity: 0.15
+            }
+        ];
+
+        regions.forEach(region => {
+            L.polygon(region.coords, {
+                color: region.color,
+                fillColor: region.color,
+                fillOpacity: region.opacity,
+                weight: 2
+            }).addTo(map).bindTooltip(region.name, {
+                permanent: false,
+                direction: 'center'
+            });
+        });
+
+        console.log('Executive Dashboard loaded with interactive Leaflet map');
+    </script>
+
+    <!-- Store Status Summary from BFF (MongoDB last_analysis) -->
+    <script>
+        (function() {
+            var BFF_BASE = window.BFF_BASE || 'http://127.0.0.1:8000';
+            var slugToCoords = {
+                'rabat-cv': [34.0209, -6.8416],
+                'casa-plage': [33.5731, -7.5898],
+                'tanger-mal': [35.7595, -5.8340],
+                'marrakech-gueliz': [31.6295, -7.9811],
+                'agadir-marina': [30.4278, -9.5981],
+                'fes-medina': [34.0331, -5.0003]
+            };
+            var statusToClass = { critical: 'critical', attention: 'warning', excellent: 'success' };
+            var statusToBadge = { critical: 'Critique', attention: 'Attention', excellent: 'Excellent' };
+            var detailPages = { critical: 'store-drill-down.html', attention: 'store-drill-down.html', excellent: 'store-drill-down.html' };
+            function metricLine(m) {
+                var parts = [];
+                if (m.qualityScore != null) parts.push('Score Qualité: ' + m.qualityScore + '%');
+                if (m.stock != null) parts.push('Stock: ' + m.stock + '%');
+                if (m.stockDensity != null) parts.push('Densité Stock: ' + m.stockDensity + '%');
+                if (m.spoilageRate != null) parts.push('Taux de Pourriture: ' + m.spoilageRate + '%');
+                if (m.trend === 'down') parts.push('Tendance: En Baisse');
+                if (m.trend === 'up') parts.push('Tendance: En Amélioration');
+                if (m.qualityTrend === 'down') parts.push('Qualité: En Baisse');
+                if (m.delivery === 'delayed') parts.push('Livraison: Retardée');
+                return parts;
+            }
+            function renderStoreCard(s) {
+                var cls = statusToClass[s.status] || 'warning';
+                var badge = statusToBadge[s.status] || 'Attention';
+                var metricColor = cls === 'critical' ? 'var(--error-500)' : (cls === 'warning' ? 'var(--warning-500)' : 'var(--success-500)');
+                var sectionLabel = (s.section || '').replace(/^Section\s+/i, '').replace(/^SECTION\s+/i, '').trim();
+                if (!sectionLabel) sectionLabel = 'Rayon';
+                var metricsHtml = (metricLine(s.metrics || {})).map(function(p) {
+                    var icon = p.indexOf('Qualité') !== -1 ? 'eco' : (p.indexOf('Stock') !== -1 || p.indexOf('Densité') !== -1 ? 'inventory' : (p.indexOf('Pourriture') !== -1 ? 'pest_control' : (p.indexOf('Tendance') !== -1 ? 'trending_down' : (p.indexOf('Amélioration') !== -1 ? 'trending_up' : 'local_shipping'))));
+                    return '<div class="metric-item"><span class="material-symbols-outlined metric-icon">' + icon + '</span><span><span class="metric-value" style="color:' + metricColor + '">' + p + '</span></span></div>';
+                }).join('');
+                var actionHtml = s.action ? '<div class="action-needed"><span class="material-symbols-outlined">Priority_high</span><span class="action-text">' + s.action + '</span></div>' : '';
+                var sectionSlug = sectionLabel.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+                return '<div class="store-card ' + cls + '" onclick="window.location.href=\'' + (detailPages[s.status] || 'store-drill-down.html') + '?store=' + (s.slug || '') + (sectionSlug ? '&section=' + encodeURIComponent(sectionSlug) : '') + '\'">' +
+                    '<div class="store-header"><div class="store-location"><span class="material-symbols-outlined">location_on</span> ' + (s.storeName || '') + '</div>' +
+                    '<div class="store-manager">Directrice/Directeur Magasin: ' + (s.manager || '') + ' <span class="manager-code">' + (s.managerCode || '') + '</span></div></div>' +
+                    '<div class="store-body"><div class="issue-section"><div class="issue-header"><div class="issue-title"><span style="font-size:1.25rem">' + (s.sectionEmoji || '') + '</span> Section ' + sectionLabel + '</div>' +
+                    '<span class="issue-badge ' + cls + '">' + badge + '</span></div><div class="issue-metrics">' + metricsHtml + '</div>' +
+                    '<div class="issue-description">' + (s.description || '') + '</div></div>' + actionHtml + '</div></div>';
+            }
+            function updateDashboard(data) {
+                if (!data || !data.storeStatuses || !data.storeStatuses.length) return;
+                var grid = document.getElementById('storesGrid');
+                if (grid) grid.innerHTML = data.storeStatuses.map(renderStoreCard).join('');
+                var titleEl = document.getElementById('alertBannerTitle');
+                var descEl = document.getElementById('alertBannerDesc');
+                var banner = document.getElementById('alertBanner');
+                var criticalCount = data.criticalCount || 0;
+                if (titleEl) {
+                    if (criticalCount === 0) titleEl.textContent = 'Aucun problème critique — tous les magasins à jour';
+                    else titleEl.textContent = criticalCount + ' Problème(s) Critique(s) Nécessitent une Attention Immédiate';
+                }
+                if (descEl && criticalCount > 0) {
+                    var criticalStores = data.storeStatuses.filter(function(s) { return s.status === 'critical'; }).map(function(s) { return s.storeName; });
+                    descEl.textContent = criticalStores.join(' • ') + (criticalStores.length ? ' — niveau de stock ou qualité à traiter' : '');
+                }
+                if (banner && criticalCount === 0) banner.style.display = 'none';
+                var kpiEl = document.getElementById('kpiStoresValue');
+                if (kpiEl) kpiEl.textContent = (data.storesNeedingAttention || data.criticalCount || 0) + ' / ' + (data.storeStatuses.length || 8);
+            }
+            // BFF garantit des données complètes (base + GPT + last_analysis) : on met toujours à jour la grille pour que les interfaces reflètent l'upload
+            function fetchAndApplyStoreStatus() {
+                fetch(BFF_BASE + '/api/bff/store-status-summary').then(function(r) { return r.ok ? r.json() : null; }).then(function(data) {
+                    if (data && data.storeStatuses && data.storeStatuses.length) updateDashboard(data);
+                }).catch(function() {});
+            }
+            fetchAndApplyStoreStatus();
+            // Rafraîchir toutes les 45 s pour que le tableau de bord se mette à jour après un upload (sans recharger la page)
+            setInterval(fetchAndApplyStoreStatus, 45000);
+        })();
+    </script>
+
+    <!-- Multilingual System -->
+    <script>
+        // Translations object
+        const translations = {
+            fr: {
+                'nav.overview': 'Vue d\'ensemble',
+                'nav.dashboard': 'Tableau de Bord',
+                'nav.regional': 'Vue Régionale',
+                'nav.operations': 'Opérations',
+                'nav.stores': 'Performance Magasins',
+                'nav.alerts': 'Alertes & Actions',
+                'nav.managers': 'Performance Managers',
+                'nav.insights': 'Analyses',
+                'nav.reports': 'Rapports d\'Affaires',
+                'nav.trends': 'Tendances & Prévisions',
+                'nav.practices': 'Bonnes Pratiques',
+                'nav.system': 'Système',
+                'nav.settings': 'Paramètres',
+                'dashboard.title': 'Tableau de Bord Exécutif',
+                'dashboard.subtitle': 'Aperçu en temps réel de vos opérations de qualité des fruits à travers le Maroc',
+                'user.role': 'Directeur des Opérations',
+                'alert.title': '2 Problèmes Critiques Nécessitent une Attention Immédiate',
+                'alert.description': 'Rabat Centre-ville : Niveau de stock bas • Casa Blanca Plage : Taux de pourriture élevé',
+                'alert.button': 'Voir Détails',
+                'kpi.overall': 'Qualité Globale',
+                'kpi.overall.trend': '+2.4% par rapport à la semaine dernière',
+                'kpi.stores': 'Magasins Nécessitant Attention',
+                'kpi.stores.trend': 'Problèmes critiques détectés',
+                'kpi.stock': 'Disponibilité Stock',
+                'kpi.stock.trend': 'Au-dessus du seuil cible',
+                'kpi.spoilage': 'Taux de Pourriture',
+                'kpi.spoilage.trend': '+1.8% nécessite action',
+                'kpi.link.quality': 'Qualité par magasin',
+                'kpi.link.critical': 'Voir alertes critiques',
+                'kpi.link.stock': 'Stock par magasin',
+                'kpi.link.spoilage': 'Qualité par magasin',
+                'map.title': 'Emplacements & Performance des Magasins',
+                'map.subtitle': 'Cliquez sur les marqueurs pour voir les informations détaillées',
+                'legend.excellent': 'Excellent (>90%)',
+                'legend.good': 'Bon (80-90%)',
+                'legend.attention': 'Attention (70-80%)',
+                'legend.critical': 'Critique (<70%)',
+                'stores.title': 'Résumé Statut Magasins',
+                'stores.subtitle': 'Magasins critiques et nécessitant attention affichés en premier',
+                'store.manager': 'Directrice/Directeur Magasin',
+                'badge.critical': 'Critique',
+                'badge.attention': 'Attention',
+                'badge.excellent': 'Excellent',
+                'metric.stockDensity': 'Densité Stock',
+                'metric.spoilageRate': 'Taux de Pourriture',
+                'metric.qualityScore': 'Score Qualité',
+                'metric.trend': 'Tendance',
+                'metric.stock': 'Stock',
+                'metric.quality': 'Qualité',
+                'trend.declining': 'En Baisse',
+                'trend.improving': 'En Amélioration',
+                'store.rabat.section': 'Section Bananes',
+                'store.rabat.description': 'Le niveau de stock diminue continuellement depuis 4 heures sans réapprovisionnement programmé détecté. La densité actuelle de 60% est en dessous du seuil critique de 65%.',
+                'store.rabat.timeline': 'Début: Il y a 4 heures • Dernière mise à jour: Il y a 12 minutes',
+                'store.rabat.action': 'Action de réapprovisionnement immédiate requise • Contacter le responsable de section',
+                'store.casa.section': 'Section Fraises',
+                'store.casa.description': 'La qualité des fraises se détériore depuis 2 jours. Le taux de pourriture actuel de 18% nécessite un retrait immédiat et une enquête sur les problèmes de chaîne d\'approvisionnement.',
+                'store.casa.timeline': 'Début: Il y a 2 jours • Accélération dans les 8 dernières heures',
+                'store.casa.action': 'Enquête qualité requise • Vérifier fournisseur AgriMaroc (#P891)',
+                'store.tanger.section': 'Section Fruits Mixtes',
+                'store.tanger.description': 'Les scores de qualité sont légèrement tombés en dessous des niveaux optimaux. Surveillance recommandée pour éviter une baisse supplémentaire.',
+                'store.marrakech.section': 'Section Pommes',
+                'store.marrakech.description': 'Performance exceptionnelle sur toutes les métriques. Les opérations du magasin dépassent constamment les objectifs de qualité et de stock.',
+                'store.agadir.section': 'Section Agrumes',
+                'store.agadir.description': 'Excellente gestion de la qualité avec de fortes tendances à la hausse. La fraîcheur des agrumes est maintenue à des niveaux optimaux.',
+                'store.fes.section': 'Section Raisins',
+                'store.fes.description': 'Les niveaux de stock approchent le seuil d\'attention. Livraison programmée retardée de 3 heures par le fournisseur GrapeNatura (#P456).',
+                'metric.delivery': 'Livraison',
+                'delivery.delayed': 'Retardée',
+                'search.placeholder': 'Rechercher magasins, produits, alertes... (Recherche IA activée)',
+                'footer.copyright': '© 2026 FruitMaster AI - Suite Exécutive',
+                'footer.poweredby': 'Propulsé par',
+                'footer.intelligence': 'Intelligence d\'Affaires',
+                'footer.reports': 'Rapports Exécutifs',
+                'footer.support': 'Support',
+                'wf.detect': 'Détecter',
+                'wf.triage': 'Trier',
+                'wf.diagnose': 'Diagnostiquer',
+                'wf.act': 'Agir',
+                'wf.measure': 'Mesurer',
+                'wf.predict': 'Prédire',
+                'wf.accountable': 'Responsabiliser',
+                'wf.propagate': 'Propager'
+            },
+            en: {
+                'nav.overview': 'Overview',
+                'nav.dashboard': 'Executive Dashboard',
+                'nav.regional': 'Regional Overview',
+                'nav.operations': 'Operations',
+                'nav.stores': 'Store Performance',
+                'nav.alerts': 'Alerts & Actions',
+                'nav.managers': 'Manager Performance',
+                'nav.insights': 'Insights',
+                'nav.reports': 'Business Reports',
+                'nav.trends': 'Trends & Forecast',
+                'nav.practices': 'Best Practices',
+                'nav.system': 'System',
+                'nav.settings': 'Settings',
+                'dashboard.title': 'Executive Dashboard',
+                'dashboard.subtitle': 'Real-time overview of your fruit quality operations across Morocco',
+                'user.role': 'Chief Operations Officer',
+                'alert.title': '2 Critical Issues Require Immediate Attention',
+                'alert.description': 'Rabat Centre-ville: Low stock level • Casa Blanca Plage: High spoilage rate',
+                'alert.button': 'View Details',
+                'kpi.overall': 'Overall Quality Score',
+                'kpi.overall.trend': '+2.4% from last week',
+                'kpi.stores': 'Stores Requiring Attention',
+                'kpi.stores.trend': 'Critical issues detected',
+                'kpi.stock': 'Stock Availability',
+                'kpi.stock.trend': 'Above target threshold',
+                'kpi.spoilage': 'Spoilage Rate',
+                'kpi.spoilage.trend': '+1.8% needs action',
+                'kpi.link.quality': 'Quality by store',
+                'kpi.link.critical': 'View critical alerts',
+                'kpi.link.stock': 'Stock by store',
+                'kpi.link.spoilage': 'Quality by store',
+                'map.title': 'Store Locations & Performance',
+                'map.subtitle': 'Click on markers to view detailed store information',
+                'legend.excellent': 'Excellent (>90%)',
+                'legend.good': 'Good (80-90%)',
+                'legend.attention': 'Attention (70-80%)',
+                'legend.critical': 'Critical (<70%)',
+                'stores.title': 'Store Status Summary',
+                'stores.subtitle': 'Critical and attention-required stores shown first',
+                'store.manager': 'Store Manager',
+                'badge.critical': 'Critical',
+                'badge.attention': 'Attention',
+                'badge.excellent': 'Excellent',
+                'metric.stockDensity': 'Stock Density',
+                'metric.spoilageRate': 'Spoilage Rate',
+                'metric.qualityScore': 'Quality Score',
+                'metric.trend': 'Trend',
+                'metric.stock': 'Stock',
+                'metric.quality': 'Quality',
+                'trend.declining': 'Declining',
+                'trend.improving': 'Improving',
+                'store.rabat.section': 'Banana Section',
+                'store.rabat.description': 'Stock level has been declining continuously for the last 4 hours with no scheduled refill detected. Current density at 60% is below the critical threshold of 65%.',
+                'store.rabat.timeline': 'Started: 4 hours ago • Last update: 12 minutes ago',
+                'store.rabat.action': 'Immediate refill action required • Contact section manager',
+                'store.casa.section': 'Strawberry Section',
+                'store.casa.description': 'Strawberry quality has been deteriorating for the past 2 days. Current spoilage rate at 18% requires immediate removal and investigation of supply chain issues.',
+                'store.casa.timeline': 'Started: 2 days ago • Accelerating in last 8 hours',
+                'store.casa.action': 'Quality investigation required • Check provider AgriMaroc (#P891)',
+                'store.tanger.section': 'Mixed Fruits Section',
+                'store.tanger.description': 'Quality scores have dropped slightly below optimal levels. Monitoring recommended to prevent further decline.',
+                'store.marrakech.section': 'Apple Section',
+                'store.marrakech.description': 'Outstanding performance across all metrics. Store operations are exceeding quality and stock targets consistently.',
+                'store.agadir.section': 'Citrus Section',
+                'store.agadir.description': 'Excellent quality management with strong upward trends. Citrus freshness maintained at optimal levels.',
+                'store.fes.section': 'Grape Section',
+                'store.fes.description': 'Stock levels approaching attention threshold. Scheduled delivery delayed by 3 hours from provider GrapeNatura (#P456).',
+                'metric.delivery': 'Delivery',
+                'delivery.delayed': 'Delayed',
+                'search.placeholder': 'Search stores, products, alerts... (AI-powered search)',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite',
+                'footer.poweredby': 'Powered by',
+                'footer.intelligence': 'Business Intelligence',
+                'footer.reports': 'Executive Reports',
+                'footer.support': 'Support',
+                'wf.detect': 'Detect',
+                'wf.triage': 'Triage',
+                'wf.diagnose': 'Diagnose',
+                'wf.act': 'Act',
+                'wf.measure': 'Measure',
+                'wf.predict': 'Predict',
+                'wf.accountable': 'Accountability',
+                'wf.propagate': 'Propagate'
+            }
+        };
+
+        // Function to detect browser/system language
+        function detectLanguage() {
+            const saved = localStorage.getItem('preferredLanguage');
+            if (saved) return saved;
+            
+            const browserLang = navigator.language || navigator.userLanguage;
+            return browserLang.startsWith('fr') ? 'fr' : 'en';
+        }
+
+        // Function to switch language
+        function switchLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+
+            // Update active state of language buttons
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-lang') === lang) {
+                    btn.classList.add('active');
+                }
+            });
+
+            console.log(`Language switched to: ${lang}`);
+        }
+
+        // Initialize language on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentLang = detectLanguage();
+            switchLanguage(currentLang);
+        });
+    </script>
+</body>
+</html>

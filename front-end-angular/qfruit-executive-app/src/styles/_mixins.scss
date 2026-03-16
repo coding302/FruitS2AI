@@ -1,0 +1,365 @@
+/**
+ * Design System Mixins
+ * Reusable style patterns for consistent components
+ * Import: @import '../../../styles/mixins';
+ */
+
+@import './variables';
+
+// ============================================================================
+// CARD PATTERNS
+// ============================================================================
+
+/**
+ * Base card style - white background with subtle shadow
+ * Usage: @include card-base;
+ */
+@mixin card-base {
+  background: $bg-primary;
+  border-radius: $radius-xl;
+  box-shadow: $shadow-md;
+  border: 1px solid $border-color;
+  transition: box-shadow $transition-base, transform $transition-base;
+  
+  &:hover {
+    box-shadow: $shadow-lg;
+  }
+}
+
+/**
+ * Card with padding (common size)
+ * Usage: @include card-padded;
+ */
+@mixin card-padded {
+  @include card-base;
+  padding: $spacing-2xl;
+}
+
+/**
+ * Interactive card (clickable)
+ * Usage: @include card-interactive;
+ */
+@mixin card-interactive {
+  @include card-base;
+  cursor: pointer;
+  
+  &:hover {
+    box-shadow: $shadow-xl;
+    transform: translateY(-2px);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// ============================================================================
+// BUTTON PATTERNS
+// ============================================================================
+
+/**
+ * Base button style (icon button from prototypes)
+ * Usage: @include button-base;
+ */
+@mixin button-base {
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-lg;
+  background: $neutral-50;
+  border: 1px solid $neutral-200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all $transition-fast;
+  color: $neutral-600;
+  
+  &:hover {
+    background: $neutral-100;
+    border-color: $neutral-300;
+    color: $neutral-900;
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+  
+  .material-symbols-outlined {
+    font-size: 22px;
+  }
+}
+
+/**
+ * Primary action button
+ * Usage: @include button-primary;
+ */
+@mixin button-primary {
+  padding: $spacing-md $spacing-xl;
+  border-radius: $radius-md;
+  background: $primary-500;
+  color: white;
+  font-weight: $font-semibold;
+  border: none;
+  cursor: pointer;
+  transition: all $transition-fast;
+  
+  &:hover {
+    background: $primary-600;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 120, 212, 0.3);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// ============================================================================
+// BADGE PATTERNS
+// ============================================================================
+
+/**
+ * Status badge base
+ * Usage: @include badge-base($status-excellent);
+ */
+@mixin badge-base($bg-color: transparent) {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-full;
+  font-size: $text-sm;
+  font-weight: $font-semibold;
+  background: rgba($bg-color, 0.1);
+  color: darken($bg-color, 10%);
+  border: 1px solid rgba($bg-color, 0.2);
+}
+
+/**
+ * Notification badge (red with white border)
+ * Usage: @include notification-badge;
+ */
+@mixin notification-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: $critical-gradient;
+  color: white;
+  font-size: $text-xs;
+  font-weight: $font-bold;
+  padding: calc(#{$spacing-xs} / 2) $spacing-sm;
+  border-radius: $radius-lg;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: $notification-shadow;
+  border: 2px solid white;
+}
+
+// ============================================================================
+// LAYOUT PATTERNS
+// ============================================================================
+
+/**
+ * Flex center (horizontal & vertical)
+ * Usage: @include flex-center;
+ */
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/**
+ * Flex between (space-between with vertical center)
+ * Usage: @include flex-between;
+ */
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/**
+ * Flex column layout
+ * Usage: @include flex-column($gap: 1rem);
+ */
+@mixin flex-column($gap: $spacing-lg) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+/**
+ * Grid layout (auto-fit responsive)
+ * Usage: @include grid-auto-fit(300px);
+ */
+@mixin grid-auto-fit($min-width: 280px) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax($min-width, 1fr));
+  gap: $spacing-2xl;
+}
+
+// ============================================================================
+// TYPOGRAPHY PATTERNS
+// ============================================================================
+
+/**
+ * Section title (uppercase with letter-spacing)
+ * Usage: @include section-title;
+ */
+@mixin section-title {
+  color: $text-tertiary;
+  font-size: $text-sm;
+  font-weight: $font-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: $spacing-md;
+}
+
+/**
+ * Page heading
+ * Usage: @include page-heading;
+ */
+@mixin page-heading {
+  font-size: $text-2xl;
+  color: $text-primary;
+  font-weight: $font-bold;
+  line-height: $leading-tight;
+}
+
+/**
+ * Text truncate (single line with ellipsis)
+ * Usage: @include text-truncate;
+ */
+@mixin text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/**
+ * Multi-line truncate (clamp lines)
+ * Usage: @include text-clamp(3);
+ */
+@mixin text-clamp($lines: 2) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ============================================================================
+// SCROLL PATTERNS
+// ============================================================================
+
+/**
+ * Custom scrollbar (subtle gray)
+ * Usage: @include custom-scrollbar;
+ */
+@mixin custom-scrollbar {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: $neutral-100;
+    border-radius: $radius-full;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: $neutral-300;
+    border-radius: $radius-full;
+    
+    &:hover {
+      background: $neutral-400;
+    }
+  }
+}
+
+// ============================================================================
+// FOCUS/ACCESSIBILITY PATTERNS
+// ============================================================================
+
+/**
+ * Focus outline (accessible & consistent)
+ * Usage: @include focus-outline;
+ */
+@mixin focus-outline {
+  &:focus-visible {
+    outline: 2px solid $primary-500;
+    outline-offset: 2px;
+  }
+}
+
+/**
+ * Remove default focus (use with care!)
+ * Usage: @include focus-none;
+ */
+@mixin focus-none {
+  &:focus {
+    outline: none;
+  }
+}
+
+// ============================================================================
+// RESPONSIVE PATTERNS
+// ============================================================================
+
+/**
+ * Media query helpers
+ * Usage: @include respond-to('md') { ... }
+ */
+@mixin respond-to($breakpoint) {
+  @if $breakpoint == 'sm' {
+    @media (min-width: $screen-sm) { @content; }
+  } @else if $breakpoint == 'md' {
+    @media (min-width: $screen-md) { @content; }
+  } @else if $breakpoint == 'lg' {
+    @media (min-width: $screen-lg) { @content; }
+  } @else if $breakpoint == 'xl' {
+    @media (min-width: $screen-xl) { @content; }
+  } @else if $breakpoint == '2xl' {
+    @media (min-width: $screen-2xl) { @content; }
+  }
+}
+
+// ============================================================================
+// ANIMATION PATTERNS
+// ============================================================================
+
+/**
+ * Fade in animation
+ * Usage: @include fade-in(0.3s);
+ */
+@mixin fade-in($duration: $transition-slow) {
+  animation: fadeIn $duration ease-in;
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/**
+ * Slide up animation
+ * Usage: @include slide-up(0.3s);
+ */
+@mixin slide-up($duration: $transition-slow) {
+  animation: slideUp $duration ease-out;
+  
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

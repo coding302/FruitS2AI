@@ -1,0 +1,15 @@
+services:
+  fruitmaster:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fruitmaster:latest
+    container_name: fruitmaster-app
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    volumes:
+      - ./hybrid_output:/app/hybrid_output
+      - ./uploads:/app/uploads
+    restart: unless-stopped

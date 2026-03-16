@@ -1,0 +1,179 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="7" [doneSteps]="[1, 2, 3, 4, 5, 6]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<!-- Manager Performance -->
+<div class="page-content">
+  <div *ngIf="service.loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des performances managers...</p>
+  </div>
+
+  <div *ngIf="service.error()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.error() }}</p>
+    <button class="btn-primary" (click)="service.loadAll()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.loading() && !service.error()">
+    <!-- Summary Cards -->
+    <div class="summary-row" *ngIf="service.kpis() as kpis">
+      <div class="summary-card green">
+        <div class="summary-label">Temps de Réponse Moyen</div>
+        <div class="summary-value">{{ kpis.avgResponseTime?.value || 0 }} {{ kpis.avgResponseTime?.unit || 'min' }}</div>
+        <div class="summary-detail" *ngIf="kpis.avgResponseTime?.change != null">
+          {{ formatChangeText(kpis.avgResponseTime?.change, kpis.avgResponseTime?.changePeriod || '') }}
+        </div>
+      </div>
+      <div class="summary-card blue">
+        <div class="summary-label">Ratio Proactif / Réactif</div>
+        <div class="summary-value">{{ kpis.proactiveRatio?.proactive || 0 }} / {{ kpis.proactiveRatio?.reactive || 0 }}%</div>
+        <div class="summary-detail">Actions avant alerte critique vs après</div>
+      </div>
+      <div class="summary-card amber">
+        <div class="summary-label">Adoption Processus IA</div>
+        <div class="summary-value">{{ kpis.aiAdoption?.adopted || 0 }} / {{ kpis.aiAdoption?.total || 0 }}</div>
+        <div class="summary-detail">Managers utilisant activement les données caméra</div>
+      </div>
+      <div class="summary-card purple">
+        <div class="summary-label">Bonnes Pratiques Partagées</div>
+        <div class="summary-value">{{ kpis.bestPracticesShared || 0 }}</div>
+        <div class="summary-detail">Pratiques validées et diffusées dans le réseau</div>
+      </div>
+    </div>
+
+    <!-- Section Header -->
+    <div class="section-header">
+      <span class="material-symbols-outlined" style="color: #8B5CF6;">person_search</span>
+      Classement par Impact — Février 2026
+    </div>
+    <p class="section-subtitle">
+      Chaque fiche combine des métriques objectives (temps de réponse, taux de résolution, évolution qualité/stock) avec le contexte opérationnel.
+      Le classement valorise l&apos;amélioration et l&apos;initiative, pas uniquement le score absolu.
+    </p>
+
+    <!-- Manager Cards (stacked) -->
+    <div class="managers-grid">
+      <div *ngFor="let manager of service.managers()" class="manager-card">
+        <div class="manager-header">
+          <div class="manager-info">
+            <div class="manager-avatar" [style.background]="getAvatarGradient(manager.rank || 0)">
+              {{ getInitials(manager.name || '') }}
+            </div>
+            <div>
+              <div class="manager-name">{{ manager.name }}</div>
+              <div class="manager-store">
+                <span class="material-symbols-outlined">store</span>
+                {{ manager.store }} — {{ manager.code }}
+              </div>
+            </div>
+          </div>
+          <div class="manager-rank" [class]="getRankClass(manager.rank || 0)">
+            <span class="material-symbols-outlined" style="font-size: 1.125rem;">{{ getRankIcon(manager.rank || 0) }}</span>
+            #{{ manager.rank }}
+          </div>
+        </div>
+
+        <div class="manager-body">
+          <!-- 5-column KPI Grid -->
+          <div class="manager-kpis">
+            <div class="mgr-kpi">
+              <div class="mgr-kpi-label">Réponse moy.</div>
+              <div class="mgr-kpi-value" [class]="getKpiClass('responseTime', manager.metrics?.responseTime?.value)">
+                {{ manager.metrics?.responseTime?.value }} {{ manager.metrics?.responseTime?.unit || 'min' }}
+              </div>
+              <div class="mgr-kpi-change" *ngIf="manager.metrics?.responseTime?.badge">
+                {{ manager.metrics?.responseTime?.badge }}
+              </div>
+            </div>
+            <div class="mgr-kpi">
+              <div class="mgr-kpi-label">Qualité magasin</div>
+              <div class="mgr-kpi-value" [class]="getKpiClass('quality', manager.metrics?.quality?.value)">
+                {{ manager.metrics?.quality?.value }}%
+              </div>
+              <div class="mgr-kpi-change" *ngIf="manager.metrics?.quality?.change != null"
+                   [class]="getChangeClass(manager.metrics?.quality?.change ?? 0)">
+                {{ formatChange(manager.metrics?.quality?.change ?? 0) }} pts
+              </div>
+            </div>
+            <div class="mgr-kpi">
+              <div class="mgr-kpi-label">Densité moy.</div>
+              <div class="mgr-kpi-value" [class]="getKpiClass('density', manager.metrics?.density?.value)">
+                {{ manager.metrics?.density?.value }}%
+              </div>
+              <div class="mgr-kpi-change" *ngIf="manager.metrics?.density?.change != null"
+                   [class]="getChangeClass(manager.metrics?.density?.change ?? 0)">
+                {{ formatChange(manager.metrics?.density?.change ?? 0) }} pts
+              </div>
+            </div>
+            <div class="mgr-kpi">
+              <div class="mgr-kpi-label">Alertes vides</div>
+              <div class="mgr-kpi-value" [class]="getKpiClass('emptyAlerts', manager.metrics?.emptyAlerts?.value)">
+                {{ manager.metrics?.emptyAlerts?.value }}{{ manager.metrics?.emptyAlerts?.period ? '/' + manager.metrics?.emptyAlerts?.period : '' }}
+              </div>
+            </div>
+            <div class="mgr-kpi">
+              <div class="mgr-kpi-label">Ratio proactif</div>
+              <div class="mgr-kpi-value" [class]="getKpiClass('proactive', manager.metrics?.proactive?.value)">
+                {{ manager.metrics?.proactive?.value }}%
+              </div>
+            </div>
+          </div>
+
+          <!-- Evidence -->
+          <div class="manager-evidence" *ngIf="manager.evidence">
+            {{ manager.evidence }}
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="manager-badges" *ngIf="manager.badges?.length">
+          <span *ngFor="let badge of manager.badges" class="mgr-badge" [class]="getBadgeClass(badge)">
+            <span class="material-symbols-outlined">{{ getBadgeIcon(badge) }}</span>
+            {{ badge }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Response Time Chart -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">
+            <span class="material-symbols-outlined" style="color: var(--info-500, #3B82F6);">speed</span>
+            Temps de Réponse — Évolution par Manager
+          </div>
+          <div class="chart-card-subtitle">Minutes entre alerte IA et première action — moyenne hebdomadaire</div>
+        </div>
+      </div>
+      <div #responseChart class="chart-container" style="height: 350px;"></div>
+      <div class="chart-insight">
+        <span class="material-symbols-outlined">lightbulb</span>
+        <span>Les managers qui adoptent activement les outils IA voient leur temps de réponse baisser mécaniquement.
+          La corrélation entre adoption des alertes prédictives et réactivité est nette sur les 8 dernières semaines.</span>
+      </div>
+    </div>
+
+    <!-- Methodology Note -->
+    <div class="methodology-note">
+      <h4>
+        <span class="material-symbols-outlined" style="color: var(--text-tertiary);">info</span>
+        Méthodologie de classement
+      </h4>
+      <p>
+        Le classement pondère 5 critères mesurés par le système de vision IA. Il favorise l&apos;amélioration (delta) plutôt que le niveau absolu,
+        pour valoriser les managers qui progressent. Les poids sont transparents et révisables.
+      </p>
+      <div class="methodology-items">
+        <div *ngFor="let item of methodologyItems" class="methodology-item">
+          <div class="methodology-item-label">{{ item.label }}</div>
+          <div class="methodology-item-value">{{ item.weight }}</div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

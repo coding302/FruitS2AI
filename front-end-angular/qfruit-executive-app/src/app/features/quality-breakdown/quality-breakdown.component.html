@@ -1,0 +1,118 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="2" [doneSteps]="[1]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<!-- Quality Breakdown -->
+<div class="page-content">
+  <div *ngIf="service.qualityLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement de l&apos;analyse qualité...</p>
+  </div>
+
+  <div *ngIf="service.qualityError()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.qualityError() }}</p>
+    <button class="btn-primary" (click)="service.loadQualityBreakdown()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.qualityLoading() && !service.qualityError()">
+    <!-- Aggregate Summary Cards (4-column grid with colored borders) -->
+    <div class="aggregate-summary" *ngIf="service.qualityKpis() as kpis">
+      <div class="summary-card success">
+        <div class="summary-label">Qualité Moyenne ({{ service.qualityEntries().length }} magasins)</div>
+        <div class="summary-value">{{ kpis.avgQuality?.value || 0 }}%</div>
+        <div class="summary-detail">↗ +{{ kpis.avgQuality?.change || 0 }}% vs {{ kpis.avgQuality?.changePeriod || 'semaine dernière' }}</div>
+      </div>
+      <div class="summary-card error">
+        <div class="summary-label">Taux de Pourriture Moyen</div>
+        <div class="summary-value">{{ kpis.avgSpoilage?.value || 0 }}%</div>
+        <div class="summary-detail">↗ +{{ kpis.avgSpoilage?.change || 0 }}% — Seuil cible : &lt; {{ kpis.avgSpoilage?.target || 3 }}%</div>
+      </div>
+      <div class="summary-card warning">
+        <div class="summary-label">Détections AI (24h)</div>
+        <div class="summary-value">{{ kpis.aiDetections24h?.total || 0 }}</div>
+        <div class="summary-detail">{{ kpis.aiDetections24h?.defects || 0 }} défauts identifiés</div>
+      </div>
+      <div class="summary-card info">
+        <div class="summary-label">Magasins au-dessus du Seuil</div>
+        <div class="summary-value">{{ kpis.storesAboveThreshold?.count || 0 }} / {{ kpis.storesAboveThreshold?.total || 0 }}</div>
+        <div class="summary-detail">{{ getStoresNeedingAttention() }} magasins nécessitent attention</div>
+      </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h2>
+        <span class="material-symbols-outlined" style="color: var(--warning-500, #D97706);">leaderboard</span>
+        Classement Qualité par Magasin
+      </h2>
+      <p>Magasins triés par contributeur le plus impactant — cliquez pour voir le détail</p>
+    </div>
+
+    <!-- Store Ranking Section -->
+    <div class="ranking-section">
+      <div class="ranking-header">
+        <h3>
+          <span class="material-symbols-outlined">sort</span>
+          {{ service.qualityEntries().length }} Magasins Marjane
+        </h3>
+        <span class="sort-label">Trié par : Pire pourriture en premier ↓</span>
+      </div>
+
+      <!-- Column Headers -->
+      <div class="column-headers">
+        <div class="col-header">#</div>
+        <div class="col-header">Magasin</div>
+        <div class="col-header">Qualité</div>
+        <div class="col-header">Pourriture</div>
+        <div class="col-header">Détections</div>
+        <div class="col-header">Statut</div>
+        <div class="col-header"></div>
+      </div>
+
+      <!-- Store Rows -->
+      <a *ngFor="let entry of service.qualityEntries(); let i = index"
+         class="store-row"
+         [class]="getRowStatusClass(entry.status || '')"
+         [routerLink]="['/quality', entry.storeId]">
+        <div class="row-rank">{{ entry.rank || i + 1 }}</div>
+        <div class="store-info">
+          <div class="store-name">{{ entry.name }}</div>
+          <div class="store-region">{{ entry.region }}</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-value" [class]="entry.status || ''">{{ entry.quality }}%</div>
+          <div class="metric-label">Score</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-value" [class]="entry.status || ''">{{ entry.spoilage }}%</div>
+          <div class="metric-label">Taux</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-value">{{ entry.defects }}</div>
+          <div class="metric-label">Défauts</div>
+        </div>
+        <div class="metric-cell">
+          <span class="status-badge" [class]="entry.status || ''">{{ getStatusLabel(entry.status || '') }}</span>
+        </div>
+        <div class="row-action">
+          <span>Détail</span>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- AI Insights -->
+    <div *ngIf="service.qualityInsights().length" class="insights-grid">
+      <div *ngFor="let insight of service.qualityInsights()" class="insight-card">
+        <h4>
+          <span class="material-symbols-outlined" [style.color]="getInsightIconColor(insight.type || '')">{{ insight.icon || 'psychology' }}</span>
+          <span>{{ insight.title }}</span>
+        </h4>
+        <p [innerHTML]="insight.description || ''"></p>
+      </div>
+    </div>
+  </ng-container>
+</div>

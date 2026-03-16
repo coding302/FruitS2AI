@@ -1,0 +1,2168 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Quality Analysis: Casa Blanca Plage</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    
+    <!-- Apache ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --primary-600: #0063B1;
+            --success-500: #10B981;
+            --success-600: #059669;
+            --warning-500: #F59E0B;
+            --warning-600: #D97706;
+            --error-500: #EF4444;
+            --error-600: #DC2626;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        /* Theme Variables */
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --border-color: #E2E8F0;
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-tertiary: #94A3B8;
+            --border-color: #334155;
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+            --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --footer-bg: linear-gradient(135deg, #020617 0%, #0F172A 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Default to light theme */
+        body {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --border-color: #E2E8F0;
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ==================== EXECUTIVE SIDEBAR ==================== */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0;
+        }
+
+        .client-banner {
+            background: linear-gradient(135deg, rgba(233, 78, 27, 0.12) 0%, rgba(233, 78, 27, 0.05) 100%);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(233, 78, 27, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .marjane-logo {
+            height: 50px;
+            width: auto;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: white;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.125rem;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        .nav-section-title {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.35);
+            padding: 0.75rem 1.25rem 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 1.25rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 150ms ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: #F59E0B;
+            font-weight: 600;
+        }
+
+        .nav-item .material-symbols-outlined {
+            font-size: 1.25rem;
+            opacity: 0.7;
+        }
+
+        .nav-item.active .material-symbols-outlined {
+            opacity: 1;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--topbar-bg);
+            padding: 0.875rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .search-section {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.625rem 1rem 0.625rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 150ms ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            font-size: 1.25rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-button {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            color: var(--text-secondary);
+        }
+
+        .icon-button:hover {
+            background: var(--bg-primary);
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        .icon-button .material-symbols-outlined {
+            font-size: 22px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 700;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+            border: 2px solid white;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 0.25rem;
+            background: var(--bg-tertiary);
+            padding: 0.25rem;
+            border-radius: 8px;
+        }
+
+        .lang-option {
+            padding: 0.375rem 0.75rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .lang-option:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .lang-option.active {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-left: 1rem;
+            border-left: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Page Content */
+        .page-content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .breadcrumb a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 150ms ease;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-500);
+        }
+
+        .breadcrumb-separator {
+            color: var(--text-tertiary);
+        }
+
+        /* Critical Alert */
+        .critical-alert {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(220, 38, 38, 0.04) 100%);
+            border: 2px solid rgba(220, 38, 38, 0.15);
+            border-left: 4px solid var(--error-500);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .alert-content {
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-content .material-symbols-outlined {
+            font-size: 2rem;
+            color: var(--error-500);
+            flex-shrink: 0;
+        }
+
+        .alert-content h3 {
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-content p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-alert-primary {
+            padding: 0.75rem 1.5rem;
+            background: var(--error-500);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .btn-alert-primary:hover {
+            background: var(--error-600);
+            transform: translateY(-1px);
+        }
+
+        .btn-alert-secondary {
+            padding: 0.75rem 1.5rem;
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .btn-alert-secondary:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .full-width-card {
+            grid-column: 1 / -1;
+        }
+
+        .card-header {
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+        }
+
+        .chart-container {
+            height: 300px;
+            width: 100%;
+        }
+
+        /* Visual Evidence Gallery */
+        .visual-evidence-section {
+            margin-top: 1.5rem;
+        }
+
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .evidence-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 200ms ease;
+        }
+
+        .evidence-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+
+        .evidence-image-container {
+            position: relative;
+            width: 100%;
+            padding-top: 66.67%; /* 3:2 aspect ratio */
+            background: var(--neutral-100);
+            overflow: hidden;
+        }
+
+        .evidence-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .evidence-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.7) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 200ms ease;
+        }
+
+        .evidence-card:hover .evidence-overlay {
+            opacity: 1;
+        }
+
+        .evidence-detection-box {
+            position: absolute;
+            border: 3px solid var(--error-500);
+            background: rgba(220, 38, 38, 0.15);
+            border-radius: 4px;
+        }
+
+        .evidence-detection-box.warning {
+            border-color: var(--warning-500);
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .evidence-badge {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .evidence-badge.critical {
+            background: rgba(220, 38, 38, 0.95);
+            color: white;
+        }
+
+        .evidence-badge.warning {
+            background: rgba(245, 158, 11, 0.95);
+            color: white;
+        }
+
+        .evidence-info {
+            padding: 1rem;
+        }
+
+        .evidence-timestamp {
+            font-size: 0.75rem;
+            color: var(--neutral-600);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .evidence-title {
+            font-weight: 600;
+            color: var(--neutral-900);
+            margin-bottom: 0.375rem;
+        }
+
+        .evidence-description {
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+            line-height: 1.5;
+        }
+
+        .evidence-metrics {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .evidence-metric {
+            flex: 1;
+        }
+
+        .evidence-metric-label {
+            font-size: 0.6875rem;
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .evidence-metric-value {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .evidence-metric-value.critical {
+            color: var(--error-500);
+        }
+
+        .evidence-metric-value.warning {
+            color: var(--warning-500);
+        }
+
+        /* Timeline */
+        .timeline {
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -1.563rem;
+            top: 1rem;
+            width: 2px;
+            height: calc(100% - 0.5rem);
+            background: var(--border-color);
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .timeline-item.critical::before {
+            background: var(--error-500);
+            border-color: var(--error-500);
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.1);
+        }
+
+        .timeline-time {
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+            margin-bottom: 0.375rem;
+        }
+
+        .timeline-content h4 {
+            font-size: 0.9375rem;
+            margin-bottom: 0.375rem;
+        }
+
+        .timeline-content p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .metric-box.critical {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.06) 0%, rgba(220, 38, 38, 0.03) 100%);
+            border-left: 4px solid var(--error-500);
+        }
+
+        .metric-box.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.06) 0%, rgba(245, 158, 11, 0.03) 100%);
+            border-left: 4px solid var(--warning-500);
+        }
+
+        .metric-box.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.06) 0%, rgba(16, 185, 129, 0.03) 100%);
+            border-left: 4px solid var(--success-500);
+        }
+
+        .metric-label {
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-change {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .metric-change.down {
+            color: var(--error-500);
+        }
+
+        .metric-change.up {
+            color: var(--success-500);
+        }
+
+        /* People Grid */
+        .people-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .person-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .person-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.125rem;
+            flex-shrink: 0;
+        }
+
+        .person-info {
+            flex: 1;
+        }
+
+        .person-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .person-role {
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+            margin-bottom: 0.375rem;
+        }
+
+        .person-code {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: 'Monaco', 'Courier New', monospace;
+            background: var(--bg-primary);
+            padding: 0.125rem 0.375rem;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .person-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Actions List */
+        .actions-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .action-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            box-shadow: var(--card-shadow);
+        }
+
+        .action-item.priority-high {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(220, 38, 38, 0.02) 100%);
+            border-left: 3px solid var(--error-500);
+        }
+
+        .action-item.priority-medium {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(245, 158, 11, 0.02) 100%);
+            border-left: 3px solid var(--warning-500);
+        }
+
+        .action-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .priority-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .priority-badge.high {
+            background: var(--error-500);
+            color: white;
+        }
+
+        .priority-badge.medium {
+            background: var(--warning-500);
+            color: white;
+        }
+
+        .action-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+        }
+
+        .action-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .action-meta-item .material-symbols-outlined {
+            font-size: 1rem;
+        }
+
+        /* Supplier Card */
+        .provider-status {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(245, 158, 11, 0.05) 100%);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-left: 3px solid var(--warning-500);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .provider-status strong {
+            color: var(--warning-600);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 250ms ease;
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .theme-icon {
+            font-size: 1.5rem;
+            transition: all 250ms ease;
+        }
+
+        body[data-theme="light"] .theme-icon.moon {
+            display: none;
+        }
+
+        body[data-theme="dark"] .theme-icon.sun {
+            display: none;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--footer-bg);
+            color: var(--footer-text);
+            padding: 2rem 1.5rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .footer-logo {
+            font-size: 1.75rem;
+        }
+
+        .footer-text {
+            font-size: 0.875rem;
+        }
+
+        .footer-company {
+            background: linear-gradient(135deg, #E94E1B 0%, #D43F10 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 150ms ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════════ */
+        .workflow-bar { background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem 0.625rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+        .workflow-track { display: flex; align-items: flex-start; min-width: 680px; }
+        .wf-node { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; color: var(--text-tertiary); transition: color 0.2s ease; cursor: pointer; }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+        .wf-node:not(:first-child)::before { content: ''; position: absolute; top: 15px; left: 0; right: 50%; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-node:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 50%; right: 0; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); border: 2.5px solid var(--border-color); z-index: 1; position: relative; transition: all 0.25s ease; }
+        .wf-circle .material-symbols-outlined { font-size: 15px; color: var(--text-tertiary); transition: color 0.2s; }
+        .wf-label { margin-top: 0.3rem; font-size: 0.6875rem; font-weight: 500; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .wf-node.done::before, .wf-node.done::after { background: #10B981; }
+        .wf-node.done .wf-circle { background: #10B981; border-color: #10B981; }
+        .wf-node.done .wf-circle .material-symbols-outlined { color: white; }
+        .wf-node.done .wf-label { color: var(--text-secondary); }
+        .wf-node.active::before { background: linear-gradient(90deg, #10B981, #F59E0B); }
+        .wf-node.active .wf-circle { background: #F59E0B; border-color: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+        .wf-node.active .wf-circle .material-symbols-outlined { color: white; font-weight: 600; }
+        .wf-node.active .wf-label { color: #F59E0B; font-weight: 700; }
+        @keyframes wf-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); } 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); } }
+        .wf-node.active .wf-circle { animation: wf-pulse 2.5s ease-in-out infinite; }
+        @media (max-width: 768px) { .workflow-bar { padding: 0.75rem 1rem 0.5rem; } .workflow-track { min-width: 500px; } .wf-label { display: none; } .wf-circle { width: 28px; height: 28px; } .wf-circle .material-symbols-outlined { font-size: 13px; } .wf-node:not(:first-child)::before { top: 13px; height: 2px; } .wf-node:not(:last-child)::after { top: 13px; height: 2px; } }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .theme-toggle {
+                right: 1rem;
+                bottom: 1rem;
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+    </button>
+
+    <div class="app-container">
+        <!-- Business Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Circle -->
+                        <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                        <!-- M shape body -->
+                        <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                        <!-- Text: marjane -->
+                        <text x="100" y="105" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                        <!-- Text: market -->
+                        <text x="145" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E94E1B" text-anchor="end">market</text>
+                    </svg>
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍎</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span data-i18n="nav.dashboard">Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span data-i18n="nav.regional">Vue Régionale</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item active">
+                    <span class="material-symbols-outlined">store</span>
+                    <span data-i18n="nav.stores">Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span data-i18n="nav.critical">Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span data-i18n="nav.managers">Performance Managers</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span data-i18n="nav.reports">Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span data-i18n="nav.trends">Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span data-i18n="nav.practices">Bonnes Pratiques</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span data-i18n="nav.settings">Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="search-section">
+                    <span class="material-symbols-outlined search-icon">search</span>
+                    <input type="text" class="search-input" data-i18n-placeholder="search.placeholder" placeholder="Rechercher produits, alertes, managers...">
+                </div>
+                
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-button">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <button class="icon-button">
+                            <span class="material-symbols-outlined">mail</span>
+                            <span class="notification-badge">7</span>
+                        </button>
+                        <button class="icon-button">
+                            <span class="material-symbols-outlined">task</span>
+                        </button>
+                    </div>
+                    
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">
+                            <span>🇫🇷</span> FR
+                        </button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">
+                            <span>🇬🇧</span> EN
+                        </button>
+                    </div>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">KA</div>
+                        <div class="user-info">
+                            <div class="user-name">Karim Alami</div>
+                            <div class="user-role" data-i18n="user.role">Directeur des Opérations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node done" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node done" title="Trier les alertes par priorité">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">filter_list</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node active" title="Analyser les causes racines">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">troubleshoot</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node" title="Exécuter les actions correctives">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">assessment</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node" title="Anticiper les tendances futures">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node" title="Évaluer la performance des managers">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">share</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Breadcrumb -->
+                <nav class="breadcrumb">
+                    <a href="executive-dashboard.html" data-i18n="breadcrumb.dashboard">Tableau de Bord</a>
+                    <span class="breadcrumb-separator">›</span>
+                    <a href="quality-breakdown.html" data-i18n="breadcrumb.l1">Qualité par Magasin</a>
+                    <span class="breadcrumb-separator">›</span>
+                    <span data-i18n="breadcrumb.store">Casa Blanca - Plage</span>
+                </nav>
+
+                <!-- Critical Alert Banner -->
+                <div class="critical-alert">
+                    <div class="alert-content">
+                        <span class="material-symbols-outlined">coronavirus</span>
+                        <div>
+                            <h3 data-i18n="alert.title">🍓 Section Fraises - Taux de Pourriture Critique Détecté</h3>
+                            <p data-i18n="alert.description">
+                                Le système de vision IA a détecté un taux de défauts de <strong>18%</strong> dans la section fraises, 
+                                dépassant le seuil d'alerte de <strong>8%</strong>. La température du réfrigérateur est à <strong>7.2°C</strong> 
+                                (cible: 1-4°C). Action immédiate requise pour éviter la propagation et les pertes supplémentaires.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-alert-primary" data-i18n="action.urgent">🚨 Action Urgente Requise</button>
+                        <button class="btn-alert-secondary" data-i18n="action.contact">📞 Contacter Responsable Qualité</button>
+                    </div>
+                </div>
+
+                <!-- Main Content Grid -->
+                <div class="content-grid">
+                    <!-- Left Column -->
+                    <div>
+                        <!-- Defect Rate Trend Chart -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="chart.defectTitle">🍓 Section Fraises - Évolution Taux de Défauts</h3>
+                                <p class="card-subtitle" data-i18n="chart.defectSubtitle">Dernières 10 heures • Détection IA en temps réel</p>
+                            </div>
+                            <div class="chart-container" id="defectTrendChart"></div>
+                        </div>
+
+                        <!-- Quality Distribution Chart -->
+                        <div class="card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="chart.qualityTitle">Analyse Distribution Qualité</h3>
+                                <p class="card-subtitle" data-i18n="chart.qualitySubtitle">État actuel de l'inventaire section fraises</p>
+                            </div>
+                            <div class="chart-container" id="qualityChart"></div>
+                        </div>
+
+                        <!-- Timeline -->
+                        <div class="card full-width-card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="timeline.title">Chronologie des Événements</h3>
+                                <p class="card-subtitle" data-i18n="timeline.subtitle">Historique détaillé de la dégradation qualité</p>
+                            </div>
+                            <div class="timeline">
+                                <div class="timeline-item critical">
+                                    <div class="timeline-time" data-i18n="timeline.time1">22:00 - Aujourd'hui</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event1.title">Alerte Critique - Taux défauts élevé</h4>
+                                        <p data-i18n="timeline.event1.desc">Le taux de défauts a dépassé 15%. Alerte automatique envoyée au Responsable Qualité, Directeur Magasin et Directeur des Opérations.</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time" data-i18n="timeline.time2">18:30 - Aujourd'hui</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event2.title">Détection température anormale</h4>
+                                        <p data-i18n="timeline.event2.desc">Température du réfrigérateur détectée à 6.8°C. Taux de défauts à 11%. Avertissement envoyé au technicien maintenance.</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time" data-i18n="timeline.time3">12:00 - Aujourd'hui</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event3.title">Livraison fournisseur reçue</h4>
+                                        <p data-i18n="timeline.event3.desc">Nouvelle palette de fraises (150 kg) reçue. Inspection qualité initiale: 92% frais. Stockage réfrigéré effectué.</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time" data-i18n="timeline.time4">08:00 - Aujourd'hui</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event4.title">Dernier scan qualité normal</h4>
+                                        <p data-i18n="timeline.event4.desc">Scan IA effectué. Taux de défauts: 5.2%. Température: 3.1°C. Tous les indicateurs normaux.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div>
+                        <!-- Key Metrics -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="metrics.title">Indicateurs Clés</h3>
+                            </div>
+                            <div class="metrics-grid">
+                                <div class="metric-box critical">
+                                    <div class="metric-label" data-i18n="metrics.defectRate">Taux Défauts</div>
+                                    <div class="metric-value">18%</div>
+                                    <div class="metric-change down">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;">trending_up</span>
+                                        <span data-i18n="metrics.defect.change">+13% en 10h</span>
+                                    </div>
+                                </div>
+                                <div class="metric-box warning">
+                                    <div class="metric-label" data-i18n="metrics.temperature">Température</div>
+                                    <div class="metric-value">7.2°C</div>
+                                    <div class="metric-change down">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;">thermostat</span>
+                                        <span data-i18n="metrics.temp.change">+4°C au-dessus</span>
+                                    </div>
+                                </div>
+                                <div class="metric-box critical">
+                                    <div class="metric-label" data-i18n="metrics.affected">Stock Affecté</div>
+                                    <div class="metric-value">89 kg</div>
+                                    <div class="metric-change down">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;">warning</span>
+                                        <span data-i18n="metrics.affected.change">23,300 MAD perte</span>
+                                    </div>
+                                </div>
+                                <div class="metric-box warning">
+                                    <div class="metric-label" data-i18n="metrics.quality">Score Qualité</div>
+                                    <div class="metric-value">62/100</div>
+                                    <div class="metric-change down">
+                                        <span class="material-symbols-outlined" style="font-size: 1rem;">arrow_downward</span>
+                                        <span data-i18n="metrics.quality.change">-28 pts</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Key Contacts -->
+                        <div class="card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="contacts.title">Contacts Clés</h3>
+                            </div>
+                            <div class="people-grid">
+                                <div class="person-card">
+                                    <div class="person-avatar" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">FZ</div>
+                                    <div class="person-info">
+                                        <div class="person-name">Fatima Zahra</div>
+                                        <div class="person-role" data-i18n="contacts.manager">Directrice Magasin</div>
+                                        <span class="person-code">#M3184</span>
+                                    </div>
+                                    <div class="person-actions">
+                                        <button class="icon-btn" title="Appeler">
+                                            <span class="material-symbols-outlined">call</span>
+                                        </button>
+                                        <button class="icon-btn" title="Email">
+                                            <span class="material-symbols-outlined">mail</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="person-card">
+                                    <div class="person-avatar" style="background: linear-gradient(135deg, #10B981, #059669);">YB</div>
+                                    <div class="person-info">
+                                        <div class="person-name">Youssef Benkirane</div>
+                                        <div class="person-role" data-i18n="contacts.quality">Responsable Qualité</div>
+                                        <span class="person-code">#Q1247</span>
+                                    </div>
+                                    <div class="person-actions">
+                                        <button class="icon-btn" title="Appeler">
+                                            <span class="material-symbols-outlined">call</span>
+                                        </button>
+                                        <button class="icon-btn" title="Email">
+                                            <span class="material-symbols-outlined">mail</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Evidence from AI Quality Detection -->
+                        <div class="visual-evidence-section">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <span class="material-symbols-outlined" style="vertical-align: middle; margin-right: 0.5rem;">photo_camera</span>
+                                        <span data-i18n="evidence.title">Détections IA - Preuves Visuelles</span>
+                                    </h3>
+                                    <p style="color: var(--neutral-600); font-size: 0.875rem; margin-top: 0.5rem;" data-i18n="evidence.subtitle">
+                                        Images analysées par vision par ordinateur montrant les défauts de qualité détectés
+                                    </p>
+                                </div>
+                                <div class="evidence-grid">
+                                    <!-- Evidence 1: Spoiled strawberry -->
+                                    <div class="evidence-card">
+                                        <div class="evidence-image-container">
+                                            <!-- Actual image from AI vision system -->
+                                            <img src="../../../data/straberries_rotten.png" alt="Rotten strawberries AI detection" class="evidence-image" />
+                                            <div class="evidence-badge critical">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">warning</span>
+                                                <span data-i18n="evidence.badge.spoiled">Pourri</span>
+                                            </div>
+                                        </div>
+                                        <div class="evidence-info">
+                                            <div class="evidence-timestamp">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                                <span data-i18n="evidence.quality.1.timestamp">Aujourd'hui, 22:15</span>
+                                            </div>
+                                            <div class="evidence-title" data-i18n="evidence.quality.1.title">Fraise - Moisissure Détectée</div>
+                                            <div class="evidence-description" data-i18n="evidence.quality.1.description">
+                                                IA détecte moisissure avancée et décoloration. Classification: Pourri. Retrait immédiat requis.
+                                            </div>
+                                            <div class="evidence-metrics">
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.classification">Classe</div>
+                                                    <div class="evidence-metric-value critical">Pourri</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.defects">Défauts</div>
+                                                    <div class="evidence-metric-value critical">3</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.confidence">Confiance</div>
+                                                    <div class="evidence-metric-value">96%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Evidence 2: Fair quality strawberry -->
+                                    <div class="evidence-card">
+                                        <div class="evidence-image-container">
+                                            <img src="../../../qfruit-executive-app/src/assets/quality-drill-down/strawberry_average.png" alt="Strawberry early deterioration - AI detection" class="evidence-image" />
+                                            <div class="evidence-badge warning">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">info</span>
+                                                <span data-i18n="evidence.badge.fair">Moyen</span>
+                                            </div>
+                                            <div class="evidence-detection-box warning" style="left: 47%; top: 52%; width: 19%; height: 16%;"></div>
+                                            <div class="evidence-detection-box warning" style="left: 35%; top: 38%; width: 12%; height: 12%;"></div>
+                                        </div>
+                                        <div class="evidence-info">
+                                            <div class="evidence-timestamp">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                                <span data-i18n="evidence.quality.2.timestamp">Aujourd'hui, 22:18</span>
+                                            </div>
+                                            <div class="evidence-title" data-i18n="evidence.quality.2.title">Fraise - Brunissement Léger</div>
+                                            <div class="evidence-description" data-i18n="evidence.quality.2.description">
+                                                Début de brunissement détecté. Classification: Moyen. Vente possible mais attention requise.
+                                            </div>
+                                            <div class="evidence-metrics">
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.classification">Classe</div>
+                                                    <div class="evidence-metric-value warning">Moyen</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.defects">Défauts</div>
+                                                    <div class="evidence-metric-value warning">2</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.confidence">Confiance</div>
+                                                    <div class="evidence-metric-value">89%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Evidence 3: Fresh strawberry -->
+                                    <div class="evidence-card">
+                                        <div class="evidence-image-container">
+                                            <img src="../../../qfruit-executive-app/src/assets/quality-drill-down/strawberry_fresh.png" alt="Strawberry peak freshness - AI detection" class="evidence-image" />
+                                            <div class="evidence-badge" style="background: rgba(16, 185, 129, 0.95); color: white;">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">check_circle</span>
+                                                <span data-i18n="evidence.badge.fresh">Frais</span>
+                                            </div>
+                                        </div>
+                                        <div class="evidence-info">
+                                            <div class="evidence-timestamp">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                                <span data-i18n="evidence.quality.3.timestamp">Aujourd'hui, 22:20</span>
+                                            </div>
+                                            <div class="evidence-title" data-i18n="evidence.quality.3.title">Fraise - Qualité Excellente</div>
+                                            <div class="evidence-description" data-i18n="evidence.quality.3.description">
+                                                Aucun défaut détecté. Couleur vibrante, texture optimale. Classification: Frais - Parfait pour vente.
+                                            </div>
+                                            <div class="evidence-metrics">
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.classification">Classe</div>
+                                                    <div class="evidence-metric-value" style="color: var(--success-500);">Frais</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.defects">Défauts</div>
+                                                    <div class="evidence-metric-value" style="color: var(--success-500);">0</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.confidence">Confiance</div>
+                                                    <div class="evidence-metric-value">98%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Detection Summary -->
+                                <div style="margin-top: 1rem; padding: 1rem; background: var(--neutral-50); border-radius: 10px; border-left: 3px solid var(--primary-500);">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                                        <span class="material-symbols-outlined" style="color: var(--primary-500);">analytics</span>
+                                        <strong style="color: var(--neutral-900);" data-i18n="evidence.summary.title">Résumé Analyse IA - Dernières 24h</strong>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; font-size: 0.875rem;">
+                                        <div>
+                                            <span style="color: var(--neutral-600);" data-i18n="evidence.summary.total">Total Analysé:</span>
+                                            <strong style="color: var(--neutral-900); margin-left: 0.5rem;">1,247 unités</strong>
+                                        </div>
+                                        <div>
+                                            <span style="color: var(--neutral-600);" data-i18n="evidence.summary.fresh">Frais:</span>
+                                            <strong style="color: var(--success-500); margin-left: 0.5rem;">648 (52%)</strong>
+                                        </div>
+                                        <div>
+                                            <span style="color: var(--neutral-600);" data-i18n="evidence.summary.fair">Moyen:</span>
+                                            <strong style="color: var(--warning-500); margin-left: 0.5rem;">374 (30%)</strong>
+                                        </div>
+                                        <div>
+                                            <span style="color: var(--neutral-600);" data-i18n="evidence.summary.poor">Mauvais:</span>
+                                            <strong style="color: var(--error-500); margin-left: 0.5rem;">225 (18%)</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Supplier Information -->
+                        <div class="card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="supplier.title">Fournisseur</h3>
+                            </div>
+                            <div class="provider-status">
+                                <strong data-i18n="supplier.primary">Fournisseur Principal:</strong> AgriMaroc Fraises<br>
+                                <span data-i18n="supplier.status">⚠️ Dernière livraison: Problème de chaîne du froid détecté</span>
+                            </div>
+                            <div style="display: grid; gap: 0.75rem; font-size: 0.875rem;">
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--text-tertiary);" data-i18n="supplier.reliability">Fiabilité:</span>
+                                    <strong>87%</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--text-tertiary);" data-i18n="supplier.coldChain">Incidents chaîne froid (30j):</span>
+                                    <strong style="color: var(--error-500);">3</strong>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="color: var(--text-tertiary);" data-i18n="supplier.quality">Score qualité moyen:</span>
+                                    <strong style="color: var(--warning-500);">78%</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommended Actions -->
+                        <div class="card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="actions.title">Actions Recommandées</h3>
+                            </div>
+                            <div class="actions-list">
+                                <div class="action-item priority-high">
+                                    <div class="action-header">
+                                        <div class="action-title">
+                                            <span class="material-symbols-outlined">ac_unit</span>
+                                            <span data-i18n="actions.fixCooling">Réparer système réfrigération</span>
+                                        </div>
+                                        <span class="priority-badge high" data-i18n="priority.high">URGENT</span>
+                                    </div>
+                                    <p class="action-description" data-i18n="actions.fixCooling.desc">
+                                        Intervention technicien pour diagnostiquer et réparer le système de réfrigération. Temperature doit être ramenée entre 1-4°C.
+                                    </p>
+                                    <div class="action-meta">
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined">schedule</span>
+                                            <span data-i18n="meta.immediate">Immédiat</span>
+                                        </div>
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined">flag</span>
+                                            <span data-i18n="meta.impact.critical">Impact Critique</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="action-item priority-high">
+                                    <div class="action-header">
+                                        <div class="action-title">
+                                            <span class="material-symbols-outlined">delete_sweep</span>
+                                            <span data-i18n="actions.removeSpoiled">Retirer stock affecté</span>
+                                        </div>
+                                        <span class="priority-badge high" data-i18n="priority.high">URGENT</span>
+                                    </div>
+                                    <p class="action-description" data-i18n="actions.removeSpoiled.desc">
+                                        Inspection et retrait immédiat des fraises présentant des signes de pourriture. Isoler pour éviter contamination du stock sain.
+                                    </p>
+                                    <div class="action-meta">
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined">schedule</span>
+                                            <span data-i18n="meta.within1h">Dans 1h</span>
+                                        </div>
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined">flag</span>
+                                            <span data-i18n="meta.impact.high">Impact Élevé</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="action-item priority-medium">
+                                    <div class="action-header">
+                                        <div class="action-title">
+                                            <span class="material-symbols-outlined">local_shipping</span>
+                                            <span data-i18n="actions.contactSupplier">Contacter fournisseur</span>
+                                        </div>
+                                        <span class="priority-badge medium" data-i18n="priority.medium">MOYEN</span>
+                                    </div>
+                                    <p class="action-description" data-i18n="actions.contactSupplier.desc">
+                                        Discussion avec AgriMaroc Fraises sur les incidents répétés de chaîne du froid. Révision des procédures de livraison requise.
+                                    </p>
+                                    <div class="action-meta">
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined">schedule</span>
+                                            <span data-i18n="meta.within48h">Dans 48h</span>
+                                        </div>
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined">flag</span>
+                                            <span data-i18n="meta.impact.medium">Impact Moyen</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer>
+                <div class="footer-content">
+                    <div class="footer-brand">
+                        <span class="footer-logo">🍎</span>
+                        <div class="footer-text">
+                            FruitMaster AI • Powered by <span class="footer-company">Strategya 2AI</span>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#">Support</a>
+                        <a href="#">Documentation</a>
+                        <a href="#">Privacy</a>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // =========================================
+        // MULTILINGUAL SYSTEM
+        // =========================================
+        const translations = {
+            fr: {
+                'nav.overview': 'Vue d\'ensemble',
+                'nav.operations': 'Opérations',
+                'nav.insights': 'Analyses',
+                'nav.system': 'Système',
+                'nav.dashboard': 'Tableau de Bord',
+                'nav.regional': 'Vue Régionale',
+                'nav.stores': 'Performance Magasins',
+                'nav.alerts': 'Alertes & Actions',
+                'nav.managers': 'Performance Managers',
+                'nav.reports': 'Rapports Business',
+                'nav.trends': 'Tendances & Prévisions',
+                'nav.practices': 'Bonnes Pratiques',
+                'nav.settings': 'Paramètres',
+                'search.placeholder': '🤖 Recherche IA...',
+                'user.role': 'Directeur des Opérations',
+                'breadcrumb.dashboard': 'Tableau de Bord',
+                'breadcrumb.l1': 'Qualité par Magasin',
+                'breadcrumb.store': 'Casa Blanca - Plage',
+                'alert.title': '🍓 Section Fraises - Taux de Pourriture Critique Détecté',
+                'alert.description': 'Le système de vision IA a détecté un taux de défauts de 18% dans la section fraises, dépassant le seuil d\'alerte de 8%. La température du réfrigérateur est à 7.2°C (cible: 1-4°C). Action immédiate requise pour éviter la propagation et les pertes supplémentaires.',
+                'action.urgent': '🚨 Action Urgente Requise',
+                'action.contact': '📞 Contacter Responsable Qualité',
+                'chart.defectTitle': '🍓 Section Fraises - Évolution Taux de Défauts',
+                'chart.defectSubtitle': 'Dernières 10 heures • Détection IA en temps réel',
+                'chart.qualityTitle': 'Analyse Distribution Qualité',
+                'chart.qualitySubtitle': 'État actuel de l\'inventaire section fraises',
+                'chart.yaxis': 'Taux de Défauts (%)',
+                'chart.series.defect': 'Taux Défauts',
+                'chart.threshold': 'Seuil Critique (8%)',
+                'chart.current': 'Actuel',
+                'chart.fresh': 'Frais',
+                'chart.good': 'Bon',
+                'chart.fair': 'Moyen',
+                'chart.poor': 'Mauvais',
+                'timeline.title': 'Chronologie des Événements',
+                'timeline.subtitle': 'Historique détaillé de la dégradation qualité',
+                'timeline.time1': '22:00 - Aujourd\'hui',
+                'timeline.time2': '18:30 - Aujourd\'hui',
+                'timeline.time3': '12:00 - Aujourd\'hui',
+                'timeline.time4': '08:00 - Aujourd\'hui',
+                'timeline.event1.title': 'Alerte Critique - Taux défauts élevé',
+                'timeline.event1.desc': 'Le taux de défauts a dépassé 15%. Alerte automatique envoyée au Responsable Qualité, Directeur Magasin et Directeur des Opérations.',
+                'timeline.event2.title': 'Détection température anormale',
+                'timeline.event2.desc': 'Température du réfrigérateur détectée à 6.8°C. Taux de défauts à 11%. Avertissement envoyé au technicien maintenance.',
+                'timeline.event3.title': 'Livraison fournisseur reçue',
+                'timeline.event3.desc': 'Nouvelle palette de fraises (150 kg) reçue. Inspection qualité initiale: 92% frais. Stockage réfrigéré effectué.',
+                'timeline.event4.title': 'Dernier scan qualité normal',
+                'timeline.event4.desc': 'Scan IA effectué. Taux de défauts: 5.2%. Température: 3.1°C. Tous les indicateurs normaux.',
+                'metrics.title': 'Indicateurs Clés',
+                'metrics.defectRate': 'Taux Défauts',
+                'metrics.defect.change': '+13% en 10h',
+                'metrics.temperature': 'Température',
+                'metrics.temp.change': '+4°C au-dessus',
+                'metrics.affected': 'Stock Affecté',
+                'metrics.affected.change': '23,300 MAD perte',
+                'metrics.quality': 'Score Qualité',
+                'metrics.quality.change': '-28 pts',
+                'contacts.title': 'Contacts Clés',
+                'contacts.manager': 'Directrice Magasin',
+                'contacts.quality': 'Responsable Qualité',
+                'supplier.title': 'Fournisseur',
+                'supplier.primary': 'Fournisseur Principal:',
+                'supplier.status': '⚠️ Dernière livraison: Problème de chaîne du froid détecté',
+                'supplier.reliability': 'Fiabilité:',
+                'supplier.coldChain': 'Incidents chaîne froid (30j):',
+                'supplier.quality': 'Score qualité moyen:',
+                'actions.title': 'Actions Recommandées',
+                'actions.fixCooling': 'Réparer système réfrigération',
+                'actions.fixCooling.desc': 'Intervention technicien pour diagnostiquer et réparer le système de réfrigération. Temperature doit être ramenée entre 1-4°C.',
+                'actions.removeSpoiled': 'Retirer stock affecté',
+                'actions.removeSpoiled.desc': 'Inspection et retrait immédiat des fraises présentant des signes de pourriture. Isoler pour éviter contamination du stock sain.',
+                'actions.contactSupplier': 'Contacter fournisseur',
+                'actions.contactSupplier.desc': 'Discussion avec AgriMaroc Fraises sur les incidents répétés de chaîne du froid. Révision des procédures de livraison requise.',
+                'priority.high': 'URGENT',
+                'priority.medium': 'MOYEN',
+                'meta.immediate': 'Immédiat',
+                'meta.within1h': 'Dans 1h',
+                'meta.within48h': 'Dans 48h',
+                'meta.impact.critical': 'Impact Critique',
+                'meta.impact.high': 'Impact Élevé',
+                'meta.impact.medium': 'Impact Moyen',
+                'evidence.title': 'Détections IA - Preuves Visuelles',
+                'evidence.subtitle': 'Images analysées par vision par ordinateur montrant les défauts de qualité détectés',
+                'evidence.badge.spoiled': 'Pourri',
+                'evidence.badge.fair': 'Moyen',
+                'evidence.badge.fresh': 'Frais',
+                'evidence.badge.critical': 'Critique',
+                'evidence.badge.warning': 'Attention',
+                'evidence.quality.1.timestamp': 'Aujourd\'hui, 22:15',
+                'evidence.quality.1.title': 'Fraise - Moisissure Détectée',
+                'evidence.quality.1.description': 'IA détecte moisissure avancée et décoloration. Classification: Pourri. Retrait immédiat requis.',
+                'evidence.quality.2.timestamp': 'Aujourd\'hui, 22:18',
+                'evidence.quality.2.title': 'Fraise - Brunissement Léger',
+                'evidence.quality.2.description': 'Début de brunissement détecté. Classification: Moyen. Vente possible mais attention requise.',
+                'evidence.quality.3.timestamp': 'Aujourd\'hui, 22:20',
+                'evidence.quality.3.title': 'Fraise - Qualité Excellente',
+                'evidence.quality.3.description': 'Aucun défaut détecté. Couleur vibrante, texture optimale. Classification: Frais - Parfait pour vente.',
+                'evidence.metric.classification': 'Classe',
+                'evidence.metric.defects': 'Défauts',
+                'evidence.metric.confidence': 'Confiance',
+                'evidence.summary.title': 'Résumé Analyse IA - Dernières 24h',
+                'evidence.summary.total': 'Total Analysé:',
+                'evidence.summary.fresh': 'Frais:',
+                'evidence.summary.fair': 'Moyen:',
+                'evidence.summary.poor': 'Mauvais:',
+                'wf.detect': 'Détecter',
+                'wf.triage': 'Trier',
+                'wf.diagnose': 'Diagnostiquer',
+                'wf.act': 'Agir',
+                'wf.measure': 'Mesurer',
+                'wf.predict': 'Prédire',
+                'wf.accountable': 'Responsabiliser',
+                'wf.propagate': 'Propager'
+            },
+            en: {
+                'nav.overview': 'Overview',
+                'nav.operations': 'Operations',
+                'nav.insights': 'Insights',
+                'nav.system': 'System',
+                'nav.dashboard': 'Dashboard',
+                'nav.regional': 'Regional View',
+                'nav.stores': 'Store Performance',
+                'nav.alerts': 'Alerts & Actions',
+                'nav.managers': 'Manager Performance',
+                'nav.reports': 'Business Reports',
+                'nav.trends': 'Trends & Forecasts',
+                'nav.practices': 'Best Practices',
+                'nav.settings': 'Settings',
+                'search.placeholder': '🤖 AI Search...',
+                'user.role': 'Operations Director',
+                'breadcrumb.dashboard': 'Dashboard',
+                'breadcrumb.l1': 'Quality by Store',
+                'breadcrumb.store': 'Casa Blanca - Beach',
+                'alert.title': '🍓 Strawberries Section - Critical Spoilage Rate Detected',
+                'alert.description': 'The AI vision system detected an 18% defect rate in the strawberries section, exceeding the 8% alert threshold. Refrigerator temperature is at 7.2°C (target: 1-4°C). Immediate action required to prevent spread and additional losses.',
+                'action.urgent': '🚨 Urgent Action Required',
+                'action.contact': '📞 Contact Quality Manager',
+                'chart.defectTitle': '🍓 Strawberries Section - Defect Rate Trend',
+                'chart.defectSubtitle': 'Last 10 hours • Real-time AI detection',
+                'chart.qualityTitle': 'Quality Distribution Analysis',
+                'chart.qualitySubtitle': 'Current inventory state - strawberries section',
+                'chart.yaxis': 'Defect Rate (%)',
+                'chart.series.defect': 'Defect Rate',
+                'chart.threshold': 'Critical Threshold (8%)',
+                'chart.current': 'Current',
+                'chart.fresh': 'Fresh',
+                'chart.good': 'Good',
+                'chart.fair': 'Fair',
+                'chart.poor': 'Poor',
+                'timeline.title': 'Timeline of Events',
+                'timeline.subtitle': 'Detailed history of quality degradation',
+                'timeline.time1': '22:00 - Today',
+                'timeline.time2': '18:30 - Today',
+                'timeline.time3': '12:00 - Today',
+                'timeline.time4': '08:00 - Today',
+                'timeline.event1.title': 'Critical Alert - High defect rate',
+                'timeline.event1.desc': 'Defect rate exceeded 15%. Automatic alert sent to Quality Manager, Store Director and Operations Director.',
+                'timeline.event2.title': 'Abnormal temperature detected',
+                'timeline.event2.desc': 'Refrigerator temperature detected at 6.8°C. Defect rate at 11%. Warning sent to maintenance technician.',
+                'timeline.event3.title': 'Supplier delivery received',
+                'timeline.event3.desc': 'New pallet of strawberries (150 kg) received. Initial quality inspection: 92% fresh. Refrigerated storage completed.',
+                'timeline.event4.title': 'Last normal quality scan',
+                'timeline.event4.desc': 'AI scan performed. Defect rate: 5.2%. Temperature: 3.1°C. All indicators normal.',
+                'metrics.title': 'Key Metrics',
+                'metrics.defectRate': 'Defect Rate',
+                'metrics.defect.change': '+13% in 10h',
+                'metrics.temperature': 'Temperature',
+                'metrics.temp.change': '+4°C above',
+                'metrics.affected': 'Affected Stock',
+                'metrics.affected.change': '23,300 MAD loss',
+                'metrics.quality': 'Quality Score',
+                'metrics.quality.change': '-28 pts',
+                'contacts.title': 'Key Contacts',
+                'contacts.manager': 'Store Director',
+                'contacts.quality': 'Quality Manager',
+                'supplier.title': 'Supplier',
+                'supplier.primary': 'Primary Supplier:',
+                'supplier.status': '⚠️ Last delivery: Cold chain issue detected',
+                'supplier.reliability': 'Reliability:',
+                'supplier.coldChain': 'Cold chain incidents (30d):',
+                'supplier.quality': 'Average quality score:',
+                'actions.title': 'Recommended Actions',
+                'actions.fixCooling': 'Fix refrigeration system',
+                'actions.fixCooling.desc': 'Technician intervention to diagnose and repair refrigeration system. Temperature must be brought back to 1-4°C.',
+                'actions.removeSpoiled': 'Remove affected stock',
+                'actions.removeSpoiled.desc': 'Immediate inspection and removal of strawberries showing signs of spoilage. Isolate to prevent contamination of healthy stock.',
+                'actions.contactSupplier': 'Contact supplier',
+                'actions.contactSupplier.desc': 'Discussion with AgriMaroc Fraises on repeated cold chain incidents. Review of delivery procedures required.',
+                'priority.high': 'URGENT',
+                'priority.medium': 'MEDIUM',
+                'meta.immediate': 'Immediate',
+                'meta.within1h': 'Within 1h',
+                'meta.within48h': 'Within 48h',
+                'meta.impact.critical': 'Critical Impact',
+                'meta.impact.high': 'High Impact',
+                'meta.impact.medium': 'Medium Impact',
+                'evidence.title': 'AI Detections - Visual Evidence',
+                'evidence.subtitle': 'Images analyzed by computer vision showing detected quality defects',
+                'evidence.badge.spoiled': 'Spoiled',
+                'evidence.badge.fair': 'Fair',
+                'evidence.badge.fresh': 'Fresh',
+                'evidence.badge.critical': 'Critical',
+                'evidence.badge.warning': 'Warning',
+                'evidence.quality.1.timestamp': 'Today, 22:15',
+                'evidence.quality.1.title': 'Strawberry - Mold Detected',
+                'evidence.quality.1.description': 'AI detects advanced mold and discoloration. Classification: Spoiled. Immediate removal required.',
+                'evidence.quality.2.timestamp': 'Today, 22:18',
+                'evidence.quality.2.title': 'Strawberry - Slight Browning',
+                'evidence.quality.2.description': 'Early browning detected. Classification: Fair. Sale possible but attention required.',
+                'evidence.quality.3.timestamp': 'Today, 22:20',
+                'evidence.quality.3.title': 'Strawberry - Excellent Quality',
+                'evidence.quality.3.description': 'No defects detected. Vibrant color, optimal texture. Classification: Fresh - Perfect for sale.',
+                'evidence.metric.classification': 'Class',
+                'evidence.metric.defects': 'Defects',
+                'evidence.metric.confidence': 'Confidence',
+                'evidence.summary.title': 'AI Analysis Summary - Last 24h',
+                'evidence.summary.total': 'Total Analyzed:',
+                'evidence.summary.fresh': 'Fresh:',
+                'evidence.summary.fair': 'Fair:',
+                'evidence.summary.poor': 'Poor:',
+                'wf.detect': 'Detect',
+                'wf.triage': 'Triage',
+                'wf.diagnose': 'Diagnose',
+                'wf.act': 'Act',
+                'wf.measure': 'Measure',
+                'wf.predict': 'Predict',
+                'wf.accountable': 'Accountability',
+                'wf.propagate': 'Propagate'
+            }
+        };
+
+        let currentLanguage = localStorage.getItem('language') || 'fr';
+
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('language', lang);
+            
+            // Update active button
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+            
+            // Update all translated elements
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    element.textContent = translations[lang][key];
+                }
+            });
+
+            // Update placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-i18n-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    element.placeholder = translations[lang][key];
+                }
+            });
+
+            // Refresh charts with new language
+            if (typeof initCharts === 'function') {
+                initCharts();
+            }
+        }
+
+        // Initialize language on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            switchLanguage(currentLanguage);
+        });
+
+        // =========================================
+        // THEME TOGGLE
+        // =========================================
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+        });
+
+        // =========================================
+        // CHARTS
+        // =========================================
+        function initCharts() {
+            // Dispose existing instances to prevent duplicate canvas layers
+            const defectDom = document.getElementById('defectTrendChart');
+            const qualityDom = document.getElementById('qualityChart');
+            if (echarts.getInstanceByDom(defectDom)) echarts.dispose(defectDom);
+            if (echarts.getInstanceByDom(qualityDom)) echarts.dispose(qualityDom);
+
+            // Defect Rate Trend Chart
+            const defectChart = echarts.init(defectDom);
+            const defectOption = {
+                tooltip: {
+                    trigger: 'axis',
+                    formatter: '{b}<br/>{a}: {c}%'
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    top: '10%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['12:00', '14:00', '16:00', '18:00', '20:00', '22:00', '00:00', '02:00', '04:00', '06:00'],
+                    axisLine: { lineStyle: { color: '#94A3B8' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: translations[currentLanguage]['chart.yaxis'],
+                    min: 0,
+                    max: 20,
+                    axisLabel: { formatter: '{value}%' },
+                    axisLine: { lineStyle: { color: '#94A3B8' } }
+                },
+                visualMap: {
+                    show: false,
+                    pieces: [
+                        { gt: 0, lte: 8, color: '#10B981' },
+                        { gt: 8, lte: 15, color: '#F59E0B' },
+                        { gt: 15, color: '#EF4444' }
+                    ],
+                    outOfRange: { color: '#999' }
+                },
+                series: [{
+                    name: translations[currentLanguage]['chart.series.defect'],
+                    type: 'line',
+                    smooth: true,
+                    data: [5.2, 5.8, 6.4, 7.1, 8.9, 11.2, 13.5, 15.8, 17.1, 18.0],
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(239, 68, 68, 0.3)' },
+                            { offset: 1, color: 'rgba(239, 68, 68, 0.05)' }
+                        ])
+                    },
+                    lineStyle: { width: 3 },
+                    markLine: {
+                        silent: true,
+                        lineStyle: { color: '#DC2626', type: 'dashed', width: 2 },
+                        label: { formatter: translations[currentLanguage]['chart.threshold'] },
+                        data: [{ yAxis: 8 }]
+                    },
+                    markPoint: {
+                        data: [{ type: 'max', name: translations[currentLanguage]['chart.current'] }]
+                    }
+                }]
+            };
+            defectChart.setOption(defectOption);
+
+            // Quality Distribution Chart
+            const qualityChart = echarts.init(qualityDom);
+            const qualityOption = {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c} kg ({d}%)'
+                },
+                legend: {
+                    orient: 'horizontal',
+                    bottom: 0,
+                    textStyle: { color: '#64748B' }
+                },
+                series: [{
+                    type: 'pie',
+                    radius: ['45%', '70%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 8,
+                        borderColor: '#fff',
+                        borderWidth: 2
+                    },
+                    label: {
+                        formatter: '{b}\n{d}%',
+                        fontSize: 13,
+                        fontWeight: 600
+                    },
+                    emphasis: {
+                        label: {
+                            show: true,
+                            fontSize: 16,
+                            fontWeight: 700
+                        }
+                    },
+                    data: [
+                        { value: 52, name: translations[currentLanguage]['chart.fresh'], itemStyle: { color: '#10B981' } },
+                        { value: 30, name: translations[currentLanguage]['chart.good'], itemStyle: { color: '#3B82F6' } },
+                        { value: 18, name: translations[currentLanguage]['chart.fair'], itemStyle: { color: '#F59E0B' } },
+                        { value: 9, name: translations[currentLanguage]['chart.poor'], itemStyle: { color: '#EF4444' } }
+                    ]
+                }]
+            };
+            qualityChart.setOption(qualityOption);
+
+            // Resize charts on window resize
+            window.addEventListener('resize', () => {
+                defectChart.resize();
+                qualityChart.resize();
+            });
+        }
+
+        // Charts are initialized via switchLanguage() on DOMContentLoaded — no duplicate listener needed
+    </script>
+</body>
+</html>

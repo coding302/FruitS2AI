@@ -1,0 +1,793 @@
+# QFruit BFF API Contract
+# Defines all endpoints, models, and MongoDB persistence operations
+# Date: 2026-03-05
+# Architecture: MongoDB (Transactional) + AI Search (Analytics)
+
+openapi: 3.0.0
+info:
+  title: QFruit BFF Gateway API
+  description: |
+    Backend for Frontend Gateway with dual data persistence:
+    - **MongoDB**: Stores all frontend interactions, CRUD operations, historical data
+    - **AI Search**: Indexed aggregations for dashboard queries and semantic search
+  version: 1.0.0
+  contact:
+    name: QFruit Dev Team
+
+servers:
+  - url: http://localhost:8001
+    description: Development server
+  - url: https://api.qfruit.com
+    description: Production server
+
+# ============================================================
+# SCHEMAS (Request/Response Models)
+# ============================================================
+
+components:
+  schemas:
+    # ============================================================
+    # Detection Models
+    # ============================================================
+    Detection:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: MongoDB document ID
+        detection_id:
+          type: string
+        store_id:
+          type: string
+        region_id:
+          type: string
+        section_id:
+          type: string
+        fruit_type:
+          type: string
+          enum: [fresh, bruised, rotten, moldy]
+        quality_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        ml_confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        spoilage_rate:
+          type: number
+          minimum: 0
+          maximum: 100
+        density_state:
+          type: string
+          enum: [FULL, LOW, EMPTY]
+        image_path:
+          type: string
+        video_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateDetectionRequest:
+      type: object
+      required:
+        - store_id
+        - fruit_type
+        - quality_score
+      properties:
+        store_id:
+          type: string
+        region_id:
+          type: string
+        section_id:
+          type: string
+        fruit_type:
+          type: string
+        quality_score:
+          type: number
+        ml_confidence:
+          type: number
+        spoilage_rate:
+          type: number
+        density_state:
+          type: string
+        image_path:
+          type: string
+        video_id:
+          type: string
+
+    # ============================================================
+    # Alert Models
+    # ============================================================
+    Alert:
+      type: object
+      properties:
+        _id:
+          type: string
+        alert_id:
+          type: string
+        store_id:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        alert_type:
+          type: string
+          enum: [spoilage, low_stock, quality_drop, supplier_issue]
+        message:
+          type: string
+        status:
+          type: string
+          enum: [open, acknowledged, resolved]
+        manager_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateAlertRequest:
+      type: object
+      required:
+        - store_id
+        - severity
+        - alert_type
+        - message
+      properties:
+        store_id:
+          type: string
+        severity:
+          type: string
+        alert_type:
+          type: string
+        message:
+          type: string
+        manager_id:
+          type: string
+
+    # ============================================================
+    # Quality Assessment Models
+    # ============================================================
+    QualityAssessment:
+      type: object
+      properties:
+        _id:
+          type: string
+        store_id:
+          type: string
+        assessment_date:
+          type: string
+          format: date
+        fresh_percentage:
+          type: number
+        bruised_percentage:
+          type: number
+        rotten_percentage:
+          type: number
+        moldy_percentage:
+          type: number
+        overall_quality_score:
+          type: number
+        trend:
+          type: string
+          enum: [improving, stable, declining]
+        timestamp:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    # ============================================================
+    # Store Models
+    # ============================================================
+    Store:
+      type: object
+      properties:
+        store_id:
+          type: string
+        name:
+          type: string
+        region_id:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        manager_id:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, maintenance]
+        sections:
+          type: array
+          items:
+            type: object
+            properties:
+              section_id:
+                type: string
+              capacity:
+                type: integer
+              current_density:
+                type: number
+        last_inspection:
+          type: string
+          format: date-time
+        quality_score:
+          type: number
+        updated_at:
+          type: string
+          format: date-time
+
+    # ============================================================
+    # Recommendation Models
+    # ============================================================
+    Recommendation:
+      type: object
+      properties:
+        _id:
+          type: string
+        store_id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [critical, high, medium, low]
+        category:
+          type: string
+          enum: [immediate_action, process_improvement, inventory, staffing]
+        estimated_impact:
+          type: string
+        status:
+          type: string
+          enum: [pending, implemented, archived]
+        created_at:
+          type: string
+          format: date-time
+        implementation_deadline:
+          type: string
+          format: date
+
+    # ============================================================
+    # Response Models
+    # ============================================================
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          default: true
+        data:
+          type: object
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          default: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+        timestamp:
+          type: string
+          format: date-time
+
+# ============================================================
+# PATHS (Endpoints)
+# ============================================================
+
+paths:
+  # ============================================================
+  # EXECUTIVE DASHBOARD (AI Search + MongoDB)
+  # ============================================================
+  /api/bff/executive-dashboard:
+    get:
+      summary: Executive Dashboard
+      description: |
+        Real-time dashboard for executives.
+        **Data Source**: AI Search (fast aggregations)
+        **Persistence**: MongoDB (historical data)
+      tags:
+        - Dashboard
+      parameters:
+        - name: language
+          in: query
+          schema:
+            type: string
+            enum: [en, fr]
+          default: en
+      responses:
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      stores:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Store'
+                      kpis:
+                        type: object
+                        properties:
+                          avg_quality_score:
+                            type: number
+                          total_alerts:
+                            type: integer
+                          stores_at_risk:
+                            type: integer
+                      critical_alerts:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Alert'
+                      lastUpdated:
+                        type: string
+                        format: date-time
+
+  # ============================================================
+  # DETECTIONS (Video Upload + MongoDB Persistence)
+  # ============================================================
+  /api/bff/detections:
+    post:
+      summary: Create Detection
+      description: |
+        Save video detection to MongoDB.
+        **Step 1**: Extract frames from video
+        **Step 2**: Run Azure Vision detection
+        **Step 3**: Enrich with GPT-4o quality assessment
+        **Step 4**: Index to AI Search (async)
+        **Step 5**: Save to MongoDB (sync)
+      tags:
+        - Detections
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDetectionRequest'
+      responses:
+        '201':
+          description: Detection created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      detection_id:
+                        type: string
+                        description: MongoDB document ID
+                      ai_search_indexed:
+                        type: boolean
+                        description: Whether indexed to AI Search
+
+    get:
+      summary: List Detections
+      description: |
+        List all detections for a store.
+        **Data Source**: MongoDB (complete records)
+      tags:
+        - Detections
+      parameters:
+        - name: store_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: List of detections
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Detection'
+
+  /api/bff/detections/{detection_id}:
+    get:
+      summary: Get Detection
+      tags:
+        - Detections
+      parameters:
+        - name: detection_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detection details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Detection'
+
+  # ============================================================
+  # ALERTS (MongoDB CRUD + AI Search Aggregations)
+  # ============================================================
+  /api/bff/alerts:
+    post:
+      summary: Create Alert
+      description: |
+        Create alert and save to MongoDB.
+        **Persistence**: MongoDB (transactional)
+        **Indexing**: AI Search (aggregations)
+      tags:
+        - Alerts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAlertRequest'
+      responses:
+        '201':
+          description: Alert created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      alert_id:
+                        type: string
+
+    get:
+      summary: List Alerts
+      description: |
+        Get alerts for a store.
+        **Data Source**: MongoDB
+      tags:
+        - Alerts
+      parameters:
+        - name: store_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, acknowledged, resolved]
+      responses:
+        '200':
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+
+  /api/bff/alerts/{alert_id}/acknowledge:
+    patch:
+      summary: Acknowledge Alert
+      description: |
+        Update alert status to 'acknowledged'.
+        **Logs to**: MongoDB audit_logs collection
+      tags:
+        - Alerts
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Alert updated
+
+  /api/bff/alerts/{alert_id}/resolve:
+    patch:
+      summary: Resolve Alert
+      tags:
+        - Alerts
+      parameters:
+        - name: alert_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Alert resolved
+
+  # ============================================================
+  # QUALITY ASSESSMENTS (MongoDB + AI Search)
+  # ============================================================
+  /api/bff/quality/assessments:
+    get:
+      summary: Get Quality Assessments
+      description: |
+        Get quality assessments for a store.
+        **Data Source**: MongoDB
+        **Aggregations**: AI Search
+      tags:
+        - Quality
+      parameters:
+        - name: store_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        '200':
+          description: Quality assessments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QualityAssessment'
+
+  # ============================================================
+  # STORES (MongoDB Master Data)
+  # ============================================================
+  /api/bff/stores:
+    get:
+      summary: List Stores
+      description: |
+        List all stores.
+        **Data Source**: MongoDB
+      tags:
+        - Stores
+      parameters:
+        - name: region_id
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of stores
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Store'
+
+    post:
+      summary: Create/Update Store
+      description: |
+        Save store to MongoDB.
+        **Upsert operation**: Update if exists, create if not
+      tags:
+        - Stores
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Store'
+      responses:
+        '201':
+          description: Store created/updated
+
+  /api/bff/stores/{store_id}:
+    get:
+      summary: Get Store Details
+      tags:
+        - Stores
+      parameters:
+        - name: store_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Store details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Store'
+
+  # ============================================================
+  # RECOMMENDATIONS (MongoDB + AI)
+  # ============================================================
+  /api/bff/recommendations:
+    get:
+      summary: Get Recommendations
+      description: |
+        Get AI-generated recommendations for a store.
+        **Data Source**: MongoDB
+        **Generation**: GPT-4o analysis
+      tags:
+        - Recommendations
+      parameters:
+        - name: store_id
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, implemented, archived]
+      responses:
+        '200':
+          description: List of recommendations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Recommendation'
+
+    post:
+      summary: Create Recommendation
+      tags:
+        - Recommendations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Recommendation'
+      responses:
+        '201':
+          description: Recommendation created
+
+  # ============================================================
+  # HEALTH CHECK
+  # ============================================================
+  /api/health:
+    get:
+      summary: Health Check
+      description: |
+        Check BFF Gateway health and dependencies.
+        Tests connections to:
+        - MongoDB
+        - AI Search
+        - Azure Vision
+        - Azure OpenAI
+      tags:
+        - System
+      responses:
+        '200':
+          description: Health status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                  services:
+                    type: object
+                    properties:
+                      mongodb:
+                        type: string
+                      aisearch:
+                        type: string
+                      vision:
+                        type: string
+                      openai:
+                        type: string
+
+# ============================================================
+# DATA FLOW DOCUMENTATION
+# ============================================================
+
+x-data-flow:
+  description: |
+    ## Data Persistence Strategy
+    
+    ### MongoDB (Transactional Database)
+    - **What**: All user interactions, CRUD operations, historical data
+    - **Collections**:
+      1. detections (from video uploads)
+      2. quality_assessments (daily quality evaluations)
+      3. alerts (triggered conditions)
+      4. stores (master reference data)
+      5. regions (reference data)
+      6. managers (reference data)
+      7. recommendations (AI-generated)
+      8. audit_logs (action tracking)
+      9. videos (video metadata)
+    - **Indexing**: Each collection has optimized indexes
+    - **TTL**: Some collections have auto-deletion (alerts after 30 days, quality after 90 days)
+    
+    ### AI Search (Analytics Database)
+    - **What**: Indexed documents for fast aggregations and semantic search
+    - **Index**: fruits-quality (48 fields)
+    - **Use Cases**:
+      1. Dashboard KPIs (fast aggregations)
+      2. Semantic search (quality insights)
+      3. Anomaly detection (vector search)
+      4. Regional analytics (group by queries)
+    
+    ## Example Flow: Video Upload
+    ```
+    1. Frontend uploads video to Backend
+    2. Backend processes video:
+       - Extract frames
+       - Azure Vision detection
+       - GPT-4o enrichment
+       - Calculate metrics
+    3. Backend saves to MongoDB (detections collection)
+    4. Backend saves to AI Search (async index)
+    5. Frontend polls BFF for dashboard update
+    6. BFF queries AI Search for aggregations
+    7. Dashboard updates in real-time
+    ```

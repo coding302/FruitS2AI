@@ -1,0 +1,414 @@
+<!-- 
+  NAVIGATION TEMPLATE FOR HTML MOCKUPS
+  Copy this structure to add consistent navigation to any page
+-->
+
+<!-- 1. ADD TO <head> SECTION -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+<!-- 2. ADD THESE STYLES TO <style> SECTION -->
+<style>
+    /* Layout Container */
+    .app-container {
+        display: flex;
+        min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 260px;
+        background: white;
+        border-right: 1px solid var(--neutral-200);
+        padding: 1.5rem 0;
+        position: fixed;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 100;
+        transition: transform 300ms ease, width 300ms ease;
+    }
+
+    .sidebar.collapsed {
+        width: 72px;
+    }
+
+    .sidebar.collapsed .logo h1 span:not(.emoji) {
+        display: none;
+    }
+
+    .sidebar.collapsed .nav-link span:not(.material-symbols-outlined) {
+        display: none;
+    }
+
+    .sidebar.collapsed .nav-link {
+        justify-content: center;
+        padding: 0.75rem;
+    }
+
+    .logo {
+        padding: 0 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .logo h1 {
+        font-size: 1.5rem;
+        color: var(--primary-500);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 300ms ease;
+    }
+
+    .logo h1 .emoji {
+        display: inline-block;
+    }
+
+    .sidebar-toggle {
+        position: absolute;
+        top: 1.5rem;
+        right: -16px;
+        width: 32px;
+        height: 32px;
+        background: white;
+        border: 1px solid var(--neutral-200);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 101;
+        transition: all 200ms ease;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-toggle:hover {
+        background: var(--neutral-50);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar-toggle .material-symbols-outlined {
+        font-size: 20px;
+        color: var(--neutral-600);
+        transition: transform 300ms ease;
+    }
+
+    .sidebar.collapsed .sidebar-toggle .material-symbols-outlined {
+        transform: rotate(180deg);
+    }
+
+    .nav-menu {
+        list-style: none;
+    }
+
+    .nav-item {
+        margin-bottom: 0.5rem;
+    }
+
+    .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        color: var(--neutral-600);
+        text-decoration: none;
+        transition: all 150ms ease;
+        font-weight: 500;
+    }
+
+    .nav-link:hover {
+        background: var(--neutral-50);
+        color: var(--primary-500);
+    }
+
+    .nav-link.active {
+        background: #E6F3FF;
+        color: var(--primary-500);
+        border-right: 3px solid var(--primary-500);
+    }
+
+    /* Header (Topbar) */
+    .topbar {
+        position: fixed;
+        top: 0;
+        left: 260px;
+        right: 0;
+        height: 64px;
+        background: white;
+        border-bottom: 1px solid var(--neutral-200);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        z-index: 90;
+        transition: left 300ms ease;
+    }
+
+    .sidebar.collapsed ~ .main-content .topbar {
+        left: 72px;
+    }
+
+    .search-bar {
+        flex: 1;
+        max-width: 500px;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--neutral-300);
+        border-radius: 8px;
+        font-size: 0.875rem;
+    }
+
+    .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .icon-button {
+        position: relative;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0.5rem;
+        border-radius: 50%;
+        color: var(--neutral-600);
+        transition: all 150ms ease;
+    }
+
+    .icon-button:hover {
+        background: var(--neutral-100);
+        color: var(--primary-500);
+    }
+
+    .badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: var(--error-500);
+        color: white;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 999px;
+        min-width: 18px;
+        text-align: center;
+    }
+
+    /* Main Content Area */
+    .main-content {
+        margin-left: 260px;
+        margin-top: 64px;
+        padding: 2rem;
+        padding-bottom: 80px;
+        width: calc(100% - 260px);
+        transition: margin-left 300ms ease, width 300ms ease;
+    }
+
+    .sidebar.collapsed ~ .main-content {
+        margin-left: 72px;
+        width: calc(100% - 72px);
+    }
+
+    /* Footer */
+    .footer {
+        position: fixed;
+        bottom: 0;
+        left: 260px;
+        right: 0;
+        height: 56px;
+        background: white;
+        border-top: 1px solid var(--neutral-200);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.5rem;
+        z-index: 90;
+        transition: left 300ms ease;
+        font-size: 0.875rem;
+        color: var(--neutral-600);
+    }
+
+    .sidebar.collapsed ~ .main-content .footer {
+        left: 72px;
+    }
+
+    .footer-links {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .footer-link {
+        color: var(--neutral-600);
+        text-decoration: none;
+        transition: color 150ms ease;
+    }
+
+    .footer-link:hover {
+        color: var(--primary-500);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .sidebar {
+            transform: translateX(-260px);
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(0);
+        }
+
+        .main-content {
+            margin-left: 0;
+            width: 100%;
+        }
+
+        .topbar {
+            left: 0;
+        }
+
+        .footer {
+            left: 0;
+        }
+    }
+</style>
+
+<!-- 3. REPLACE <body> CONTENT WITH THIS STRUCTURE -->
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div class="logo">
+                <h1><span class="emoji">🍎</span> <span>FruitMaster</span></h1>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="01-dashboard.html" class="nav-link">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="02-upload.html" class="nav-link">
+                            <span class="material-symbols-outlined">upload_file</span>
+                            <span>Upload Video</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="03-processing-queue.html" class="nav-link">
+                            <span class="material-symbols-outlined">sync</span>
+                            <span>Processing Queue</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="04-video-player.html" class="nav-link">
+                            <span class="material-symbols-outlined">play_circle</span>
+                            <span>Video Gallery</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="05-analytics.html" class="nav-link">
+                            <span class="material-symbols-outlined">analytics</span>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="06-ai-search.html" class="nav-link">
+                            <span class="material-symbols-outlined">search</span>
+                            <span>AI Search</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="07-alerts.html" class="nav-link">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span>Alerts</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="08-settings.html" class="nav-link">
+                            <span class="material-symbols-outlined">settings</span>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Header (Topbar) -->
+            <header class="topbar">
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search... (Ctrl+K)">
+                </div>
+                
+                <div class="topbar-actions">
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- PAGE CONTENT GOES HERE -->
+            <div class="page-content">
+                <!-- Your existing page content -->
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div>
+                    © 2026 FruitMaster AI. All rights reserved.
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Documentation</a>
+                    <a href="#" class="footer-link">API Status</a>
+                    <a href="#" class="footer-link">Support</a>
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- 4. ADD THIS JAVASCRIPT BEFORE </body> -->
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        // Restore sidebar state
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+        }
+
+        // Highlight active navigation item based on current page
+        const currentPage = window.location.pathname.split('/').pop();
+        document.querySelectorAll('.nav-link').forEach(link => {
+            if (link.getAttribute('href') === currentPage) {
+                link.classList.add('active');
+            }
+        });
+
+        // Keyboard shortcut for search (Ctrl+K)
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('.search-input').focus();
+            }
+        });
+    </script>
+</body>

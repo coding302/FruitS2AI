@@ -1,0 +1,292 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="4" [doneSteps]="[1, 2, 3]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<!-- Alert Management -->
+<div class="page-content">
+  <div *ngIf="service.loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des alertes...</p>
+  </div>
+
+  <div *ngIf="service.error()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.error() }}</p>
+    <button class="btn-primary" (click)="service.loadAll()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.loading() && !service.error()">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h2>
+          <span class="material-symbols-outlined">monitoring</span>
+          Centre de Contrôle Opérationnel
+        </h2>
+        <p class="page-header-subtitle">Toutes les alertes qualité et stock — tous magasins Marjane</p>
+      </div>
+      <button class="btn-configure">
+        <span class="material-symbols-outlined">tune</span>
+        Configurer Alertes
+      </button>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar" *ngIf="service.stats() as stats">
+      <div class="stat-item critical">
+        <div class="stat-label">Critiques</div>
+        <div class="stat-value">{{ stats.critical || 0 }}</div>
+      </div>
+      <div class="stat-item high">
+        <div class="stat-label">Priorité Haute</div>
+        <div class="stat-value">{{ stats.high || 0 }}</div>
+      </div>
+      <div class="stat-item medium">
+        <div class="stat-label">Priorité Moyenne</div>
+        <div class="stat-value">{{ stats.medium || 0 }}</div>
+      </div>
+      <div class="stat-item low">
+        <div class="stat-label">Priorité Basse</div>
+        <div class="stat-value">{{ stats.low || 0 }}</div>
+      </div>
+      <div class="stat-item resolved">
+        <div class="stat-label">Résolues Aujourd&apos;hui</div>
+        <div class="stat-value">{{ stats.resolvedToday || 0 }}</div>
+      </div>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+      <div class="filter-tabs">
+        <button class="tab-btn" [class.active]="activeTab() === 'all'" (click)="setTab('all')">
+          <span>Toutes</span>
+          <span class="tab-badge">{{ service.alerts().length }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="activeTab() === 'unread'" (click)="setTab('unread')">
+          <span>En cours</span>
+          <span class="tab-badge">{{ service.unresolvedCount() }}</span>
+        </button>
+        <button class="tab-btn" [class.active]="activeTab() === 'resolved'" (click)="setTab('resolved')">
+          <span>Résolues</span>
+          <span class="tab-badge">{{ getResolvedCount() }}</span>
+        </button>
+      </div>
+      <div style="flex: 1;"></div>
+      <div class="filter-group">
+        <span class="filter-label">Type :</span>
+        <select class="filter-select" [value]="typeFilter()" (change)="typeFilter.set($any($event.target).value)">
+          <option value="all">Tous les types</option>
+          <option value="quality_degradation">Qualité</option>
+          <option value="empty_shelf">Stock vide</option>
+          <option value="high_defects">Défauts</option>
+          <option value="temperature">Température</option>
+          <option value="ai_confidence">IA</option>
+          <option value="improvement">Amélioration</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Sévérité :</span>
+        <select class="filter-select" [value]="severityFilter()" (change)="severityFilter.set($any($event.target).value)">
+          <option value="all">Toutes</option>
+          <option value="critical">Critique</option>
+          <option value="high">Haute</option>
+          <option value="medium">Moyenne</option>
+          <option value="low">Basse</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label">Magasin :</span>
+        <select class="filter-select" [value]="locationFilter()" (change)="locationFilter.set($any($event.target).value)">
+          <option value="all">Tous les magasins</option>
+          <option *ngFor="let loc of uniqueLocations" [value]="loc">{{ loc }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Alert List (vertical stack) -->
+    <div class="alert-list">
+      <div *ngFor="let alert of filteredAlerts"
+           class="alert-item"
+           [class]="alert.severity || ''"
+           [class.unread]="!alert.read"
+           [class.in-progress]="alert.status === 'in_progress'"
+           [class.resolved-item]="alert.status === 'resolved'">
+
+        <!-- Severity Icon -->
+        <div class="alert-icon-wrapper" [class]="alert.severity || ''">
+          <span class="material-symbols-outlined">{{ getSeverityIcon(alert.severity || '') }}</span>
+        </div>
+
+        <!-- Alert Content -->
+        <div class="alert-content">
+          <div class="alert-header">
+            <div class="alert-header-left">
+              <div class="alert-title">{{ alert.title }}</div>
+              <!-- WIP Badge for in-progress alerts -->
+              <span *ngIf="alert.status === 'in_progress'"
+                    class="wip-badge"
+                    [class.severity-critical]="alert.severity === 'critical'">
+                <span class="material-symbols-outlined">autorenew</span>
+                En cours…
+              </span>
+              <!-- Acknowledged badge — action recorded, pending execution -->
+              <span *ngIf="alert.status === 'acknowledged'" class="ack-badge">
+                <span class="material-symbols-outlined">pending_actions</span>
+                Pris en charge
+              </span>
+            </div>
+            <div class="alert-badges">
+              <div *ngIf="!alert.read" class="unread-indicator"></div>
+              <span class="severity-badge" [class]="alert.severity || ''">{{ getSeverityLabel(alert.severity || '') }}</span>
+            </div>
+          </div>
+
+          <div class="alert-description">{{ alert.description }}</div>
+
+          <!-- Financial Impact Box -->
+          <div *ngIf="alert.impact" class="alert-impact" [class.positive]="isPositiveImpact(alert.impact)">
+            <span class="alert-impact-label">{{ getImpactLabel(alert.severity || '') }}</span>
+            <span class="alert-impact-value">{{ formatImpact(alert.impact) }}</span>
+          </div>
+
+          <!-- KPI Metrics Grid removed — not in prototype, no contract field -->
+
+          <!-- Alert Meta -->
+          <div class="alert-meta">
+            <span *ngIf="alert.location">
+              <span class="material-symbols-outlined">location_on</span>
+              {{ alert.location }}
+            </span>
+            <span *ngIf="alert.timeAgo">
+              <span class="material-symbols-outlined">schedule</span>
+              {{ alert.timeAgo }}
+            </span>
+            <span *ngIf="alert.category">
+              <span class="material-symbols-outlined">category</span>
+              {{ alert.category }}
+            </span>
+            <span *ngIf="alert.manager">
+              <span class="material-symbols-outlined">manage_accounts</span>
+              {{ alert.manager.name }} {{ alert.manager.code }}
+            </span>
+            <span *ngIf="alert.assignee && !alert.manager">
+              <span class="material-symbols-outlined">person</span>
+              {{ alert.assignee }}
+            </span>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="alert-actions" *ngIf="alert.status !== 'resolved'">
+            <ng-container *ngIf="getAlertRoute(alert) as route; else plainViewBtn">
+              <a class="btn-alert-action primary" [routerLink]="route">
+                <span class="material-symbols-outlined">visibility</span>
+                <span>Voir Détails</span>
+              </a>
+            </ng-container>
+            <ng-template #plainViewBtn>
+              <button class="btn-alert-action primary" (click)="onAction(alert.alertId ?? '', 'view')">
+                <span class="material-symbols-outlined">visibility</span>
+                <span>Voir Détails</span>
+              </button>
+            </ng-template>
+            <button *ngIf="!alert.assignee" class="btn-alert-action" (click)="toggleAssignPanel(alert.alertId ?? '')">
+              <span class="material-symbols-outlined">person_add</span>
+              <span>Assigner</span>
+              <span class="material-symbols-outlined assign-chevron"
+                    [class.open]="assigningAlertId() === alert.alertId">expand_more</span>
+            </button>
+            <!-- Inline assignee selection panel -->
+            <div class="assign-dropdown" *ngIf="assigningAlertId() === alert.alertId">
+              <button *ngFor="let opt of ASSIGNEE_OPTIONS"
+                      class="assign-option"
+                      (click)="doAssign(alert.alertId || '', opt.label)">
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Resolved State -->
+          <div class="resolved-badge" *ngIf="alert.status === 'resolved'">
+            <span class="material-symbols-outlined">check_circle</span> Résolu
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Settings -->
+    <div *ngIf="service.notificationSettings() as settings" class="notification-settings">
+      <h3 class="settings-title">
+        <span class="material-symbols-outlined">tune</span>
+        Préférences de Notification
+      </h3>
+      <div class="settings-grid">
+        <!-- Email -->
+        <div class="setting-item">
+          <span class="setting-item-title">Notifications Email</span>
+          <div class="checkbox-row">
+            <input type="checkbox" id="email-critical" [checked]="settings.email?.critical">
+            <label class="checkbox-label" for="email-critical">
+              <strong>Alertes Critiques</strong>
+              <small>Email immédiat pour les problèmes critiques</small>
+            </label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="email-high" [checked]="settings.email?.high">
+            <label class="checkbox-label" for="email-high">
+              <strong>Priorité Haute</strong>
+              <small>Email sous 15 minutes</small>
+            </label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="email-daily" [checked]="settings.email?.dailySummary">
+            <label class="checkbox-label" for="email-daily">
+              <strong>Résumé Quotidien</strong>
+              <small>Synthèse journalière de toutes les alertes</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- SMS -->
+        <div class="setting-item">
+          <span class="setting-item-title">Notifications SMS</span>
+          <div class="checkbox-row">
+            <input type="checkbox" id="sms-critical" [checked]="settings.sms?.critical">
+            <label class="checkbox-label" for="sms-critical">
+              <strong>Alertes Critiques Uniquement</strong>
+              <small>SMS pour les urgences nécessitant une action immédiate</small>
+            </label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="sms-afterhours" [checked]="settings.sms?.afterHours">
+            <label class="checkbox-label" for="sms-afterhours">
+              <strong>Alertes Hors Horaires</strong>
+              <small>SMS pour les alertes en dehors des heures d&apos;ouverture</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Push -->
+        <div class="setting-item">
+          <span class="setting-item-title">Notifications Push</span>
+          <div class="checkbox-row">
+            <input type="checkbox" id="push-all" [checked]="settings.push?.all">
+            <label class="checkbox-label" for="push-all">
+              <strong>Toutes les Alertes</strong>
+              <small>Notifications navigateur/app pour tous les types</small>
+            </label>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="push-sound" [checked]="settings.push?.sound">
+            <label class="checkbox-label" for="push-sound">
+              <strong>Son de Notification</strong>
+              <small>Alerte sonore pour les notifications critiques</small>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

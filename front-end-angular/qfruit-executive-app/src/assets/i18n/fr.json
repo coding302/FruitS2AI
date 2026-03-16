@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "overview": "Vue d'ensemble",
+    "dashboard": "Tableau de Bord",
+    "regional": "Vue Régionale",
+    "operations": "Opérations",
+    "stores": "Performance Magasins",
+    "alerts": "Alertes & Actions",
+    "managers": "Performance Managers",
+    "insights": "Analyses",
+    "reports": "Rapports d'Affaires",
+    "trends": "Tendances & Prévisions",
+    "system": "Système",
+    "settings": "Paramètres"
+  },
+  "dashboard": {
+    "title": "Tableau de Bord Exécutif",
+    "subtitle": "Aperçu en temps réel de vos opérations de qualité des fruits à travers le Maroc"
+  },
+  "user": {
+    "role": "Directeur des Opérations"
+  },
+  "alert": {
+    "title": "2 Problèmes Critiques Nécessitent une Attention Immédiate",
+    "description": "Rabat Centre-ville : Niveau de stock bas • Casa Blanca Plage : Taux de pourriture élevé",
+    "button": "Voir Détails"
+  },
+  "kpi": {
+    "overall": "Qualité Globale",
+    "overallTrend": "+2.4% par rapport à la semaine dernière",
+    "stores": "Magasins Nécessitant Attention",
+    "storesTrend": "Problèmes critiques détectés",
+    "stock": "Disponibilité Stock",
+    "stockTrend": "Au-dessus du seuil cible",
+    "spoilage": "Taux de Pourriture",
+    "spoilageTrend": "+1.8% nécessite action"
+  },
+  "map": {
+    "title": "Emplacements & Performance des Magasins",
+    "subtitle": "Cliquez sur les marqueurs pour voir les informations détaillées"
+  },
+  "legend": {
+    "excellent": "Excellent (>90%)",
+    "good": "Bon (80-90%)",
+    "attention": "Attention (70-80%)",
+    "critical": "Critique (<70%)"
+  },
+  "stores": {
+    "title": "Résumé Statut Magasins",
+    "subtitle": "Magasins critiques et nécessitant attention affichés en premier"
+  },
+  "store": {
+    "manager": "Directrice/Directeur Magasin",
+    "rabat": {
+      "section": "Section Bananes",
+      "description": "Le niveau de stock diminue continuellement depuis 4 heures sans réapprovisionnement programmé détecté. La densité actuelle de 60% est en dessous du seuil critique de 65%.",
+      "timeline": "Début: Il y a 4 heures • Dernière mise à jour: Il y a 12 minutes",
+      "action": "Action de réapprovisionnement immédiate requise • Contacter le responsable de section"
+    },
+    "casa": {
+      "section": "Section Fraises",
+      "description": "La qualité des fraises se détériore depuis 2 jours. Le taux de pourriture actuel de 18% nécessite un retrait immédiat et une enquête sur les problèmes de chaîne d'approvisionnement.",
+      "timeline": "Début: Il y a 2 jours • Accélération dans les 8 dernières heures",
+      "action": "Enquête qualité requise • Vérifier fournisseur AgriMaroc (#P891)"
+    },
+    "tanger": {
+      "section": "Section Fruits Mixtes",
+      "description": "Les scores de qualité sont légèrement tombés en dessous des niveaux optimaux. Surveillance recommandée pour éviter une baisse supplémentaire."
+    },
+    "marrakech": {
+      "section": "Section Pommes",
+      "description": "Performance exceptionnelle sur toutes les métriques. Les opérations du magasin dépassent constamment les objectifs de qualité et de stock."
+    },
+    "agadir": {
+      "section": "Section Agrumes",
+      "description": "Excellente gestion de la qualité avec de fortes tendances à la hausse. La fraîcheur des agrumes est maintenue à des niveaux optimaux."
+    },
+    "fes": {
+      "section": "Section Raisins",
+      "description": "Les niveaux de stock approchent le seuil d'attention. Livraison programmée retardée de 3 heures par le fournisseur GrapeNatura (#P456)."
+    }
+  },
+  "badge": {
+    "critical": "Critique",
+    "attention": "Attention",
+    "excellent": "Excellent",
+    "good": "Bon",
+    "warning": "Attention"
+  },
+  "metric": {
+    "stockDensity": "Densité Stock",
+    "spoilageRate": "Taux de Pourriture",
+    "qualityScore": "Score Qualité",
+    "trend": "Tendance",
+    "stock": "Stock",
+    "quality": "Qualité",
+    "delivery": "Livraison"
+  },
+  "trend": {
+    "declining": "En Baisse",
+    "improving": "En Amélioration"
+  },
+  "delivery": {
+    "delayed": "Retardée"
+  },
+  "search": {
+    "placeholder": "Rechercher magasins, produits, alertes... (Recherche IA activée)"
+  },
+  "footer": {
+    "copyright": "© 2026 FruitMaster AI - Suite Exécutive",
+    "poweredby": "Propulsé par",
+    "intelligence": "Intelligence d'Affaires",
+    "reports": "Rapports Exécutifs",
+    "support": "Support"
+  }
+}

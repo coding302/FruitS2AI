@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Processing Queue</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --info-500: #3B82F6;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-700);
+            line-height: 1.5;
+        }
+
+        /* Layout Container */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--neutral-200);
+            padding: 1.5rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 300ms ease, width 300ms ease;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .sidebar.collapsed .logo h1 span:not(.emoji) {
+            display: none;
+        }
+
+        .sidebar.collapsed .nav-link span:not(.material-symbols-outlined) {
+            display: none;
+        }
+
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 0.75rem;
+        }
+
+        .logo {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary-500);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 300ms ease;
+        }
+
+        .logo h1 .emoji {
+            display: inline-block;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: -16px;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border: 1px solid var(--neutral-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 200ms ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-50);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle .material-symbols-outlined {
+            font-size: 20px;
+            color: var(--neutral-600);
+            transition: transform 300ms ease;
+        }
+
+        .sidebar.collapsed .sidebar-toggle .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--neutral-600);
+            text-decoration: none;
+            transition: all 150ms ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: var(--neutral-50);
+            color: var(--primary-500);
+        }
+
+        .nav-link.active {
+            background: #E6F3FF;
+            color: var(--primary-500);
+            border-right: 3px solid var(--primary-500);
+        }
+
+        /* Header (Topbar) */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 260px;
+            right: 0;
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 90;
+            transition: left 300ms ease;
+        }
+
+        .sidebar.collapsed ~ .main-content .topbar {
+            left: 72px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-button {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            color: var(--neutral-600);
+            transition: all 150ms ease;
+        }
+
+        .icon-button:hover {
+            background: var(--neutral-100);
+            color: var(--primary-500);
+        }
+
+        .badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--error-500);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 999px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 2rem;
+            padding-bottom: 80px;
+            width: calc(100% - 260px);
+            transition: margin-left 300ms ease, width 300ms ease;
+            min-height: calc(100vh - 64px);
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 72px;
+            width: calc(100% - 72px);
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 260px;
+            right: 0;
+            height: 56px;
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 90;
+            transition: left 300ms ease;
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+        }
+
+        .sidebar.collapsed ~ .main-content .footer {
+            left: 72px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-link {
+            color: var(--neutral-600);
+            text-decoration: none;
+            transition: color 150ms ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-500);
+        }
+
+        .queue-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: var(--neutral-900);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 2px solid var(--neutral-300);
+            color: var(--neutral-700);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #0063B1;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-icon.processing {
+            background: rgba(0, 120, 212, 0.1);
+            color: var(--primary-500);
+        }
+
+        .stat-icon.completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+        }
+
+        .stat-icon.queued {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+        }
+
+        .stat-icon.failed {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: var(--success-500);
+        }
+
+        .stat-change.negative {
+            color: var(--error-500);
+        }
+
+        .filters-bar {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--neutral-600);
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            background: white;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neutral-400);
+            font-size: 20px;
+        }
+
+        .queue-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-badge {
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .queue-item {
+            background: var(--neutral-50);
+            border: 2px solid var(--neutral-200);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 200ms ease;
+        }
+
+        .queue-item:hover {
+            border-color: var(--primary-500);
+            box-shadow: 0 4px 12px rgba(0, 120, 212, 0.1);
+        }
+
+        .queue-item.processing {
+            border-color: var(--primary-500);
+            background: rgba(0, 120, 212, 0.02);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .item-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            flex-wrap: wrap;
+        }
+
+        .item-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .status-badge.processing {
+            background: rgba(0, 120, 212, 0.1);
+            color: var(--primary-500);
+        }
+
+        .status-badge.queued {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+        }
+
+        .status-badge.completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+        }
+
+        .status-badge.failed {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+        }
+
+        .progress-section {
+            margin-top: 1rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .progress-label {
+            color: var(--neutral-600);
+            font-weight: 600;
+        }
+
+        .progress-percentage {
+            color: var(--primary-500);
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--neutral-200);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-500), #00A7E1);
+            border-radius: 4px;
+            transition: width 500ms ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill.animated::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-stages {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        .stage {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            color: var(--neutral-500);
+        }
+
+        .stage.active {
+            color: var(--primary-500);
+            font-weight: 600;
+        }
+
+        .stage.completed {
+            color: var(--success-500);
+        }
+
+        .stage-icon {
+            font-size: 16px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--neutral-300);
+            background: white;
+            color: var(--neutral-700);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .btn-action:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        .btn-action.danger:hover {
+            border-color: var(--error-500);
+            color: var(--error-500);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--error-500);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            color: var(--neutral-300);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state p {
+            color: var(--neutral-500);
+            font-size: 1.125rem;
+        }
+
+        .queue-summary {
+            background: linear-gradient(135deg, var(--primary-500), #00A7E1);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-info h3 {
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-info p {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        .summary-time {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div class="logo">
+                <h1><span class="emoji">🍎</span> <span>FruitMaster</span></h1>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="01-dashboard.html" class="nav-link">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="02-upload.html" class="nav-link">
+                            <span class="material-symbols-outlined">upload_file</span>
+                            <span>Upload Video</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="03-processing-queue.html" class="nav-link active">
+                            <span class="material-symbols-outlined">sync</span>
+                            <span>Processing Queue</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="04-video-player.html" class="nav-link">
+                            <span class="material-symbols-outlined">play_circle</span>
+                            <span>Video Gallery</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="05-analytics.html" class="nav-link">
+                            <span class="material-symbols-outlined">analytics</span>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="06-ai-search.html" class="nav-link">
+                            <span class="material-symbols-outlined">search</span>
+                            <span>AI Search</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="07-alerts.html" class="nav-link">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span>Alerts</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="08-settings.html" class="nav-link">
+                            <span class="material-symbols-outlined">settings</span>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Header (Topbar) -->
+            <header class="topbar">
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search... (Ctrl+K)">
+                </div>
+                
+                <div class="topbar-actions">
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="queue-container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>Processing Queue</h1>
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    Live Updates
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Refresh
+                </button>
+                <button class="btn-primary">
+                    <span class="material-symbols-outlined">add</span>
+                    Add to Queue
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Processing Now</div>
+                        <div class="stat-value">3</div>
+                        <div class="stat-change positive">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">trending_up</span>
+                            Active workers
+                        </div>
+                    </div>
+                    <div class="stat-icon processing">
+                        <span class="material-symbols-outlined">sync</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">In Queue</div>
+                        <div class="stat-value">8</div>
+                        <div class="stat-change">
+                            ~24 min wait time
+                        </div>
+                    </div>
+                    <div class="stat-icon queued">
+                        <span class="material-symbols-outlined">schedule</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Completed Today</div>
+                        <div class="stat-value">42</div>
+                        <div class="stat-change positive">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">trending_up</span>
+                            +12 from yesterday
+                        </div>
+                    </div>
+                    <div class="stat-icon completed">
+                        <span class="material-symbols-outlined">check_circle</span>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div>
+                        <div class="stat-label">Failed/Retrying</div>
+                        <div class="stat-value">2</div>
+                        <div class="stat-change negative">
+                            Needs attention
+                        </div>
+                    </div>
+                    <div class="stat-icon failed">
+                        <span class="material-symbols-outlined">error</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="filters-bar">
+            <div class="filter-group">
+                <span class="filter-label">Status:</span>
+                <select class="filter-select">
+                    <option value="all">All Status</option>
+                    <option value="processing">Processing</option>
+                    <option value="queued">Queued</option>
+                    <option value="completed">Completed</option>
+                    <option value="failed">Failed</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Location:</span>
+                <select class="filter-select">
+                    <option value="all">All Locations</option>
+                    <option value="warehouse-a">Warehouse A</option>
+                    <option value="warehouse-b">Warehouse B</option>
+                    <option value="store-1">Store #1</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Priority:</span>
+                <select class="filter-select">
+                    <option value="all">All Priorities</option>
+                    <option value="high">High</option>
+                    <option value="normal">Normal</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+            <div class="search-box">
+                <span class="material-symbols-outlined search-icon">search</span>
+                <input type="text" class="search-input" placeholder="Search by filename or ID...">
+            </div>
+        </div>
+
+        <!-- Processing Now Section -->
+        <div class="queue-section">
+            <h2 class="section-title">
+                <span class="material-symbols-outlined">sync</span>
+                Currently Processing
+                <span class="section-badge">3</span>
+            </h2>
+            <div class="queue-list">
+                <!-- Processing Item 1 -->
+                <div class="queue-item processing">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-title">
+                                <span class="material-symbols-outlined">movie</span>
+                                warehouse_inspection_feb26_morning.mp4
+                            </div>
+                            <div class="item-meta">
+                                <span>🆔 JOB-20260226-001</span>
+                                <span>📹 1920x1080 • 5:32 min</span>
+                                <span>📍 Warehouse A</span>
+                                <span>⚡ High Priority</span>
+                                <span>🕐 Started 3m 42s ago</span>
+                            </div>
+                        </div>
+                        <div class="status-badge processing">
+                            <span class="material-symbols-outlined">sync</span>
+                            Processing
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span class="progress-label">GPT-4o Quality Analysis</span>
+                            <span class="progress-percentage">67% Complete</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill animated" style="width: 67%;"></div>
+                        </div>
+                        <div class="progress-stages">
+                            <span class="stage completed">
+                                <span class="material-symbols-outlined stage-icon">check_circle</span>
+                                Frame Sampling
+                            </span>
+                            <span class="stage completed">
+                                <span class="material-symbols-outlined stage-icon">check_circle</span>
+                                Azure Detection
+                            </span>
+                            <span class="stage active">
+                                <span class="material-symbols-outlined stage-icon">sync</span>
+                                Quality Analysis
+                            </span>
+                            <span class="stage">
+                                <span class="material-symbols-outlined stage-icon">radio_button_unchecked</span>
+                                Video Annotation
+                            </span>
+                            <span class="stage">
+                                <span class="material-symbols-outlined stage-icon">radio_button_unchecked</span>
+                                Report Generation
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">visibility</span>
+                            View Live Progress
+                        </button>
+                        <button class="btn-action danger">
+                            <span class="material-symbols-outlined">stop_circle</span>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Processing Item 2 -->
+                <div class="queue-item processing">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-title">
+                                <span class="material-symbols-outlined">movie</span>
+                                banana_quality_check_afternoon.mp4
+                            </div>
+                            <div class="item-meta">
+                                <span>🆔 JOB-20260226-003</span>
+                                <span>📹 1280x720 • 4:12 min</span>
+                                <span>📍 Store #1</span>
+                                <span>⚡ Normal Priority</span>
+                                <span>🕐 Started 1m 18s ago</span>
+                            </div>
+                        </div>
+                        <div class="status-badge processing">
+                            <span class="material-symbols-outlined">sync</span>
+                            Processing
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span class="progress-label">Azure Vision Detection</span>
+                            <span class="progress-percentage">34% Complete</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill animated" style="width: 34%;"></div>
+                        </div>
+                        <div class="progress-stages">
+                            <span class="stage completed">
+                                <span class="material-symbols-outlined stage-icon">check_circle</span>
+                                Frame Sampling
+                            </span>
+                            <span class="stage active">
+                                <span class="material-symbols-outlined stage-icon">sync</span>
+                                Azure Detection
+                            </span>
+                            <span class="stage">
+                                <span class="material-symbols-outlined stage-icon">radio_button_unchecked</span>
+                                Quality Analysis
+                            </span>
+                            <span class="stage">
+                                <span class="material-symbols-outlined stage-icon">radio_button_unchecked</span>
+                                Video Annotation
+                            </span>
+                            <span class="stage">
+                                <span class="material-symbols-outlined stage-icon">radio_button_unchecked</span>
+                                Report Generation
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">visibility</span>
+                            View Live Progress
+                        </button>
+                        <button class="btn-action danger">
+                            <span class="material-symbols-outlined">stop_circle</span>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Processing Item 3 -->
+                <div class="queue-item processing">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-title">
+                                <span class="material-symbols-outlined">movie</span>
+                                citrus_inspection_feb26.mp4
+                            </div>
+                            <div class="item-meta">
+                                <span>🆔 JOB-20260226-005</span>
+                                <span>📹 1920x1080 • 6:18 min</span>
+                                <span>📍 Warehouse B</span>
+                                <span>⚡ High Priority</span>
+                                <span>🕐 Started 5m 12s ago</span>
+                            </div>
+                        </div>
+                        <div class="status-badge processing">
+                            <span class="material-symbols-outlined">sync</span>
+                            Processing
+                        </div>
+                    </div>
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span class="progress-label">Video Annotation</span>
+                            <span class="progress-percentage">89% Complete</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill animated" style="width: 89%;"></div>
+                        </div>
+                        <div class="progress-stages">
+                            <span class="stage completed">
+                                <span class="material-symbols-outlined stage-icon">check_circle</span>
+                                Frame Sampling
+                            </span>
+                            <span class="stage completed">
+                                <span class="material-symbols-outlined stage-icon">check_circle</span>
+                                Azure Detection
+                            </span>
+                            <span class="stage completed">
+                                <span class="material-symbols-outlined stage-icon">check_circle</span>
+                                Quality Analysis
+                            </span>
+                            <span class="stage active">
+                                <span class="material-symbols-outlined stage-icon">sync</span>
+                                Video Annotation
+                            </span>
+                            <span class="stage">
+                                <span class="material-symbols-outlined stage-icon">radio_button_unchecked</span>
+                                Report Generation
+                            </span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">visibility</span>
+                            View Live Progress
+                        </button>
+                        <button class="btn-action danger">
+                            <span class="material-symbols-outlined">stop_circle</span>
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Queue Section -->
+        <div class="queue-section">
+            <h2 class="section-title">
+                <span class="material-symbols-outlined">schedule</span>
+                In Queue
+                <span class="section-badge">8</span>
+            </h2>
+            <div class="queue-summary" style="margin-bottom: 1rem;">
+                <div class="summary-info">
+                    <h3>Estimated Wait Time</h3>
+                    <p>Based on current processing speed and queue position</p>
+                </div>
+                <div class="summary-time">~24 min</div>
+            </div>
+            <div class="queue-list">
+                <!-- Queued Items -->
+                <div class="queue-item">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-title">
+                                <span class="material-symbols-outlined">movie</span>
+                                grape_shelf_monitoring_full_shift.mp4
+                            </div>
+                            <div class="item-meta">
+                                <span>🆔 JOB-20260226-007</span>
+                                <span>📹 1920x1080 • 8:45 min</span>
+                                <span>📍 Store #2</span>
+                                <span>⚡ Normal Priority</span>
+                                <span>⏱️ ~8 min wait</span>
+                            </div>
+                        </div>
+                        <div class="status-badge queued">
+                            <span class="material-symbols-outlined">schedule</span>
+                            Position #1
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">arrow_upward</span>
+                            Increase Priority
+                        </button>
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">edit</span>
+                            Edit Settings
+                        </button>
+                        <button class="btn-action danger">
+                            <span class="material-symbols-outlined">delete</span>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+
+                <div class="queue-item">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-title">
+                                <span class="material-symbols-outlined">movie</span>
+                                pear_quality_overnight_capture.mp4
+                            </div>
+                            <div class="item-meta">
+                                <span>🆔 JOB-20260226-009</span>
+                                <span>📹 1920x1080 • 12:30 min</span>
+                                <span>📍 Warehouse A</span>
+                                <span>⚡ Low Priority</span>
+                                <span>⏱️ ~12 min wait</span>
+                            </div>
+                        </div>
+                        <div class="status-badge queued">
+                            <span class="material-symbols-outlined">schedule</span>
+                            Position #2
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">arrow_upward</span>
+                            Increase Priority
+                        </button>
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">edit</span>
+                            Edit Settings
+                        </button>
+                        <button class="btn-action danger">
+                            <span class="material-symbols-outlined">delete</span>
+                            Remove
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Additional queued items (collapsed) -->
+                <div style="text-align: center; padding: 1rem;">
+                    <button class="btn-secondary">
+                        <span class="material-symbols-outlined">expand_more</span>
+                        Show 6 More Items in Queue
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recently Completed Section -->
+        <div class="queue-section">
+            <h2 class="section-title">
+                <span class="material-symbols-outlined">check_circle</span>
+                Recently Completed
+                <span class="section-badge">42 Today</span>
+            </h2>
+            <div class="queue-list">
+                <div class="queue-item">
+                    <div class="item-header">
+                        <div class="item-info">
+                            <div class="item-title">
+                                <span class="material-symbols-outlined">movie</span>
+                                apple_morning_inspection_feb26.mp4
+                            </div>
+                            <div class="item-meta">
+                                <span>🆔 JOB-20260226-002</span>
+                                <span>📹 1920x1080 • 4:45 min</span>
+                                <span>📍 Store #1</span>
+                                <span>✅ 247 fruits analyzed</span>
+                                <span>⏱️ Completed 12 minutes ago</span>
+                            </div>
+                        </div>
+                        <div class="status-badge completed">
+                            <span class="material-symbols-outlined">check_circle</span>
+                            Completed
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">visibility</span>
+                            View Results
+                        </button>
+                        <button class="btn-action">
+                            <span class="material-symbols-outlined">download</span>
+                            Download Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div>
+                    © 2026 FruitMaster AI. All rights reserved.
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Documentation</a>
+                    <a href="#" class="footer-link">API Status</a>
+                    <a href="#" class="footer-link">Support</a>
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        // Restore sidebar state
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+        }
+
+        // Keyboard shortcut for search (Ctrl+K)
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('.search-input').focus();
+            }
+        });
+
+        // Simulate progress updates
+        setInterval(() => {
+            const progressFills = document.querySelectorAll('.progress-fill');
+            progressFills.forEach(fill => {
+                const currentWidth = parseFloat(fill.style.width);
+                if (currentWidth < 100) {
+                    const newWidth = Math.min(currentWidth + Math.random() * 3, 100);
+                    fill.style.width = newWidth + '%';
+                    const percentage = fill.closest('.progress-section').querySelector('.progress-percentage');
+                    percentage.textContent = Math.round(newWidth) + '% Complete';
+                }
+            });
+        }, 2000);
+
+        // Live indicator animation
+        console.log('Processing Queue - Real-time updates enabled');
+    </script>
+</body>
+</html>

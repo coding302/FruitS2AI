@@ -1,0 +1,193 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="0" [doneSteps]="[1]"></app-workflow-bar>
+
+<!-- Store Performance -->
+<div class="page-container">
+  <!-- Loading -->
+  <div *ngIf="service.perfLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des performances...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="service.perfError()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.perfError() }}</p>
+    <button class="btn-primary" (click)="service.loadPerformance()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.perfLoading() && !service.perfError()">
+
+    <!-- Identity Banner — Indigo Scorecard -->
+    <div class="page-banner">
+      <div class="banner-content">
+        <div class="banner-left">
+          <h2>🏆 Classement des Magasins</h2>
+          <p>Tableau de bord compétitif — Performance temps réel des {{ service.perfKpis()?.aboveTarget?.total || 0 }} magasins</p>
+        </div>
+        <div class="banner-stats" *ngIf="service.perfKpis() as kpis">
+          <div class="banner-stat">
+            <div class="banner-stat-value">{{ kpis.aboveTarget?.total }}</div>
+            <div class="banner-stat-label">Magasins</div>
+          </div>
+          <div class="banner-stat">
+            <div class="banner-stat-value">{{ kpis.avgScore }}%</div>
+            <div class="banner-stat-label">Score Moyen</div>
+          </div>
+          <div class="banner-stat">
+            <div class="banner-stat-value">{{ kpis.aboveTarget?.count }}</div>
+            <div class="banner-stat-label">Top Performers</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI Strip -->
+    <div class="perf-kpis" *ngIf="service.perfKpis() as kpis">
+      <div class="perf-kpi">
+        <div class="perf-kpi-icon indigo"><span class="material-symbols-outlined">leaderboard</span></div>
+        <div class="perf-kpi-data">
+          <span class="perf-kpi-label">Score Global Moyen</span>
+          <span class="perf-kpi-value">{{ kpis.avgScore }}%</span>
+        </div>
+      </div>
+      <div class="perf-kpi">
+        <div class="perf-kpi-icon green"><span class="material-symbols-outlined">emoji_events</span></div>
+        <div class="perf-kpi-data">
+          <span class="perf-kpi-label">Au-dessus Objectif</span>
+          <span class="perf-kpi-value">{{ kpis.aboveTarget?.count }} / {{ kpis.aboveTarget?.total }}</span>
+        </div>
+      </div>
+      <div class="perf-kpi">
+        <div class="perf-kpi-icon amber"><span class="material-symbols-outlined">speed</span></div>
+        <div class="perf-kpi-data">
+          <span class="perf-kpi-label">Réactivité Moy.</span>
+          <span class="perf-kpi-value">{{ kpis.avgReactivity?.value }} {{ kpis.avgReactivity?.unit }}</span>
+        </div>
+      </div>
+      <div class="perf-kpi">
+        <div class="perf-kpi-icon red"><span class="material-symbols-outlined">trending_down</span></div>
+        <div class="perf-kpi-data">
+          <span class="perf-kpi-label">En Déclin</span>
+          <span class="perf-kpi-value">{{ kpis.declining }}</span>
+        </div>
+      </div>
+      <div class="perf-kpi">
+        <div class="perf-kpi-icon blue"><span class="material-symbols-outlined">auto_graph</span></div>
+        <div class="perf-kpi-data">
+          <span class="perf-kpi-label">En Progression</span>
+          <span class="perf-kpi-value">{{ kpis.improving }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Grid: League Table + Charts Panel -->
+    <div class="content-grid">
+      <!-- League Table -->
+      <div class="league-card">
+        <div class="league-header">
+          <div>
+            <div class="league-title">Classement Performance</div>
+            <div class="league-subtitle">Mise à jour temps réel</div>
+          </div>
+          <div class="league-filter">
+            <button class="filter-btn" [class.active]="activeFilter === 'all'" (click)="setFilter('all')">Tous</button>
+            <button class="filter-btn" [class.active]="activeFilter === 'top10'" (click)="setFilter('top10')">Top 10</button>
+            <button class="filter-btn" [class.active]="activeFilter === 'critical'" (click)="setFilter('critical')">Critiques</button>
+          </div>
+        </div>
+        <div class="league-table">
+          <div class="league-table-head">
+            <span>#</span>
+            <span>Magasin</span>
+            <span>Qualité</span>
+            <span>Stock</span>
+            <span>Fraîcheur</span>
+            <span>Détério.</span>
+            <span>Tendance</span>
+          </div>
+          <div *ngFor="let store of filteredRankings; let i = index" class="league-row"
+               [routerLink]="['/store', store.storeId]">
+            <div class="league-rank" [class]="getRankClass(store.rank || i + 1)">{{ store.rank || i + 1 }}</div>
+            <div class="league-store-info">
+              <span class="league-store-name">{{ store.name }}</span>
+              <span class="league-store-region">{{ store.region }}</span>
+            </div>
+            <span class="league-metric" [class]="getMetricClass(store.metrics?.quality)">{{ store.metrics?.quality }}%</span>
+            <span class="league-metric" [class]="getMetricClass(store.metrics?.stock)">{{ store.metrics?.stock }}%</span>
+            <span class="league-metric" [class]="getMetricClass(store.metrics?.freshness)">{{ store.metrics?.freshness }}%</span>
+            <span class="league-metric" [class]="getSpoilageClass(store.metrics?.spoilage)">{{ store.metrics?.spoilage }}%</span>
+            <span class="league-trend" [class]="store.trend?.direction || 'flat'">
+              {{ store.trend?.direction === 'up' ? '↑' : store.trend?.direction === 'down' ? '↓' : '→' }}
+              {{ getTrendDelta(store.trend?.direction, store.trend?.value) }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Panel -->
+      <div class="charts-panel">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Répartition par Niveau</div>
+              <div class="chart-card-subtitle">{{ service.perfKpis()?.aboveTarget?.total || 0 }} magasins classifiés</div>
+            </div>
+          </div>
+          <div #distributionChart class="chart-container-sm"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Comparaison Top 5 vs Bottom 5</div>
+              <div class="chart-card-subtitle">Écart de performance</div>
+            </div>
+          </div>
+          <div #comparisonChart class="chart-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Grid: Spotlights -->
+    <div class="bottom-grid">
+      <!-- Top Performers -->
+      <div class="spotlight-card">
+        <div class="spotlight-header top">
+          <span class="material-symbols-outlined">trending_up</span>
+          <span class="spotlight-title">🏆 Top Performers</span>
+        </div>
+        <div class="spotlight-list">
+          <div *ngFor="let store of service.topSpotlights(); let i = index" class="spotlight-item"
+               [routerLink]="['/store', store.storeId]">
+            <div class="spotlight-badge" [class]="getSpotlightBadgeClass(i)">{{ store.rank || i + 1 }}</div>
+            <div class="spotlight-info">
+              <div class="spotlight-name">{{ store.name }}</div>
+              <div class="spotlight-detail">{{ store.detail || store.region }}</div>
+            </div>
+            <div class="spotlight-score" [class]="getScoreColorClass(store.score)">{{ store.score }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Performers -->
+      <div class="spotlight-card">
+        <div class="spotlight-header bottom">
+          <span class="material-symbols-outlined">trending_down</span>
+          <span class="spotlight-title">⚠️ Nécessitent Attention</span>
+        </div>
+        <div class="spotlight-list">
+          <div *ngFor="let store of service.bottomSpotlights(); let i = index" class="spotlight-item"
+               [routerLink]="['/store', store.storeId]">
+            <div class="spotlight-badge" [class]="'low' + (i + 1)">{{ store.rank || (24 - i) }}</div>
+            <div class="spotlight-info">
+              <div class="spotlight-name">{{ store.name }}</div>
+              <div class="spotlight-detail">{{ store.detail || store.region }}</div>
+            </div>
+            <div class="spotlight-score" [class]="getScoreColorClass(store.score)">{{ store.score }}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

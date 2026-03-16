@@ -1,0 +1,12 @@
+<nav class="breadcrumb" *ngIf="crumbs().length">
+  <ng-container *ngFor="let crumb of crumbs(); let last = last">
+    <!-- Linked crumb -->
+    <a *ngIf="crumb.link && !last" [routerLink]="crumb.link">{{ crumb.label }}</a>
+
+    <!-- Current (last) crumb -->
+    <span *ngIf="last" class="breadcrumb-current">{{ crumb.label }}</span>
+
+    <!-- Separator -->
+    <span *ngIf="!last" class="breadcrumb-separator">›</span>
+  </ng-container>
+</nav>

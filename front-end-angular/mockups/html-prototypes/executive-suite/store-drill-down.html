@@ -1,0 +1,2554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Store Details: Rabat Centre Ville</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    
+    <!-- Apache ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --primary-600: #0063B1;
+            --success-500: #10B981;
+            --success-600: #059669;
+            --warning-500: #F59E0B;
+            --warning-600: #D97706;
+            --error-500: #EF4444;
+            --error-600: #DC2626;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        /* Theme Variables */
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --border-color: #E2E8F0;
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-tertiary: #94A3B8;
+            --border-color: #334155;
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #1E293B 0%, #0F172A 100%);
+            --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --footer-bg: linear-gradient(135deg, #020617 0%, #0F172A 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Default to light theme */
+        body {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --border-color: #E2E8F0;
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ==================== EXECUTIVE SIDEBAR ==================== */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 0;
+        }
+
+        .client-banner {
+            background: linear-gradient(135deg, rgba(233, 78, 27, 0.12) 0%, rgba(233, 78, 27, 0.05) 100%);
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(233, 78, 27, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .marjane-logo {
+            height: 50px;
+            width: auto;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .logo-icon {
+            font-size: 1.75rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: white;
+        }
+
+        .logo-subtitle {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 0.125rem;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1rem 0;
+        }
+
+        .nav-section-title {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.35);
+            padding: 0.75rem 1.25rem 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 1.25rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 150ms ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: #F59E0B;
+            font-weight: 600;
+        }
+
+        .nav-item .material-symbols-outlined {
+            font-size: 1.25rem;
+            opacity: 0.7;
+        }
+
+        .nav-item.active .material-symbols-outlined {
+            opacity: 1;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Topbar with Breadcrumb */
+        .topbar {
+            height: 70px;
+            background: var(--topbar-bg);
+            border-bottom: 2px solid var(--border-color);
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .page-title-section h1 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .page-title-section h1 .material-symbols-outlined {
+            color: var(--primary-500);
+        }
+
+        .page-title-section p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            font-weight: 500;
+        }
+
+        .topbar-center {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 2rem;
+        }
+
+        .ai-search-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .ai-search {
+            width: 100%;
+            padding: 0.625rem 1rem 0.625rem 2.75rem;
+            border: 1.5px solid var(--neutral-300);
+            border-radius: 10px;
+            font-size: 0.875rem;
+            color: var(--neutral-900);
+            background: var(--neutral-50);
+            transition: all 200ms ease;
+        }
+
+        .ai-search:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+        }
+
+        .ai-search::placeholder {
+            color: var(--neutral-500);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-500);
+            font-size: 20px;
+            pointer-events: none;
+        }
+
+        .ai-badge {
+            position: absolute;
+            right: 0.875rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+        }
+
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .icon-button {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--neutral-50);
+            border: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            color: var(--neutral-600);
+        }
+
+        .icon-button:hover {
+            background: var(--neutral-100);
+            border-color: var(--neutral-300);
+            color: var(--neutral-900);
+        }
+
+        .icon-button .material-symbols-outlined {
+            font-size: 22px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 700;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            min-width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+            border: 2px solid white;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+            padding: 1rem 2rem 0;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .breadcrumb a {
+            color: var(--primary-500);
+            text-decoration: none;
+            transition: color 150ms ease;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--primary-600);
+        }
+
+        .breadcrumb-separator {
+            color: var(--neutral-400);
+        }
+
+        .store-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .store-title-section h1 {
+            font-size: 1.75rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .status-badge {
+            padding: 0.375rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .status-badge.critical {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.12) 0%, rgba(239, 68, 68, 0.08) 100%);
+            color: #DC2626;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.1);
+        }
+
+        .store-meta {
+            display: flex;
+            gap: 2rem;
+            margin-top: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+        }
+
+        .store-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .language-selector {
+            display: flex;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 0.25rem;
+            gap: 0.25rem;
+            transition: background 0.3s ease;
+        }
+
+        .lang-option {
+            padding: 0.375rem 0.875rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--neutral-600);
+            cursor: pointer;
+            transition: all 150ms ease;
+            border: none;
+            background: transparent;
+        }
+
+        .lang-option:hover {
+            color: var(--neutral-900);
+        }
+
+        .lang-option.active {
+            background: white;
+            color: var(--primary-500);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1rem;
+            background: var(--neutral-50);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 150ms ease;
+            margin-left: 1rem;
+        }
+
+        .user-profile:hover {
+            background: var(--neutral-100);
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--neutral-900);
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-600);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-50);
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 2rem;
+        }
+
+        /* Critical Alert */
+        .critical-alert {
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.08) 0%, rgba(239, 68, 68, 0.04) 100%);
+            border: 2px solid rgba(220, 38, 38, 0.15);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            box-shadow: 0 4px 16px rgba(220, 38, 38, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .critical-alert .material-symbols-outlined {
+            font-size: 32px;
+            color: var(--error-500);
+        }
+
+        .alert-content h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--error-600);
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-content p {
+            color: var(--neutral-700);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-alert {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border: none;
+            transition: all 150ms ease;
+        }
+
+        .btn-alert-primary {
+            background: var(--error-500);
+            color: white;
+        }
+
+        .btn-alert-primary:hover {
+            background: var(--error-600);
+        }
+
+        .btn-alert-secondary {
+            background: white;
+            color: var(--error-600);
+            border: 1px solid var(--error-500);
+        }
+
+        /* Grid Layout */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Chart Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(8px);
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+        }
+
+        .chart-container {
+            height: 300px;
+        }
+
+        /* Key Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .metric-box {
+            padding: 1.25rem;
+            background: var(--neutral-50);
+            border-radius: 10px;
+            border-left: 4px solid var(--neutral-300);
+        }
+
+        .metric-box.critical {
+            border-left-color: var(--error-500);
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.06) 0%, rgba(239, 68, 68, 0.03) 100%);
+            backdrop-filter: blur(8px);
+        }
+
+        .metric-box.warning {
+            border-left-color: var(--warning-500);
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.06) 0%, rgba(245, 158, 11, 0.03) 100%);
+            backdrop-filter: blur(8px);
+        }
+
+        .metric-box.success {
+            border-left-color: var(--success-500);
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.06) 0%, rgba(16, 185, 129, 0.03) 100%);
+            backdrop-filter: blur(8px);
+        }
+
+        .metric-label {
+            font-size: 0.8125rem;
+            color: var(--neutral-600);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-change {
+            font-size: 0.8125rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .metric-change.down {
+            color: var(--error-500);
+        }
+
+        .metric-change.up {
+            color: var(--success-500);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -1.5rem;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--neutral-300);
+        }
+
+        .timeline-item.critical::before {
+            background: var(--error-500);
+            box-shadow: 0 0 0 4px #FEE2E2;
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -1.06rem;
+            top: 1.25rem;
+            width: 2px;
+            height: calc(100% - 0.75rem);
+            background: var(--neutral-200);
+        }
+
+        .timeline-item:last-child::after {
+            display: none;
+        }
+
+        .timeline-time {
+            font-size: 0.8125rem;
+            color: var(--neutral-500);
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-content h4 {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--neutral-900);
+            margin-bottom: 0.375rem;
+        }
+
+        .timeline-content p {
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+            line-height: 1.5;
+        }
+
+        /* People Cards */
+        .people-grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .person-card {
+            padding: 1.25rem;
+            background: var(--neutral-50);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .person-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .person-info {
+            flex: 1;
+        }
+
+        .person-name {
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .person-role {
+            font-size: 0.8125rem;
+            color: var(--neutral-600);
+            margin-bottom: 0.375rem;
+        }
+
+        .person-code {
+            display: inline-block;
+            background: var(--neutral-200);
+            padding: 0.125rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            color: var(--neutral-700);
+        }
+
+        .person-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--neutral-300);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            color: var(--neutral-600);
+        }
+
+        .icon-btn:hover {
+            background: var(--neutral-50);
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        /* Provider Info */
+        .provider-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.08) 0%, rgba(245, 158, 11, 0.04) 100%);
+            border-radius: 10px;
+            border-left: 3px solid var(--warning-500);
+            margin-top: 1rem;
+            border: 1px solid rgba(217, 119, 6, 0.15);
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .provider-status .material-symbols-outlined {
+            font-size: 24px;
+            color: var(--warning-500);
+        }
+
+        .provider-status-text {
+            flex: 1;
+        }
+
+        .provider-status-text strong {
+            color: var(--warning-600);
+        }
+
+        /* Visual Evidence Gallery */
+        .visual-evidence-section {
+            margin-top: 1.5rem;
+        }
+
+        .evidence-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .evidence-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: all 200ms ease;
+        }
+
+        .evidence-card:hover {
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+
+        .evidence-image-container {
+            position: relative;
+            width: 100%;
+            padding-top: 66.67%; /* 3:2 aspect ratio */
+            background: var(--neutral-100);
+            overflow: hidden;
+        }
+
+        .evidence-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .evidence-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.7) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 200ms ease;
+        }
+
+        .evidence-card:hover .evidence-overlay {
+            opacity: 1;
+        }
+
+        .evidence-detection-box {
+            position: absolute;
+            border: 3px solid var(--error-500);
+            background: rgba(220, 38, 38, 0.15);
+            border-radius: 4px;
+        }
+
+        .evidence-detection-box.warning {
+            border-color: var(--warning-500);
+            background: rgba(245, 158, 11, 0.15);
+        }
+
+        .evidence-badge {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .evidence-badge.critical {
+            background: rgba(220, 38, 38, 0.95);
+            color: white;
+        }
+
+        .evidence-badge.warning {
+            background: rgba(245, 158, 11, 0.95);
+            color: white;
+        }
+
+        .evidence-info {
+            padding: 1rem;
+        }
+
+        .evidence-timestamp {
+            font-size: 0.75rem;
+            color: var(--neutral-600);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .evidence-title {
+            font-weight: 600;
+            color: var(--neutral-900);
+            margin-bottom: 0.375rem;
+        }
+
+        .evidence-description {
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+            line-height: 1.5;
+        }
+
+        .evidence-metrics {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .evidence-metric {
+            flex: 1;
+        }
+
+        .evidence-metric-label {
+            font-size: 0.6875rem;
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .evidence-metric-value {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .evidence-metric-value.critical {
+            color: var(--error-500);
+        }
+
+        .evidence-metric-value.warning {
+            color: var(--warning-500);
+        }
+
+        /* Recommended Actions */
+        .actions-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .action-item {
+            padding: 1.25rem;
+            background: white;
+            border: 2px solid var(--neutral-200);
+            border-radius: 10px;
+            transition: all 150ms ease;
+            cursor: pointer;
+        }
+
+        .action-item:hover {
+            border-color: var(--primary-500);
+            box-shadow: 0 4px 12px rgba(0, 120, 212, 0.1);
+        }
+
+        .action-item.priority-high {
+            border-color: rgba(220, 38, 38, 0.3);
+            background: linear-gradient(135deg, rgba(220, 38, 38, 0.04) 0%, rgba(239, 68, 68, 0.02) 100%);
+            box-shadow: 0 2px 8px rgba(220, 38, 38, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .action-item.priority-medium {
+            border-color: rgba(217, 119, 6, 0.3);
+            background: linear-gradient(135deg, rgba(217, 119, 6, 0.04) 0%, rgba(245, 158, 11, 0.02) 100%);
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+            backdrop-filter: blur(8px);
+        }
+
+        .action-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--neutral-900);
+        }
+
+        .priority-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .priority-badge.high {
+            background: var(--error-500);
+            color: white;
+        }
+
+        .priority-badge.medium {
+            background: var(--warning-500);
+            color: white;
+        }
+
+        .action-description {
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.8125rem;
+            color: var(--neutral-500);
+        }
+
+        .action-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--footer-bg);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem;
+            margin-top: auto;
+            transition: background 0.3s ease;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.875rem;
+        }
+
+        .footer-branding {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8125rem;
+            margin-top: 0.25rem;
+        }
+
+        .footer-branding strong {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 150ms ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            right: 2rem;
+            bottom: 2rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            box-shadow: var(--card-shadow), 0 4px 16px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(12px);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            box-shadow: var(--card-shadow), 0 8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95) rotate(0deg);
+        }
+
+        .theme-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        body[data-theme="light"] .theme-icon.sun {
+            display: block;
+        }
+
+        body[data-theme="light"] .theme-icon.moon {
+            display: none;
+        }
+
+        body[data-theme="dark"] .theme-icon.sun {
+            display: none;
+        }
+
+        body[data-theme="dark"] .theme-icon.moon {
+            display: block;
+        }
+
+        /* Full Width Sections */
+        .full-width-card {
+            grid-column: 1 / -1;
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════════ */
+        .workflow-bar { background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem 0.625rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+        .workflow-track { display: flex; align-items: flex-start; min-width: 680px; }
+        .wf-node { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; color: var(--text-tertiary); transition: color 0.2s ease; cursor: pointer; }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+        .wf-node:not(:first-child)::before { content: ''; position: absolute; top: 15px; left: 0; right: 50%; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-node:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 50%; right: 0; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); border: 2.5px solid var(--border-color); z-index: 1; position: relative; transition: all 0.25s ease; }
+        .wf-circle .material-symbols-outlined { font-size: 15px; color: var(--text-tertiary); transition: color 0.2s; }
+        .wf-label { margin-top: 0.3rem; font-size: 0.6875rem; font-weight: 500; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .wf-node.done::before, .wf-node.done::after { background: #10B981; }
+        .wf-node.done .wf-circle { background: #10B981; border-color: #10B981; }
+        .wf-node.done .wf-circle .material-symbols-outlined { color: white; }
+        .wf-node.done .wf-label { color: var(--text-secondary); }
+        .wf-node.active::before { background: linear-gradient(90deg, #10B981, #F59E0B); }
+        .wf-node.active .wf-circle { background: #F59E0B; border-color: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+        .wf-node.active .wf-circle .material-symbols-outlined { color: white; font-weight: 600; }
+        .wf-node.active .wf-label { color: #F59E0B; font-weight: 700; }
+        @keyframes wf-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); } 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); } }
+        .wf-node.active .wf-circle { animation: wf-pulse 2.5s ease-in-out infinite; }
+        @media (max-width: 768px) { .workflow-bar { padding: 0.75rem 1rem 0.5rem; } .workflow-track { min-width: 500px; } .wf-label { display: none; } .wf-circle { width: 28px; height: 28px; } .wf-circle .material-symbols-outlined { font-size: 13px; } .wf-node:not(:first-child)::before { top: 13px; height: 2px; } .wf-node:not(:last-child)::after { top: 13px; height: 2px; } }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+    </button>
+
+    <div class="app-container">
+        <!-- Business Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Circle -->
+                        <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                        <!-- M shape body -->
+                        <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                        <!-- Text: marjane -->
+                        <text x="100" y="105" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                        <!-- Text: market -->
+                        <text x="145" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E94E1B" text-anchor="end">market</text>
+                    </svg>
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍎</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span data-i18n="nav.dashboard">Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span data-i18n="nav.regional">Vue Régionale</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item active">
+                    <span class="material-symbols-outlined">store</span>
+                    <span data-i18n="nav.stores">Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span data-i18n="nav.critical">Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span data-i18n="nav.managers">Performance Managers</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span data-i18n="nav.reports">Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span data-i18n="nav.trends">Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span data-i18n="nav.practices">Bonnes Pratiques</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span data-i18n="nav.settings">Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1>
+                        <span class="material-symbols-outlined" style="font-size: 1.5rem; color: var(--primary-500);">store</span>
+                        <span data-i18n="store.name">Rabat - Centre Ville</span>
+                        <span class="status-badge critical" data-i18n="store.status">Problème Critique</span>
+                    </h1>
+                    <p data-i18n="store.subtitle">Surveillance en temps réel • Section Bananes</p>
+                </div>
+                
+                <div class="topbar-center">
+                    <div class="ai-search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" class="ai-search" placeholder="Rechercher produits, alertes, managers..." data-i18n-placeholder="search.placeholder">
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+                
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-button" title="Notifications">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span class="notification-badge">3</span>
+                        </button>
+                        <button class="icon-button" title="Messages">
+                            <span class="material-symbols-outlined">mail</span>
+                            <span class="notification-badge">7</span>
+                        </button>
+                        <button class="icon-button" title="Tâches">
+                            <span class="material-symbols-outlined">task_alt</span>
+                        </button>
+                    </div>
+                    
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">
+                            <span>🇫🇷</span> FR
+                        </button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">
+                            <span>🇬🇧</span> EN
+                        </button>
+                    </div>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">KA</div>
+                        <div class="user-info">
+                            <div class="user-name">Karim Alami</div>
+                            <div class="user-role" data-i18n="user.role">Directeur des Opérations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node done" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node done" title="Trier les alertes par priorité">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">filter_list</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node active" title="Analyser les causes racines">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">troubleshoot</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node" title="Exécuter les actions correctives">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">assessment</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node" title="Anticiper les tendances futures">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node" title="Évaluer la performance des managers">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">share</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Breadcrumb -->
+                <div class="breadcrumb">
+                    <a href="executive-dashboard.html" data-i18n="breadcrumb.dashboard">Tableau de Bord</a>
+                    <span class="breadcrumb-separator">›</span>
+                    <a href="stock-breakdown.html" data-i18n="breadcrumb.l1">Stock par Magasin</a>
+                    <span class="breadcrumb-separator">›</span>
+                    <span data-i18n="breadcrumb.store">Rabat - Centre Ville</span>
+                </div>
+
+                <!-- Store Info Bar -->
+                <div class="store-header-info">
+                    <div class="store-title-section">
+                        <h2>
+                            <span class="material-symbols-outlined" style="font-size: 1.25rem; color: var(--primary-500);">inventory_2</span>
+                            <span class="section-name-label">Section Bananes</span>
+                        </h2>
+                        <div class="store-meta">
+                            <div class="store-meta-item store-meta-update">
+                                <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                                <span class="last-update-text">Selon analyse (MongoDB) — 5 min</span>
+                            </div>
+                            <div class="store-meta-item">
+                                <span class="material-symbols-outlined" style="font-size: 18px;">visibility</span>
+                                <span data-i18n="store.monitoring">Surveillance en temps réel active</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary">
+                            <span class="material-symbols-outlined">call</span>
+                            <span data-i18n="action.contact">Contacter Manager</span>
+                        </button>
+                        <button class="btn btn-secondary">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Critical Alert Banner -->
+                <div class="critical-alert">
+                    <span class="material-symbols-outlined">error</span>
+                    <div class="alert-content">
+                        <h3 data-i18n="alert.title">🍌 Section Bananes - Niveau de Stock Critique Détecté</h3>
+                        <p data-i18n="alert.description">
+                            La densité de stock a chuté à <strong>60%</strong> et continue de diminuer au cours des 4 dernières heures. 
+                            Aucun réapprovisionnement n'a été programmé. Le niveau actuel est en dessous du seuil critique de 65% et nécessite une action immédiate 
+                            pour éviter une rupture de stock pendant les heures de pointe (prévues dans 2 heures).
+                        </p>
+                        <div class="alert-actions">
+                            <button class="btn-alert btn-alert-primary" data-i18n="alert.button1">Programmer Réapprovisionnement Urgent</button>
+                            <button class="btn-alert btn-alert-secondary" data-i18n="alert.button2">Contacter Responsable Section</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Grid -->
+                <div class="content-grid">
+                    <!-- Left Column - Charts & Timeline -->
+                    <div>
+                        <!-- Stock Level Trend Chart -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="chart.stockTitle">🍌 Section Bananes - Tendance Densité Stock</h3>
+                                <p class="card-subtitle" data-i18n="chart.stockSubtitle">Dernières 8 heures • Données en temps réel du système de vision IA</p>
+                            </div>
+                            <div class="chart-container" id="stockTrendChart"></div>
+                        </div>
+
+                        <!-- Quality Distribution Chart -->
+                        <div class="card" style="margin-top: 2rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="chart.qualityTitle">Analyse Distribution Qualité</h3>
+                                <p class="card-subtitle" data-i18n="chart.qualitySubtitle">État actuel de l'inventaire section bananes</p>
+                            </div>
+                            <div class="chart-container" id="qualityChart"></div>
+                        </div>
+
+                        <!-- Timeline of Events -->
+                        <div class="card" style="margin-top: 2rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="timeline.title">Chronologie Événements</h3>
+                                <p class="card-subtitle" data-i18n="timeline.subtitle">Séquence chronologique des événements détectés</p>
+                            </div>
+                            <div class="timeline">
+                                <div class="timeline-item critical">
+                                    <div class="timeline-time" data-i18n="timeline.time1">Il y a 5 minutes</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event1.title">Seuil critique atteint</h4>
+                                        <p data-i18n="timeline.event1.desc">La densité de stock est tombée en dessous du seuil critique de 65%. Alerte automatique déclenchée au Directeur des Opérations et Directeur Magasin.</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time" data-i18n="timeline.time2">Il y a 1 heure</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event2.title">Niveau de stock en baisse</h4>
+                                        <p data-i18n="timeline.event2.desc">Déclin continu détecté. Densité de stock à 72%. Avertissement envoyé au responsable de section.</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time" data-i18n="timeline.time3">Il y a 2 heures</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event3.title">Activité clients heures de pointe</h4>
+                                        <p data-i18n="timeline.event3.desc">Trafic client accru détecté. Taux de consommation du stock accéléré de 40%.</p>
+                                    </div>
+                                </div>
+                                <div class="timeline-item">
+                                    <div class="timeline-time" data-i18n="timeline.time4">Il y a 4 heures</div>
+                                    <div class="timeline-content">
+                                        <h4 data-i18n="timeline.event4.title">Livraison programmée manquée</h4>
+                                        <p data-i18n="timeline.event4.desc">Livraison attendue de FruitsMaroc (#P234) non arrivée. Fournisseur a signalé une panne de véhicule.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column - Key Info & Actions -->
+                    <div>
+                        <!-- Key Metrics -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="metrics.title">Métriques Clés</h3>
+                            </div>
+                            <div class="metrics-grid">
+                                <div class="metric-box critical">
+                                    <div class="metric-label" data-i18n="metrics.stock">Stock Actuel</div>
+                                    <div class="metric-value">60%</div>
+                                    <div class="metric-change down">
+                                        <span>↓</span>
+                                        <span data-i18n="metrics.stock.change">-18% en 4h</span>
+                                    </div>
+                                </div>
+                                <div class="metric-box warning">
+                                    <div class="metric-label" data-i18n="metrics.quality">Score Qualité</div>
+                                    <div class="metric-value">82%</div>
+                                    <div class="metric-change down">
+                                        <span>↓</span>
+                                        <span data-i18n="metrics.quality.change">-3% aujourd'hui</span>
+                                    </div>
+                                </div>
+                                <div class="metric-box critical">
+                                    <div class="metric-label" data-i18n="metrics.stockout">Temps avant Rupture</div>
+                                    <div class="metric-value">~2h</div>
+                                    <div class="metric-change down">
+                                        <span style="font-size: 0.75rem;" data-i18n="metrics.stockout.rate">À vitesse actuelle</span>
+                                    </div>
+                                </div>
+                                <div class="metric-box warning">
+                                    <div class="metric-label" data-i18n="metrics.lastRefill">Dernier Réapprovisionnement</div>
+                                    <div class="metric-value">8h</div>
+                                    <div class="metric-change down">
+                                        <span style="font-size: 0.75rem;" data-i18n="metrics.lastRefill.overdue">En retard de 4h</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Evidence from AI Vision -->
+                        <div class="visual-evidence-section">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">
+                                        <span class="material-symbols-outlined" style="vertical-align: middle; margin-right: 0.5rem;">photo_camera</span>
+                                        <span data-i18n="evidence.title">Preuves Visuelles - Détection IA</span>
+                                    </h3>
+                                    <p style="color: var(--neutral-600); font-size: 0.875rem; margin-top: 0.5rem;" data-i18n="evidence.subtitle">
+                                        Images capturées par le système de vision par ordinateur montrant la faible densité de stock
+                                    </p>
+                                </div>
+                                <div class="evidence-grid">
+                                    <!-- Evidence 1: Wide shelf view -->
+                                    <div class="evidence-card">
+                                        <div class="evidence-image-container">
+                                            <!-- Actual image from AI vision system -->
+                                            <img src="../../../data/stock_level_low.png" alt="Low stock density detection" class="evidence-image" />
+                                            <div class="evidence-badge critical">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">inventory_2</span>
+                                                <span data-i18n="evidence.badge.lowStock">Stock Bas</span>
+                                            </div>
+                                        </div>
+                                        <div class="evidence-info">
+                                            <div class="evidence-timestamp">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                                <span data-i18n="evidence.1.timestamp">Aujourd'hui, 14:23</span>
+                                            </div>
+                                            <div class="evidence-title" data-i18n="evidence.1.title">Vue Principale Rayon Bananes</div>
+                                            <div class="evidence-description" data-i18n="evidence.1.description">
+                                                Système IA détecte 2 zones vides significatives (35% du rayon). Densité calculée à 60.2%.
+                                            </div>
+                                            <div class="evidence-metrics">
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.density">Densité</div>
+                                                    <div class="evidence-metric-value critical">60.2%</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.emptySpots">Zones Vides</div>
+                                                    <div class="evidence-metric-value critical">2</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.confidence">Confiance</div>
+                                                    <div class="evidence-metric-value">94%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Evidence 2: Close-up shelf section -->
+                                    <div class="evidence-card">
+                                        <div class="evidence-image-container">
+                                            <svg class="evidence-image" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="600" height="400" fill="#E5E7EB"/>
+                                                <rect y="50" width="600" height="300" fill="#F9FAFB"/>
+                                                <!-- Shelf dividers -->
+                                                <line x1="0" y1="200" x2="600" y2="200" stroke="#9CA3AF" stroke-width="3"/>
+                                                <!-- Few bananas left side -->
+                                                <ellipse cx="70" cy="140" rx="40" ry="28" fill="#FDE047"/>
+                                                <ellipse cx="115" cy="145" rx="38" ry="26" fill="#FCD34D"/>
+                                                <ellipse cx="75" cy="260" rx="42" ry="30" fill="#FDE047"/>
+                                                <!-- Large empty area -->
+                                                <rect x="180" y="80" width="400" height="260" fill="rgba(220,38,38,0.15)" stroke="#DC2626" stroke-width="4" stroke-dasharray="8,4"/>
+                                                <text x="380" y="210" font-family="Arial" font-size="36" fill="#DC2626" text-anchor="middle" opacity="0.5">VIDE</text>
+                                                <text x="300" y="380" font-family="Arial" font-size="14" fill="#6B7280" text-anchor="middle">Étagère A3 - Zone Critique</text>
+                                            </svg>
+                                            <div class="evidence-badge critical">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">warning</span>
+                                                <span data-i18n="evidence.badge.critical">Critique</span>
+                                            </div>
+                                            <div class="evidence-detection-box" style="left: 30%; top: 20%; width: 66.7%; height: 65%;"></div>
+                                        </div>
+                                        <div class="evidence-info">
+                                            <div class="evidence-timestamp">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                                <span data-i18n="evidence.2.timestamp">Aujourd'hui, 14:25</span>
+                                            </div>
+                                            <div class="evidence-title" data-i18n="evidence.2.title">Étagère A3 - Section Critique</div>
+                                            <div class="evidence-description" data-i18n="evidence.2.description">
+                                                Zone presque vide détectée. Seulement 3 unités restantes sur cette étagère principale.
+                                            </div>
+                                            <div class="evidence-metrics">
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.units">Unités</div>
+                                                    <div class="evidence-metric-value critical">3</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.expected">Attendu</div>
+                                                    <div class="evidence-metric-value">45</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.gap">Manque</div>
+                                                    <div class="evidence-metric-value critical">93%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Evidence 3: Historical comparison -->
+                                    <div class="evidence-card">
+                                        <div class="evidence-image-container">
+                                            <svg class="evidence-image" viewBox="0 0 600 400" xmlns="http://www.w3.org/2000/svg">
+                                                <rect width="600" height="400" fill="#E5E7EB"/>
+                                                <!-- Split view: Before (left) / After (right) -->
+                                                <text x="150" y="30" font-family="Arial" font-size="18" font-weight="bold" fill="#10B981" text-anchor="middle">IL Y A 8 HEURES</text>
+                                                <text x="450" y="30" font-family="Arial" font-size="18" font-weight="bold" fill="#DC2626" text-anchor="middle">MAINTENANT</text>
+                                                <!-- Before: Full shelf -->
+                                                <rect x="20" y="50" width="260" height="330" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+                                                <ellipse cx="60" cy="100" rx="30" ry="20" fill="#FDE047"/>
+                                                <ellipse cx="100" cy="105" rx="28" ry="19" fill="#FCD34D"/>
+                                                <ellipse cx="140" cy="100" rx="32" ry="21" fill="#FDE047"/>
+                                                <ellipse cx="180" cy="103" rx="29" ry="20" fill="#FCD34D"/>
+                                                <ellipse cx="220" cy="100" rx="31" ry="20" fill="#FDE047"/>
+                                                <ellipse cx="260" cy="105" rx="30" ry="21" fill="#FCD34D"/>
+                                                <ellipse cx="60" cy="160" rx="30" ry="20" fill="#FDE047"/>
+                                                <ellipse cx="100" cy="165" rx="28" ry="19" fill="#FCD34D"/>
+                                                <ellipse cx="140" cy="160" rx="32" ry="21" fill="#FDE047"/>
+                                                <ellipse cx="180" cy="163" rx="29" ry="20" fill="#FCD34D"/>
+                                                <ellipse cx="220" cy="160" rx="31" ry="20" fill="#FDE047"/>
+                                                <text x="150" y="220" font-family="Arial" font-size="16" fill="#10B981" text-anchor="middle" font-weight="bold">82% Densité</text>
+                                                <!-- After: Sparse shelf -->
+                                                <rect x="320" y="50" width="260" height="330" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+                                                <ellipse cx="360" cy="100" rx="30" ry="20" fill="#FDE047"/>
+                                                <ellipse cx="440" cy="105" rx="28" ry="19" fill="#FCD34D"/>
+                                                <ellipse cx="520" cy="103" rx="29" ry="20" fill="#FCD34D"/>
+                                                <ellipse cx="380" cy="165" rx="32" ry="21" fill="#FDE047"/>
+                                                <rect x="400" y="80" width="100" height="100" fill="rgba(220,38,38,0.2)" stroke="#DC2626" stroke-width="2" stroke-dasharray="4,4"/>
+                                                <text x="450" y="220" font-family="Arial" font-size="16" fill="#DC2626" text-anchor="middle" font-weight="bold">60% Densité</text>
+                                            </svg>
+                                            <div class="evidence-badge warning">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">compare</span>
+                                                <span data-i18n="evidence.badge.comparison">Comparaison</span>
+                                            </div>
+                                        </div>
+                                        <div class="evidence-info">
+                                            <div class="evidence-timestamp">
+                                                <span class="material-symbols-outlined" style="font-size: 14px;">history</span>
+                                                <span data-i18n="evidence.3.timestamp">Évolution: 06:30 → 14:30</span>
+                                            </div>
+                                            <div class="evidence-title" data-i18n="evidence.3.title">Dégradation Progressive du Stock</div>
+                                            <div class="evidence-description" data-i18n="evidence.3.description">
+                                                Comparaison montrant la baisse de 82% à 60% en 8 heures. Aucun réapprovisionnement détecté.
+                                            </div>
+                                            <div class="evidence-metrics">
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.before">Avant</div>
+                                                    <div class="evidence-metric-value">82%</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.after">Maintenant</div>
+                                                    <div class="evidence-metric-value critical">60%</div>
+                                                </div>
+                                                <div class="evidence-metric">
+                                                    <div class="evidence-metric-label" data-i18n="evidence.metric.decline">Baisse</div>
+                                                    <div class="evidence-metric-value critical">-22%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Responsible People -->
+                        <div class="card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="contacts.title">Contacts Clés</h3>
+                            </div>
+                            <div class="people-grid">
+                                <div class="person-card">
+                                    <div class="person-avatar">AB</div>
+                                    <div class="person-info">
+                                        <div class="person-name">Ahmed Benani</div>
+                                        <div class="person-role" data-i18n="contacts.manager">Directeur Magasin</div>
+                                        <span class="person-code">#M2047</span>
+                                    </div>
+                                    <div class="person-actions">
+                                        <button class="icon-btn" title="Call">
+                                            <span class="material-symbols-outlined">call</span>
+                                        </button>
+                                        <button class="icon-btn" title="Email">
+                                            <span class="material-symbols-outlined">mail</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="person-card">
+                                    <div class="person-avatar" style="background: linear-gradient(135deg, #10B981, #059669);">KE</div>
+                                    <div class="person-info">
+                                        <div class="person-name">Karim El Amrani</div>
+                                        <div class="person-role" data-i18n="contacts.section">Responsable Section Bananes</div>
+                                        <span class="person-code">#S1234</span>
+                                    </div>
+                                    <div class="person-actions">
+                                        <button class="icon-btn">
+                                            <span class="material-symbols-outlined">call</span>
+                                        </button>
+                                        <button class="icon-btn">
+                                            <span class="material-symbols-outlined">mail</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Provider Information -->
+                        <div class="card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="supplier.title">Informations Fournisseur</h3>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                    <div>
+                                        <div style="font-weight: 700; color: var(--neutral-900); margin-bottom: 0.25rem;">FruitsMaroc</div>
+                                        <div style="font-size: 0.875rem; color: var(--neutral-600);" data-i18n="supplier.primary">Fournisseur Principal Bananes</div>
+                                        <span class="person-code" style="margin-top: 0.5rem; display: inline-block;">#P234</span>
+                                    </div>
+                                    <button class="icon-btn">
+                                        <span class="material-symbols-outlined">call</span>
+                                    </button>
+                                </div>
+
+                                <div class="provider-status">
+                                    <span class="material-symbols-outlined">local_shipping</span>
+                                    <div class="provider-status-text">
+                                        <strong data-i18n="supplier.status">Statut Livraison:</strong> <span data-i18n="supplier.delayed">Retard de 4 heures</span><br>
+                                        <span style="font-size: 0.875rem; color: var(--neutral-600);"><span data-i18n="supplier.reason">Raison: Panne véhicule</span> • ETA: 45 minutes</span>
+                                    </div>
+                                </div>
+
+                                <div style="margin-top: 1rem; padding: 1rem; background: var(--neutral-50); border-radius: 8px; font-size: 0.875rem;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                        <span style="color: var(--neutral-600);" data-i18n="supplier.reliability">Score Fiabilité:</span>
+                                        <span style="font-weight: 600;">87%</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                                        <span style="color: var(--neutral-600);" data-i18n="supplier.lateDeliveries">Livraisons en Retard (30j):</span>
+                                        <span style="font-weight: 600; color: var(--warning-500);">3 fois</span>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span style="color: var(--neutral-600);" data-i18n="supplier.qualityScore">Score Qualité:</span>
+                                        <span style="font-weight: 600; color: var(--success-500);">92%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommended Actions -->
+                        <div class="card" style="margin-top: 1.5rem;">
+                            <div class="card-header">
+                                <h3 class="card-title" data-i18n="actions.title">Actions Recommandées</h3>
+                                <p class="card-subtitle" data-i18n="actions.subtitle">Basées sur l'analyse IA et les meilleures pratiques</p>
+                            </div>
+                            <div class="actions-list">
+                                <div class="action-item priority-high">
+                                    <div class="action-header">
+                                        <div class="action-title">
+                                            <span class="material-symbols-outlined" style="color: var(--error-500);">inventory_2</span>
+                                            <span data-i18n="actions.refill">Programmer Réapprovisionnement Urgent</span>
+                                        </div>
+                                        <span class="priority-badge high" data-i18n="priority.high">Priorité Haute</span>
+                                    </div>
+                                    <p class="action-description" data-i18n="actions.refill.desc">
+                                        Contacter fournisseur de secours AgriSOUK (#P567) pour livraison d'urgence dans les 2 heures afin d'éviter rupture de stock avant le rush du soir.
+                                    </p>
+                                    <div class="action-meta">
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                            <span data-i18n="meta.within30">Dans 30 min</span>
+                                        </div>
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span>
+                                            <span data-i18n="meta.impact.high">Impact: Très Élevé</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="action-item priority-high">
+                                    <div class="action-header">
+                                        <div class="action-title">
+                                            <span class="material-symbols-outlined" style="color: var(--error-500);">call</span>
+                                            <span data-i18n="actions.contact">Contacter Responsable Section</span>
+                                        </div>
+                                        <span class="priority-badge high" data-i18n="priority.high">Priorité Haute</span>
+                                    </div>
+                                    <p class="action-description" data-i18n="actions.contact.desc">
+                                        Informer Karim El Amrani (#S1234) pour mettre en œuvre gestion manuelle du stock et protocoles service client pour scénarios de stock bas.
+                                    </p>
+                                    <div class="action-meta">
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                            <span data-i18n="meta.immediate">Immédiat</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="action-item priority-medium">
+                                    <div class="action-header">
+                                        <div class="action-title">
+                                            <span class="material-symbols-outlined" style="color: var(--warning-500);">assignment</span>
+                                            <span data-i18n="actions.review">Examiner Performance Fournisseur</span>
+                                        </div>
+                                        <span class="priority-badge medium" data-i18n="priority.medium">Moyen</span>
+                                    </div>
+                                    <p class="action-description" data-i18n="actions.review.desc">
+                                        Programmer réunion d'examen avec FruitsMaroc (#P234) pour discuter problèmes de livraison récents et mettre en œuvre mesures correctives.
+                                    </p>
+                                    <div class="action-meta">
+                                        <div class="action-meta-item">
+                                            <span class="material-symbols-outlined" style="font-size: 14px;">schedule</span>
+                                            <span data-i18n="meta.within48h">Dans 48h</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div>
+                        <span class="footer-text" data-i18n="footer.copyright">© 2026 FruitMaster AI - Suite Exécutive</span>
+                        <div class="footer-branding">
+                            <span data-i18n="footer.poweredby">Propulsé par</span> <strong>Strategya 2AI</strong>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" data-i18n="footer.support">Support</a>
+                        <a href="#" data-i18n="footer.documentation">Documentation</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Theme Switcher Script -->
+    <script>
+        // Theme management
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            
+            console.log(`Theme switched to: ${newTheme}`);
+        }
+
+        // Load saved theme or detect system preference on page load
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            
+            if (savedTheme) {
+                document.body.setAttribute('data-theme', savedTheme);
+            } else {
+                // Check system preference
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = prefersDark ? 'dark' : 'light';
+                document.body.setAttribute('data-theme', theme);
+            }
+        }
+
+        // Load theme immediately
+        loadTheme();
+
+        // Listen for system theme changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+            if (!localStorage.getItem('theme')) {
+                document.body.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            }
+        });
+    </script>
+
+    <script>
+        // Charts initialization function
+        function initCharts(currentLang) {
+            // Stock Trend Chart with ECharts
+            const stockTrendChart = echarts.init(document.getElementById('stockTrendChart'));
+        
+        function getStockTrendOption(lang) {
+            const trans = translations[lang];
+            return {
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: {
+                        type: 'cross'
+                    }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'category',
+                    boundaryGap: false,
+                    data: ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
+                    axisLine: {
+                        lineStyle: {
+                            color: '#D1D5DB'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#6B7280'
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: trans['chart.yaxis'] || 'Densité Stock (%)',
+                    min: 0,
+                    max: 100,
+                    axisLine: {
+                        lineStyle: {
+                            color: '#D1D5DB'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#6B7280',
+                        formatter: '{value}%'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#E5E7EB',
+                            type: 'dashed'
+                        }
+                    }
+                },
+                visualMap: {
+                    show: false,
+                    pieces: [
+                        { gt: 0, lte: 65, color: '#EF4444' },
+                        { gt: 65, lte: 80, color: '#F59E0B' },
+                        { gt: 80, color: '#10B981' }
+                    ]
+                },
+                series: [
+                    {
+                        name: trans['chart.series.stock'] || 'Densité Stock',
+                        type: 'line',
+                        smooth: true,
+                        data: [88, 85, 82, 78, 74, 70, 66, 63, 60],
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(239, 68, 68, 0.3)' },
+                                { offset: 1, color: 'rgba(239, 68, 68, 0.05)' }
+                            ])
+                        },
+                        lineStyle: {
+                            width: 3
+                        },
+                        markLine: {
+                            silent: true,
+                            data: [
+                                {
+                                    yAxis: 65,
+                                    label: {
+                                        formatter: trans['chart.threshold'] || 'Seuil Critique (65%)',
+                                        position: 'end'
+                                    },
+                                    lineStyle: {
+                                        color: '#DC2626',
+                                        type: 'dashed',
+                                        width: 2
+                                    }
+                                }
+                            ]
+                        },
+                        markPoint: {
+                            data: [
+                                { type: 'min', name: trans['chart.current'] || 'Actuel', itemStyle: { color: '#EF4444' } }
+                            ]
+                        }
+                    }
+                ]
+            };
+        }
+        
+        stockTrendChart.setOption(getStockTrendOption(currentLang));
+
+        // Quality Distribution Chart
+        const qualityChart = echarts.init(document.getElementById('qualityChart'));
+        
+        function getQualityOption(lang) {
+            const trans = translations[lang];
+            return {
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{b}: {c}% ({d}%)'
+                },
+                legend: {
+                    bottom: '5%',
+                    left: 'center'
+                },
+                series: [
+                    {
+                        name: trans['chart.quality.name'] || 'Qualité',
+                        type: 'pie',
+                        radius: ['45%', '70%'],
+                        avoidLabelOverlap: false,
+                        itemStyle: {
+                            borderRadius: 8,
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        },
+                        label: {
+                            show: true,
+                            formatter: '{b}\n{d}%',
+                            fontSize: 12,
+                            fontWeight: 'bold'
+                        },
+                        emphasis: {
+                            label: {
+                                show: true,
+                                fontSize: 14,
+                                fontWeight: 'bold'
+                            }
+                        },
+                        data: [
+                            { value: 70, name: trans['chart.fresh'] || 'Frais', itemStyle: { color: '#10B981' } },
+                            { value: 18, name: trans['chart.good'] || 'Bon', itemStyle: { color: '#3B82F6' } },
+                            { value: 8, name: trans['chart.fair'] || 'Moyen', itemStyle: { color: '#F59E0B' } },
+                            { value: 4, name: trans['chart.poor'] || 'Mauvais', itemStyle: { color: '#EF4444' } }
+                        ]
+                    }
+                ]
+            };
+        }
+        
+        qualityChart.setOption(getQualityOption(currentLang));
+
+        // Responsive resize
+        window.addEventListener('resize', () => {
+            if (stockTrendChart) stockTrendChart.resize();
+            if (qualityChart) qualityChart.resize();
+        });
+        }
+
+        // Initialize charts on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentLang = localStorage.getItem('preferredLanguage') || 'fr';
+            initCharts(currentLang);
+        });
+
+        console.log('Store drill-down chart initialization ready');
+    </script>
+
+    <!-- Multilingual System -->
+    <script>
+        // Translations object
+        const translations = {
+            fr: {
+                'nav.overview': 'Vue d\'ensemble',
+                'nav.dashboard': 'Tableau de Bord',
+                'nav.regional': 'Vue Régionale',
+                'nav.operations': 'Opérations',
+                'nav.stores': 'Performance Magasins',
+                'nav.alerts': 'Alertes & Actions',
+                'nav.managers': 'Performance Managers',
+                'nav.insights': 'Analyses',
+                'nav.reports': 'Rapports d\'Affaires',
+                'nav.trends': 'Tendances & Prévisions',
+                'nav.practices': 'Bonnes Pratiques',
+                'nav.system': 'Système',
+                'nav.settings': 'Paramètres',
+                'breadcrumb.dashboard': 'Tableau de Bord',
+                'breadcrumb.l1': 'Stock par Magasin',
+                'breadcrumb.store': 'Rabat - Centre Ville',
+                'store.name': 'Rabat - Centre Ville',
+                'store.status': 'Problème Critique',
+                'store.subtitle': 'Surveillance en temps réel • Section Bananes',
+                'store.lastUpdate': 'Dernière mise à jour',
+                'store.monitoring': 'Surveillance en temps réel active',
+                'action.contact': 'Contacter Manager',
+                'user.role': 'Directeur des Opérations',
+                'search.placeholder': 'Rechercher produits, alertes, managers...',
+                'alert.title': '🍌 Section Bananes - Niveau de Stock Critique Détecté',
+                'alert.description': 'La densité de stock a chuté à <strong>60%</strong> et continue de diminuer au cours des 4 dernières heures. Aucun réapprovisionnement n\'a été programmé. Le niveau actuel est en dessous du seuil critique de 65% et nécessite une action immédiate pour éviter une rupture de stock pendant les heures de pointe (prévues dans 2 heures).',
+                'alert.button1': 'Programmer Réapprovisionnement Urgent',
+                'alert.button2': 'Contacter Responsable Section',
+                'chart.stockTitle': '🍌 Section Bananes - Tendance Densité des Rayons',
+                'chart.stockSubtitle': 'Dernières 8 heures • Données en temps réel du système de vision IA',
+                'chart.qualityTitle': 'Analyse Distribution Qualité',
+                'chart.qualitySubtitle': 'État actuel de l\'inventaire section bananes',
+                'timeline.title': 'Chronologie Événements',
+                'timeline.subtitle': 'Séquence chronologique des événements détectés',
+                'timeline.time1': 'Il y a 5 minutes',
+                'timeline.event1.title': 'Seuil critique atteint',
+                'timeline.event1.desc': 'La densité de stock est tombée en dessous du seuil critique de 65%. Alerte automatique déclenchée au Directeur des Opérations et Directeur Magasin.',
+                'timeline.time2': 'Il y a 1 heure',
+                'timeline.event2.title': 'Niveau de stock en baisse',
+                'timeline.event2.desc': 'Déclin continu détecté. Densité de stock à 72%. Avertissement envoyé au responsable de section.',
+                'timeline.time3': 'Il y a 2 heures',
+                'timeline.event3.title': 'Activité clients heures de pointe',
+                'timeline.event3.desc': 'Trafic client accru détecté. Taux de consommation du stock accéléré de 40%.',
+                'timeline.time4': 'Il y a 4 heures',
+                'timeline.event4.title': 'Livraison programmée manquée',
+                'timeline.event4.desc': 'Livraison attendue de FruitsMaroc (#P234) non arrivée. Fournisseur a signalé une panne de véhicule.',
+                'chart.yaxis': 'Densité Stock (%)',
+                'chart.series.stock': 'Densité Stock',
+                'chart.threshold': 'Seuil Critique (65%)',
+                'chart.current': 'Actuel',
+                'chart.quality.name': 'Qualité',
+                'chart.fresh': 'Frais',
+                'chart.good': 'Bon',
+                'chart.fair': 'Moyen',
+                'chart.poor': 'Mauvais',
+                'metrics.title': 'Métriques Clés',
+                'metrics.stock': 'Stock Actuel',
+                'metrics.stock.change': '-18% en 4h',
+                'metrics.quality': 'Score Qualité',
+                'metrics.quality.change': '-3% aujourd\'hui',
+                'metrics.stockout': 'Temps avant Rupture',
+                'metrics.stockout.rate': 'À vitesse actuelle',
+                'metrics.lastRefill': 'Dernier Réapprovisionnement',
+                'metrics.lastRefill.overdue': 'En retard de 4h',
+                'contacts.title': 'Contacts Clés',
+                'contacts.manager': 'Directeur Magasin',
+                'contacts.section': 'Responsable Section Bananes',
+                'supplier.title': 'Informations Fournisseur',
+                'supplier.primary': 'Fournisseur Principal Bananes',
+                'supplier.status': 'Statut Livraison:',
+                'supplier.delayed': 'Retard de 4 heures',
+                'supplier.reason': 'Raison: Panne véhicule',
+                'supplier.reliability': 'Score Fiabilité:',
+                'supplier.lateDeliveries': 'Livraisons en Retard (30j):',
+                'supplier.qualityScore': 'Score Qualité:',
+                'actions.title': 'Actions Recommandées',
+                'actions.subtitle': 'Basées sur l\'analyse IA et les meilleures pratiques',
+                'actions.refill': 'Programmer Réapprovisionnement Urgent',
+                'actions.refill.desc': 'Contacter fournisseur de secours AgriSOUK (#P567) pour livraison d\'urgence dans les 2 heures afin d\'éviter rupture de stock avant le rush du soir.',
+                'actions.contact': 'Contacter Responsable Section',
+                'actions.contact.desc': 'Informer Karim El Amrani (#S1234) pour mettre en œuvre gestion manuelle du stock et protocoles service client pour scénarios de stock bas.',
+                'actions.review': 'Examiner Performance Fournisseur',
+                'actions.review.desc': 'Programmer réunion d\'examen avec FruitsMaroc (#P234) pour discuter problèmes de livraison récents et mettre en œuvre mesures correctives.',
+                'priority.high': 'Priorité Haute',
+                'priority.medium': 'Moyen',
+                'meta.within30': 'Dans 30 min',
+                'meta.immediate': 'Immédiat',
+                'meta.within48h': 'Dans 48h',
+                'meta.impact.high': 'Impact: Très Élevé',
+                'evidence.title': 'Preuves Visuelles - Détection IA',
+                'evidence.subtitle': 'Images capturées par le système de vision par ordinateur  montrant la faible densité de stock',
+                'evidence.badge.lowStock': 'Stock Bas',
+                'evidence.badge.critical': 'Critique',
+                'evidence.badge.warning': 'Attention',
+                'evidence.badge.comparison': 'Comparaison',
+                'evidence.1.timestamp': 'Aujourd\'hui, 14:23',
+                'evidence.1.title': 'Vue Principale Rayon Bananes',
+                'evidence.1.description': 'Système IA détecte 2 zones vides significatives (35% du rayon). Densité calculée à 60.2%.',
+                'evidence.2.timestamp': 'Aujourd\'hui, 14:25',
+                'evidence.2.title': 'Étagère A3 - Section Critique',
+                'evidence.2.description': 'Zone presque vide détectée. Seulement 3 unités restantes sur cette étagère principale.',
+                'evidence.3.timestamp': 'Évolution: 06:30 → 14:30',
+                'evidence.3.title': 'Dégradation Progressive du Stock',
+                'evidence.3.description': 'Comparaison montrant la baisse de 82% à 60% en 8 heures. Aucun réapprovisionnement détecté.',
+                'evidence.metric.density': 'Densité',
+                'evidence.metric.emptySpots': 'Zones Vides',
+                'evidence.metric.confidence': 'Confiance',
+                'evidence.metric.units': 'Unités',
+                'evidence.metric.expected': 'Attendu',
+                'evidence.metric.gap': 'Manque',
+                'evidence.metric.before': 'Avant',
+                'evidence.metric.after': 'Maintenant',
+                'evidence.metric.decline': 'Baisse',
+                'footer.copyright': '© 2026 FruitMaster AI - Suite Exécutive',
+                'footer.poweredby': 'Propulsé par',
+                'footer.support': 'Support',
+                'footer.documentation': 'Documentation',
+                'wf.detect': 'Détecter',
+                'wf.triage': 'Trier',
+                'wf.diagnose': 'Diagnostiquer',
+                'wf.act': 'Agir',
+                'wf.measure': 'Mesurer',
+                'wf.predict': 'Prédire',
+                'wf.accountable': 'Responsabiliser',
+                'wf.propagate': 'Propager'
+            },
+            en: {
+                'nav.overview': 'Overview',
+                'nav.dashboard': 'Executive Dashboard',
+                'nav.regional': 'Regional Overview',
+                'nav.operations': 'Operations',
+                'nav.stores': 'Store Performance',
+                'nav.alerts': 'Alerts & Actions',
+                'nav.managers': 'Manager Performance',
+                'nav.insights': 'Insights',
+                'nav.reports': 'Business Reports',
+                'nav.trends': 'Trends & Forecast',
+                'nav.practices': 'Best Practices',
+                'nav.system': 'System',
+                'nav.settings': 'Settings',
+                'breadcrumb.dashboard': 'Dashboard',
+                'breadcrumb.l1': 'Stock by Store',
+                'breadcrumb.store': 'Rabat - Centre Ville',
+                'store.name': 'Rabat - Centre Ville',
+                'store.status': 'Critical Issue',
+                'store.subtitle': 'Real-time monitoring • Banana Section',
+                'store.lastUpdate': 'Last updated',
+                'store.monitoring': 'Real-time monitoring active',
+                'action.contact': 'Contact Manager',
+                'user.role': 'Chief Operating Officer',
+                'search.placeholder': 'Search products, alerts, managers...',
+                'alert.title': '🍌 Banana Section - Critical Stock Level Detected',
+                'alert.description': 'Stock density has dropped to <strong>60%</strong> and continues declining over the past 4 hours. No refill has been scheduled. Current level is below the critical threshold of 65% and requires immediate action to prevent stock-out situation during peak hours (expected in 2 hours).',
+                'alert.button1': 'Schedule Emergency Refill',
+                'alert.button2': 'Contact Section Manager',
+                'chart.stockTitle': '🍌 Banana Section - Stock Density Trend',
+                'chart.stockSubtitle': 'Last 8 hours • Real-time data from AI vision system',
+                'chart.qualityTitle': 'Quality Distribution Analysis',
+                'chart.qualitySubtitle': 'Current state of banana section inventory',
+                'timeline.title': 'Event Timeline',
+                'timeline.subtitle': 'Chronological sequence of detected events',
+                'timeline.time1': '5 minutes ago',
+                'timeline.event1.title': 'Critical threshold reached',
+                'timeline.event1.desc': 'Stock density dropped below 65% critical threshold. Automatic alert triggered to COO and Store Manager.',
+                'timeline.time2': '1 hour ago',
+                'timeline.event2.title': 'Stock level declining',
+                'timeline.event2.desc': 'Continuous decline detected. Stock density at 72%. Warning sent to section manager.',
+                'timeline.time3': '2 hours ago',
+                'timeline.event3.title': 'Peak hour customer activity',
+                'timeline.event3.desc': 'Increased customer traffic detected. Stock consumption rate accelerated by 40%.',
+                'timeline.time4': '4 hours ago',
+                'timeline.event4.title': 'Scheduled delivery missed',
+                'timeline.event4.desc': 'Expected delivery from FruitsMaroc (#P234) did not arrive. Provider reported vehicle breakdown.',
+                'chart.yaxis': 'Stock Density (%)',
+                'chart.series.stock': 'Stock Density',
+                'chart.threshold': 'Critical Threshold (65%)',
+                'chart.current': 'Current',
+                'chart.quality.name': 'Quality',
+                'chart.fresh': 'Fresh',
+                'chart.good': 'Good',
+                'chart.fair': 'Fair',
+                'chart.poor': 'Poor',
+                'metrics.title': 'Key Metrics',
+                'metrics.stock': 'Current Stock',
+                'metrics.stock.change': '-18% in 4h',
+                'metrics.quality': 'Quality Score',
+                'metrics.quality.change': '-3% today',
+                'metrics.stockout': 'Time to Stock-Out',
+                'metrics.stockout.rate': 'At current rate',
+                'metrics.lastRefill': 'Last Refill',
+                'metrics.lastRefill.overdue': 'Overdue by 4h',
+                'contacts.title': 'Key Contacts',
+                'contacts.manager': 'Store Manager',
+                'contacts.section': 'Banana Section Manager',
+                'supplier.title': 'Supplier Information',
+                'supplier.primary': 'Primary Banana Supplier',
+                'supplier.status': 'Delivery Status:',
+                'supplier.delayed': 'Delayed by 4 hours',
+                'supplier.reason': 'Reason: Vehicle breakdown',
+                'supplier.reliability': 'Reliability Score:',
+                'supplier.lateDeliveries': 'Late Deliveries (30d):',
+                'supplier.qualityScore': 'Quality Score:',
+                'actions.title': 'Recommended Actions',
+                'actions.subtitle': 'Based on AI analysis and best practices',
+                'actions.refill': 'Schedule Emergency Refill',
+                'actions.refill.desc': 'Contact backup supplier AgriSOUK (#P567) for emergency delivery within 2 hours to prevent stock-out before evening rush.',
+                'actions.contact': 'Contact Section Manager',
+                'actions.contact.desc': 'Notify Karim El Amrani (#S1234) to implement manual stock management and customer service protocols for low-stock scenarios.',
+                'actions.review': 'Review Supplier Performance',
+                'actions.review.desc': 'Schedule review meeting with FruitsMaroc (#P234) to discuss recent delivery issues and implement corrective measures.',
+                'priority.high': 'High Priority',
+                'priority.medium': 'Medium',
+                'meta.within30': 'Within 30 min',
+                'meta.immediate': 'Immediate',
+                'meta.within48h': 'Within 48h',
+                'meta.impact.high': 'Impact: Very High',
+                'evidence.title': 'Visual Evidence - AI Detection',
+                'evidence.subtitle': 'Images captured by computer vision system showing low stock density',
+                'evidence.badge.lowStock': 'Low Stock',
+                'evidence.badge.critical': 'Critical',
+                'evidence.badge.warning': 'Warning',
+                'evidence.badge.comparison': 'Comparison',
+                'evidence.1.timestamp': 'Today, 14:23',
+                'evidence.1.title': 'Main Banana Section View',
+                'evidence.1.description': 'AI system detects 2 significant empty zones (35% of section). Density calculated at 60.2%.',
+                'evidence.2.timestamp': 'Today, 14:25',
+                'evidence.2.title': 'Shelf A3 - Critical Section',
+                'evidence.2.description': 'Nearly empty zone detected. Only 3 units remaining on this main shelf.',
+                'evidence.3.timestamp': 'Evolution: 06:30 → 14:30',
+                'evidence.3.title': 'Progressive Stock Degradation',
+                'evidence.3.description': 'Comparison showing drop from 82% to 60% over 8 hours. No restocking detected.',
+                'evidence.metric.density': 'Density',
+                'evidence.metric.emptySpots': 'Empty Zones',
+                'evidence.metric.confidence': 'Confidence',
+                'evidence.metric.units': 'Units',
+                'evidence.metric.expected': 'Expected',
+                'evidence.metric.gap': 'Gap',
+                'evidence.metric.before': 'Before',
+                'evidence.metric.after': 'Now',
+                'evidence.metric.decline': 'Decline',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite',
+                'footer.poweredby': 'Powered by',
+                'footer.support': 'Support',
+                'footer.documentation': 'Documentation',
+                'wf.detect': 'Detect',
+                'wf.triage': 'Triage',
+                'wf.diagnose': 'Diagnose',
+                'wf.act': 'Act',
+                'wf.measure': 'Measure',
+                'wf.predict': 'Predict',
+                'wf.accountable': 'Accountability',
+                'wf.propagate': 'Propagate'
+            }
+        };
+
+        // Function to detect browser/system language
+        function detectLanguage() {
+            const saved = localStorage.getItem('preferredLanguage');
+            if (saved) return saved;
+            
+            const browserLang = navigator.language || navigator.userLanguage;
+            return browserLang.startsWith('fr') ? 'fr' : 'en';
+        }
+
+        // Function to switch language
+        function switchLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            
+            // Update all elements with data-i18n attribute
+            document.querySelectorAll('[data-i18n]').forEach(element => {
+                const key = element.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    // For elements that may contain HTML
+                    if (key.includes('description') || key.includes('desc')) {
+                        element.innerHTML = translations[lang][key];
+                    } else {
+                        element.textContent = translations[lang][key];
+                    }
+                }
+            });
+
+            // Refresh charts with new language
+            if (typeof initCharts === 'function') {
+                initCharts(lang);
+            }
+
+            // Update active state of language buttons
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.remove('active');
+                const btnLang = btn.getAttribute('data-lang');
+                if (btnLang === lang) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Force a reflow to ensure styles are applied
+            void document.body.offsetHeight;
+
+            console.log(`Language switched to: ${lang}`);
+        }
+
+        // Initialize language on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentLang = detectLanguage();
+            switchLanguage(currentLang);
+        });
+    </script>
+    <!-- Données BFF (MongoDB après upload/pipeline) — nom magasin + section réelle (plus toujours "Section Bananes") -->
+    <script>
+        (function() {
+            var BFF = window.BFF_BASE || 'http://127.0.0.1:8000';
+            var storeParam = (function() {
+                var m = window.location.search.match(/store=([^&]+)/);
+                return m ? decodeURIComponent(m[1]).trim() : 'STORE-001';
+            })();
+            var sectionFromUrl = (function() {
+                var m = window.location.search.match(/section=([^&]+)/);
+                return m ? decodeURIComponent(m[1]).trim() : '';
+            })();
+            var storeId = storeParam;
+            function normalizeSectionLabel(name) {
+                if (!name || typeof name !== 'string') return 'Rayon';
+                name = name.replace(/^Section\s+/i, '').replace(/^SECTION\s+/i, '').trim();
+                return name || 'Rayon';
+            }
+            function sectionSlugToLabel(slug) {
+                slug = (slug || '').replace(/^section-+/i, '');
+                var map = { 'bananes': 'Bananes', 'fraises': 'Fraises', 'agrumes': 'Agrumes', 'pommes': 'Pommes', 'raisins': 'Raisins', 'exotiques': 'Exotiques', 'fruits-mixtes': 'Fruits Mixtes' };
+                if (map[slug]) return map[slug];
+                return slug.charAt(0).toUpperCase() + slug.slice(1).replace(/-/g, ' ');
+            }
+            function applyDrillDown(data) {
+                if (!data || !data.store) return;
+                var store = data.store;
+                var storeName = store.storeName || store.name || storeId;
+                var sectionLabel = 'Rayon';
+                if (sectionFromUrl) {
+                    sectionLabel = sectionSlugToLabel(sectionFromUrl.toLowerCase());
+                } else if (data.sections && data.sections[0] && data.sections[0].name) {
+                    sectionLabel = normalizeSectionLabel(data.sections[0].name);
+                }
+                var titleSection = document.querySelector('.page-title-section');
+                if (titleSection) {
+                    var h1 = titleSection.querySelector('h1');
+                    if (h1) {
+                        var firstSpan = h1.querySelector('span:not(.status-badge):not(.material-symbols-outlined)');
+                        if (firstSpan) firstSpan.textContent = storeName;
+                    }
+                    var sub = titleSection.querySelector('p[data-i18n="store.subtitle"]');
+                    if (sub) sub.textContent = 'Surveillance en temps réel • Section ' + sectionLabel;
+                }
+                var storeNameEls = document.querySelectorAll('[data-i18n="store.name"]');
+                storeNameEls.forEach(function(el) { el.textContent = storeName; });
+                var breadcrumbStore = document.querySelector('[data-i18n="breadcrumb.store"]');
+                if (breadcrumbStore) breadcrumbStore.textContent = storeName;
+                var sectionHeader = document.querySelector('.store-title-section h2 .section-name-label') || document.querySelector('.store-title-section h2 span:not(.material-symbols-outlined)');
+                if (sectionHeader) sectionHeader.textContent = 'Section ' + sectionLabel;
+                var alertTitle = document.querySelector('.critical-alert h3, [data-i18n="alert.title"]');
+                if (alertTitle) alertTitle.textContent = 'Section ' + sectionLabel + ' - Niveau de Stock Critique Détecté';
+                var chartStockTitle = document.querySelector('[data-i18n="chart.stockTitle"]') || document.querySelector('.content-grid .card .card-header .card-title');
+                if (chartStockTitle) chartStockTitle.textContent = 'Section ' + sectionLabel + ' - Tendance Densité Stock';
+                var qualitySub = document.querySelector('[data-i18n="chart.qualitySubtitle"]');
+                if (qualitySub) qualitySub.textContent = "État actuel de l'inventaire section " + sectionLabel.toLowerCase();
+                var updateEl = document.querySelector('.store-meta-update .last-update-text') || document.querySelector('.store-meta-item span:last-child');
+                if (updateEl) updateEl.textContent = (data && data.fromMongoDB ? 'Selon analyse (MongoDB)' : 'Dernière mise à jour') + ' — 5 min';
+                if (data.densityTrend && data.densityTrend.length) {
+                    var density = data.densityTrend[0].density;
+                    var densityEl = document.querySelector('.density-value') || document.querySelector('[class*="density"]');
+                    if (densityEl) densityEl.textContent = density + '%';
+                }
+            }
+            fetch(BFF + '/api/bff/store-drill-down/' + encodeURIComponent(storeParam)).then(function(r) { return r.ok ? r.json() : null; }).then(function(data) { if (data) applyDrillDown(data); }).catch(function() {});
+        })();
+    </script>
+</body>
+</html>

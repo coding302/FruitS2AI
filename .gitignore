@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+.dist-info/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Streamlit
+.streamlit/
+
+# Env files
+.env
+.env.*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Logs & outputs
+*.log
+output/
+
+# Ignore hybrid_output folder and all its contents
+hybrid_output/
+
+# Runtime / generated data
+uploads/
+videos_persistent/
+fruit/uploads/
+fruit/analysis_output/
+fruit/hybrid_output/

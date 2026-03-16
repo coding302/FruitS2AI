@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Video Player (Dual-Sync Comparison)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-6: 1.5rem;
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0F172A;
+            color: white;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--neutral-200);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: width 300ms ease, transform 300ms ease;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .sidebar-header {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--neutral-900);
+            white-space: nowrap;
+            transition: opacity 300ms ease;
+        }
+
+        .sidebar.collapsed .logo-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1.5rem 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0.75rem;
+            color: var(--neutral-600);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 150ms ease;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--neutral-100);
+            color: var(--primary-500);
+        }
+
+        .nav-item.active {
+            background: #E6F3FF;
+            color: var(--primary-500);
+            font-weight: 600;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            right: -0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--primary-500);
+            border-radius: 3px 0 0 3px;
+        }
+
+        .nav-text {
+            white-space: nowrap;
+            transition: opacity 300ms ease;
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            right: -16px;
+            top: 4rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            z-index: 1001;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-50);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle .material-symbols-outlined {
+            transition: transform 300ms ease;
+            font-size: 20px;
+            color: var(--neutral-600);
+        }
+
+        .sidebar.collapsed .sidebar-toggle .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: margin-left 300ms ease;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 72px;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: 64px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            min-width: 300px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.875rem;
+            color: white;
+            width: 100%;
+        }
+
+        .search-bar input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-bar .material-symbols-outlined {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            transition: all 150ms ease;
+            position: relative;
+        }
+
+        .icon-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: var(--error-500);
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 600;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 2rem;
+            margin-top: auto;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 150ms ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-500);
+        }
+
+        /* Page Content */
+
+        .video-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: var(--space-6);
+        }
+
+        .video-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-6);
+        }
+
+        .back-button {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: var(--space-3) var(--space-6);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-weight: 500;
+            transition: all 150ms ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .video-info {
+            flex: 1;
+            margin-left: var(--space-6);
+        }
+
+        .video-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+        }
+
+        .video-meta {
+            font-size: 0.875rem;
+            color: #94A3B8;
+            display: flex;
+            gap: var(--space-4);
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 150ms ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--primary-500);
+        }
+
+        /* View Mode Toggle */
+        .view-mode-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+            margin-bottom: var(--space-6);
+        }
+
+        .view-mode-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: var(--space-3) var(--space-6);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 150ms ease;
+        }
+
+        .view-mode-btn.active {
+            background: var(--primary-500);
+        }
+
+        /* Video Players Grid */
+        .players-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
+        }
+
+        .players-grid.single {
+            grid-template-columns: 1fr;
+        }
+
+        .players-grid.quad {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .player-wrapper {
+            background: #1E293B;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .player-label {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .player-label.original {
+            background: rgba(59, 130, 246, 0.9);
+        }
+
+        .player-label.annotated {
+            background: rgba(16, 185, 129, 0.9);
+        }
+
+        .video-placeholder {
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #475569;
+            position: relative;
+        }
+
+        .detection-overlay {
+            position: absolute;
+            border: 3px solid var(--success-500);
+            border-radius: 4px;
+        }
+
+        .detection-label {
+            position: absolute;
+            top: -28px;
+            left: 0;
+            background: var(--success-500);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            background: #1E293B;
+            border-radius: 12px;
+            padding: var(--space-6);
+        }
+
+        .timeline-container {
+            margin-bottom: var(--space-6);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-3);
+        }
+
+        .timestamp {
+            font-size: 1.125rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timeline-wrapper {
+            position: relative;
+        }
+
+        .timeline {
+            width: 100%;
+            height: 8px;
+            background: #334155;
+            border-radius: 999px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            background: var(--primary-500);
+            border-radius: 999px;
+            width: 30%;
+            position: relative;
+        }
+
+        .timeline-handle {
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            cursor: grab;
+        }
+
+        .timeline-handle:active {
+            cursor: grabbing;
+        }
+
+        .detection-markers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .detection-marker {
+            position: absolute;
+            width: 3px;
+            height: 12px;
+            border-radius: 999px;
+            top: -2px;
+        }
+
+        .marker-fresh { background: var(--success-500); }
+        .marker-rotten { background: var(--error-500); }
+        .marker-warning { background: var(--warning-500); }
+
+        /* Playback Controls */
+        .playback-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-4);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .play-button {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-500);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 150ms ease;
+        }
+
+        .play-button:hover {
+            background: #0063B1;
+            transform: scale(1.05);
+        }
+
+        .speed-control {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 4px;
+            display: flex;
+            gap: 4px;
+        }
+
+        .speed-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 150ms ease;
+        }
+
+        .speed-btn.active {
+            background: var(--primary-500);
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .volume-slider {
+            width: 80px;
+        }
+
+        /* Detection Info Panel */
+        .detection-panel {
+            background: #1E293B;
+            border-radius: 12px;
+            padding: var(--space-6);
+            margin-top: var(--space-4);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .panel-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .detection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--space-4);
+        }
+
+        .detection-card {
+            background: #334155;
+            border-radius: 8px;
+            padding: var(--space-4);
+            cursor: pointer;
+            transition: all 150ms ease;
+            border: 2px solid transparent;
+        }
+
+        .detection-card:hover {
+            border-color: var(--primary-500);
+            transform: translateY(-2px);
+        }
+
+        .detection-card.active {
+            border-color: var(--primary-500);
+            background: #3B4A5F;
+        }
+
+        .crop-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #475569 0%, #64748B 100%);
+            border-radius: 6px;
+            margin-bottom: var(--space-3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .detection-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .fruit-type {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .quality-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            width: fit-content;
+        }
+
+        .quality-fresh { background: #D1FAE5; color: #047857; }
+        .quality-rotten { background: #FEE2E2; color: #991B1B; }
+        .quality-good { background: #DBEAFE; color: #1E40AF; }
+
+        .confidence {
+            font-size: 0.875rem;
+            color: #94A3B8;
+        }
+
+        /* Collaborative Annotations */
+        .annotations-section {
+            margin-top: var(--space-6);
+            background: #1E293B;
+            border-radius: 12px;
+            padding: var(--space-6);
+        }
+
+        .annotation-item {
+            background: #334155;
+            border-radius: 8px;
+            padding: var(--space-4);
+            margin-bottom: var(--space-3);
+            border-left: 4px solid var(--primary-500);
+        }
+
+        .annotation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-2);
+        }
+
+        .annotation-author {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .annotation-time {
+            font-size: 0.75rem;
+            color: #94A3B8;
+        }
+
+        .annotation-text {
+            color: #CBD5E1;
+            line-height: 1.6;
+        }
+
+        .add-annotation {
+            display: flex;
+            gap: var(--space-3);
+            margin-top: var(--space-4);
+        }
+
+        .annotation-input {
+            flex: 1;
+            background: #334155;
+            border: 1px solid #475569;
+            color: white;
+            padding: var(--space-3) var(--space-4);
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .annotation-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .players-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .video-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .actions-bar {
+                width: 100%;
+                justify-content: flex-end;
+                margin-top: var(--space-3);
+            }
+
+            .detection-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+            
+            .sidebar.collapsed {
+                transform: translateX(0);
+                width: 100%;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .sidebar.collapsed + .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-section">
+                    <span style="font-size: 1.75rem;">🍎</span>
+                    <span class="logo-text">FruitMaster</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="01-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="02-upload.html" class="nav-item">
+                    <span class="material-symbols-outlined">cloud_upload</span>
+                    <span class="nav-text">Upload Video</span>
+                </a>
+                <a href="03-processing-queue.html" class="nav-item">
+                    <span class="material-symbols-outlined">list_alt</span>
+                    <span class="nav-text">Processing Queue</span>
+                </a>
+                <a href="04-video-player.html" class="nav-item active">
+                    <span class="material-symbols-outlined">smart_display</span>
+                    <span class="nav-text">Video Gallery</span>
+                </a>
+                <a href="05-analytics.html" class="nav-item">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+                <a href="06-ai-search.html" class="nav-item">
+                    <span class="material-symbols-outlined">search</span>
+                    <span class="nav-text">AI Search</span>
+                </a>
+                <a href="07-alerts.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="nav-text">Alerts</span>
+                </a>
+                <a href="08-settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+            
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="search-bar">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="text" placeholder="Search videos... (Ctrl+K)">
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Video Container -->
+            <div class="video-container">
+        <!-- Video Header -->
+        <div class="video-header">
+            <button class="back-button" onclick="window.location.href='01-dashboard.html'">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Back to Dashboard
+            </button>
+            
+            <div class="video-info">
+                <h1 class="video-title">store_camera_1_morning_inspection.mp4</h1>
+                <div class="video-meta">
+                    <span>📅 Feb 26, 2026 09:15 AM</span>
+                    <span>⏱️ Duration: 5:32</span>
+                    <span>📊 1,247 detections</span>
+                    <span>🎯 87.3% confidence</span>
+                </div>
+            </div>
+            
+            <div class="actions-bar">
+                <button class="btn-icon" title="Download">
+                    <span class="material-symbols-outlined">download</span>
+                </button>
+                <button class="btn-icon" title="Share">
+                    <span class="material-symbols-outlined">share</span>
+                </button>
+                <button class="btn-icon" title="Export Report">
+                    <span class="material-symbols-outlined">description</span>
+                </button>
+                <button class="btn-icon" title="Fullscreen">
+                    <span class="material-symbols-outlined">fullscreen</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="view-mode-toggle">
+            <button class="view-mode-btn" onclick="setSingleView()">
+                <span class="material-symbols-outlined">crop_portrait</span>
+                Single
+            </button>
+            <button class="view-mode-btn active" onclick="setDualView()">
+                <span class="material-symbols-outlined">view_column</span>
+                Dual Sync
+            </button>
+            <button class="view-mode-btn" onclick="setQuadView()">
+                <span class="material-symbols-outlined">grid_view</span>
+                Multi-Video (4)
+            </button>
+        </div>
+
+        <!-- Video Players Grid -->
+        <div class="players-grid" id="playersGrid">
+            <!-- Original Video -->
+            <div class="player-wrapper">
+                <div class="player-label original">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">videocam</span>
+                    Original Video
+                </div>
+                <div class="video-placeholder">
+                    📹
+                </div>
+            </div>
+
+            <!-- Annotated Video -->
+            <div class="player-wrapper">
+                <div class="player-label annotated">
+                    <span class="material-symbols-outlined" style="font-size: 18px;">analytics</span>
+                    AI Annotated
+                </div>
+                <div class="video-placeholder">
+                    🎯
+                    <!-- Simulated detection boxes -->
+                    <div class="detection-overlay" style="width: 80px; height: 80px; top: 30%; left: 25%;">
+                        <div class="detection-label">🍎 Apple - Fresh</div>
+                    </div>
+                    <div class="detection-overlay" style="width: 60px; height: 60px; top: 50%; left: 60%; border-color: var(--error-500);">
+                        <div class="detection-label" style="background: var(--error-500);">🍌 Banana - Rotten</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="controls-panel">
+            <div class="timeline-container">
+                <div class="timeline-header">
+                    <span class="timestamp">00:01:45 / 00:05:32</span>
+                    <span style="font-size: 0.875rem; color: #94A3B8;">Frame: 2,700 / 9,960</span>
+                </div>
+                
+                <div class="timeline-wrapper">
+                    <div class="timeline">
+                        <div class="timeline-progress">
+                            <div class="timeline-handle"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Detection markers on timeline -->
+                    <div class="detection-markers">
+                        <div class="detection-marker marker-fresh" style="left: 15%;" title="Fresh Apple"></div>
+                        <div class="detection-marker marker-fresh" style="left: 23%;" title="Fresh Orange"></div>
+                        <div class="detection-marker marker-rotten" style="left: 30%;" title="Rotten Banana"></div>
+                        <div class="detection-marker marker-warning" style="left: 45%;" title="Bruised Apple"></div>
+                        <div class="detection-marker marker-fresh" style="left: 62%;" title="Fresh Grapes"></div>
+                        <div class="detection-marker marker-rotten" style="left: 78%;" title="Moldy Strawberry"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="playback-controls">
+                <div class="control-group">
+                    <button class="play-button" onclick="togglePlay()" id="playBtn">
+                        <span class="material-symbols-outlined" style="font-size: 28px;">play_arrow</span>
+                    </button>
+                    
+                    <button class="btn-icon">
+                        <span class="material-symbols-outlined">skip_previous</span>
+                    </button>
+                    <button class="btn-icon">
+                        <span class="material-symbols-outlined">skip_next</span>
+                    </button>
+                </div>
+
+                <div class="control-group">
+                    <span style="font-size: 0.875rem; color: #94A3B8;">Speed:</span>
+                    <div class="speed-control">
+                        <button class="speed-btn">0.25x</button>
+                        <button class="speed-btn">0.5x</button>
+                        <button class="speed-btn active">1x</button>
+                        <button class="speed-btn">1.5x</button>
+                        <button class="speed-btn">2x</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <button class="btn-icon" title="Toggle detections">
+                        <span class="material-symbols-outlined">visibility</span>
+                    </button>
+                    
+                    <div class="volume-control">
+                        <button class="btn-icon">
+                            <span class="material-symbols-outlined">volume_up</span>
+                        </button>
+                        <input type="range" class="volume-slider" min="0" max="100" value="70">
+                    </div>
+                    
+                    <button class="btn-icon" title="Frame-by-frame">
+                        <span class="material-symbols-outlined">frame_inspect</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detection Info Panel -->
+        <div class="detection-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="material-symbols-outlined">grid_on</span>
+                    Detections at Current Frame (6)
+                </div>
+                <button class="btn-icon">
+                    <span class="material-symbols-outlined">filter_list</span>
+                </button>
+            </div>
+
+            <div class="detection-grid">
+                <div class="detection-card active">
+                    <div class="crop-image">🍎</div>
+                    <div class="detection-info">
+                        <div class="fruit-type">Apple</div>
+                        <span class="quality-badge quality-fresh">Fresh</span>
+                        <div class="confidence">Confidence: 96.2%</div>
+                    </div>
+                </div>
+
+                <div class="detection-card">
+                    <div class="crop-image">🍌</div>
+                    <div class="detection-info">
+                        <div class="fruit-type">Banana</div>
+                        <span class="quality-badge quality-rotten">Rotten</span>
+                        <div class="confidence">Confidence: 89.7%</div>
+                    </div>
+                </div>
+
+                <div class="detection-card">
+                    <div class="crop-image">🍊</div>
+                    <div class="detection-info">
+                        <div class="fruit-type">Orange</div>
+                        <span class="quality-badge quality-fresh">Fresh</span>
+                        <div class="confidence">Confidence: 93.4%</div>
+                    </div>
+                </div>
+
+                <div class="detection-card">
+                    <div class="crop-image">🍇</div>
+                    <div class="detection-info">
+                        <div class="fruit-type">Grapes</div>
+                        <span class="quality-badge quality-good">Good</span>
+                        <div class="confidence">Confidence: 91.8%</div>
+                    </div>
+                </div>
+
+                <div class="detection-card">
+                    <div class="crop-image">🍓</div>
+                    <div class="detection-info">
+                        <div class="fruit-type">Strawberry</div>
+                        <span class="quality-badge quality-fresh">Fresh</span>
+                        <div class="confidence">Confidence: 94.1%</div>
+                    </div>
+                </div>
+
+                <div class="detection-card">
+                    <div class="crop-image">🥝</div>
+                    <div class="detection-info">
+                        <div class="fruit-type">Kiwi</div>
+                        <span class="quality-badge quality-good">Good</span>
+                        <div class="confidence">Confidence: 88.5%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Collaborative Annotations -->
+        <div class="annotations-section">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <span class="material-symbols-outlined">comment</span>
+                    Collaborative Annotations (3)
+                    <span style="background: var(--primary-500); padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; margin-left: 8px;">Live</span>
+                </div>
+            </div>
+
+            <div class="annotation-item">
+                <div class="annotation-header">
+                    <div class="annotation-author">
+                        <span class="material-symbols-outlined">account_circle</span>
+                        Sarah Johnson (Quality Manager)
+                    </div>
+                    <div class="annotation-time">2 minutes ago • Frame 2,700</div>
+                </div>
+                <div class="annotation-text">
+                    Critical defect detected in Banana section. This needs immediate attention and removal from shelf. Recommended supplier quality check.
+                </div>
+            </div>
+
+            <div class="annotation-item">
+                <div class="annotation-header">
+                    <div class="annotation-author">
+                        <span class="material-symbols-outlined">account_circle</span>
+                        Mike Chen (Store Manager)
+                    </div>
+                    <div class="annotation-time">15 minutes ago • Frame 1,850</div>
+                </div>
+                <div class="annotation-text">
+                    Apple display looks excellent. Freshness yield is consistently above 90% for this supplier.
+                </div>
+            </div>
+
+            <div class="annotation-item">
+                <div class="annotation-header">
+                    <div class="annotation-author">
+                        <span class="material-symbols-outlined">smart_toy</span>
+                        AI Assistant
+                    </div>
+                    <div class="annotation-time">1 hour ago • Frame 450</div>
+                </div>
+                <div class="annotation-text">
+                    Automated alert: Multiple defects detected in frame range 400-600. Quality score dropped to 72% during this period. Consider restocking.
+                </div>
+            </div>
+
+            <div class="add-annotation">
+                <input type="text" class="annotation-input" placeholder="Add your annotation at current timestamp...">
+                <button class="btn-primary" style="background: var(--primary-500); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer;">
+                    Post
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isPlaying = false;
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const playBtn = document.getElementById('playBtn');
+            const icon = playBtn.querySelector('.material-symbols-outlined');
+            icon.textContent = isPlaying ? 'pause' : 'play_arrow';
+        }
+
+        function setSingleView() {
+            document.getElementById('playersGrid').style.gridTemplateColumns = '1fr';
+            updateActiveButton(0);
+        }
+
+        function setDualView() {
+            document.getElementById('playersGrid').style.gridTemplateColumns = '1fr 1fr';
+            updateActiveButton(1);
+        }
+
+        function setQuadView() {
+            alert('Multi-video comparison: Load up to 4 videos for synchronized playback');
+            updateActiveButton(2);
+        }
+
+        function updateActiveButton(index) {
+            const buttons = document.querySelectorAll('.view-mode-btn');
+            buttons.forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+        }
+
+        // Speed control
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Detection card selection
+        document.querySelectorAll('.detection-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.detection-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        console.log('OpenCV-powered dual-sync video player loaded!');
+        console.log('Features: Frame-perfect synchronization, detection overlay, collaborative annotations');
+    </script>
+
+            </div>
+            <!-- End Video Container -->
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div style="display: flex; align-items: center; gap: 2rem;">
+                    <span>&copy; 2026 FruitMaster AI</span>
+                    <div class="footer-links">
+                        <a href="#">Documentation</a>
+                        <a href="#">API Status</a>
+                        <a href="#">Support</a>
+                        <a href="#">Privacy Policy</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        
+        // Restore sidebar state from localStorage
+        const sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+        if (sidebarCollapsed) {
+            sidebar.classList.add('collapsed');
+        }
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+        
+        // Search shortcut (Ctrl+K)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('.search-bar input').focus();
+            }
+        });
+        
+        // Highlight active page in navigation
+        const currentPage = window.location.pathname.split('/').pop();
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('href') === currentPage) {
+                item.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# ── BFF Gateway — Python dependencies ──
+# Runtime
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.10.0
+pyyaml>=6.0.2
+motor>=3.3.0
+python-dotenv>=1.0.0
+# Optional: GPT enrichment for store-status-summary (manager/section/description from MongoDB context)
+openai>=1.0.0
+
+# Code generation (dev)
+datamodel-code-generator[http]>=0.26.0
+
+# CORS support (built into FastAPI — no extra dep needed)

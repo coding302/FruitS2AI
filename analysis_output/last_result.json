@@ -1,0 +1,23 @@
+{
+  "store_id": "STORE-001\n",
+  "store_name": "Magasin Rabat Centre",
+  "region_id": "REG-001\n",
+  "supplier_id": "",
+  "section_id": "",
+  "total_detections": 24,
+  "defects_count": 13,
+  "shelf_state": "LOW",
+  "alerts": [
+    "Apple — Rotten (4 image(s): 1, 2, 4, 6)",
+    "Mango — Rotten (4 image(s): 1, 2, 4, 6)",
+    "Orange — Moldy (4 image(s): 1, 2, 4, 6)",
+    "Banana — Rotten (1 image(s): 4)",
+    "Niveau de stock bas — Magasin Rabat Centre"
+  ],
+  "recommendations": [
+    "Vérifier ce rayon : 4 type(s) de défaut(s), 13 observation(s).",
+    "Planifier un réapprovisionnement."
+  ],
+  "has_video": true,
+  "video_filename": "last_annotated.mp4"
+}

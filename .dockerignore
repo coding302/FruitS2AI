@@ -1,0 +1,15 @@
+.venv
+.env
+__pycache__
+*.pyc
+.git
+.gitignore
+.gitattributes
+README.md
+.vscode
+.DS_Store
+Thumbs.db
+*.log
+.pytest_cache
+.streamlit
+node_modules

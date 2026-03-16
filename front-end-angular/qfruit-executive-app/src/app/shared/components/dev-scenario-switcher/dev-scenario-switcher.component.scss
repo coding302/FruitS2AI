@@ -1,0 +1,69 @@
+// Dev Quality Scenario Toggle — light circular button, always above theme toggle
+:host {
+  position: fixed;
+  right: 2rem;
+  bottom: calc(2rem + 56px + 0.875rem); // 56px theme toggle + gap
+  z-index: 1001;
+}
+
+.dev-quality-toggle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--card-bg, #ffffff);
+  border: 2px solid var(--border-color, rgba(0, 0, 0, 0.1));
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+  padding: 0;
+
+  &:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+  }
+
+  // ── Icon ──────────────────────────────────────────────────────────────
+  .quality-icon {
+    font-family: 'Material Symbols Outlined';
+    font-size: 1.375rem;
+    color: var(--text-secondary, #64748b);
+    transition: color 0.2s ease;
+    user-select: none;
+    line-height: 1;
+  }
+
+  // ── State dot (bottom-right corner) ───────────────────────────────────
+  .state-dot {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid var(--card-bg, #ffffff);
+    background: #94a3b8;
+    transition: background 0.2s ease;
+  }
+
+  // ── State variants ────────────────────────────────────────────────────
+  &.state-crisis {
+    border-color: rgba(239, 68, 68, 0.25);
+    .quality-icon { color: #ef4444; }
+    .state-dot    { background: #ef4444; }
+  }
+
+  &.state-triggered {
+    border-color: rgba(245, 158, 11, 0.3);
+    .quality-icon { color: #f59e0b; }
+    .state-dot    { background: #f59e0b; }
+  }
+
+  &.state-resolved {
+    border-color: rgba(16, 185, 129, 0.3);
+    .quality-icon { color: #10b981; }
+    .state-dot    { background: #10b981; }
+  }
+}

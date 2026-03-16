@@ -1,0 +1,1123 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster Executive - Tendances & Prévisions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary-500: #475569;
+            --primary-600: #334155;
+            --accent-red: #DC2626;
+            --accent-red-light: #EF4444;
+            --success-500: #10B981;
+            --success-600: #059669;
+            --warning-500: #F59E0B;
+            --warning-600: #D97706;
+            --error-500: #EF4444;
+            --error-600: #DC2626;
+            --info-500: #3B82F6;
+            --info-600: #2563EB;
+        }
+
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-tertiary: #94A3B8;
+            --border-color: #E2E8F0;
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(255, 255, 255, 0.95);
+            --topbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --footer-bg: #0F172A;
+            --neutral-400: #94A3B8;
+            --chart-bg: '#FFFFFF';
+            --chart-text: '#334155';
+            --chart-line: '#E2E8F0';
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-tertiary: #64748B;
+            --border-color: #334155;
+            --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(30, 41, 59, 0.95);
+            --topbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            --footer-bg: #020617;
+            --neutral-400: #64748B;
+            --chart-bg: '#1E293B';
+            --chart-text: '#94A3B8';
+            --chart-line: '#334155';
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 0; overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: 260px; background: var(--sidebar-bg);
+            display: flex; flex-direction: column;
+            position: fixed; left: 0; top: 0; height: 100vh; z-index: 1000; overflow-y: auto;
+        }
+        .sidebar-header { padding: 0; }
+        .client-banner {
+            background: linear-gradient(135deg, rgba(233, 78, 27, 0.12) 0%, rgba(233, 78, 27, 0.05) 100%);
+            padding: 1rem 1.25rem; border-bottom: 1px solid rgba(233, 78, 27, 0.15);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .marjane-logo { height: 50px; width: auto; }
+        .logo-section {
+            display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .logo-icon { font-size: 1.75rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; color: white; }
+        .logo-subtitle { font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); margin-top: 0.125rem; }
+        .nav-menu { flex: 1; padding: 1rem 0; }
+        .nav-section-title {
+            font-size: 0.6875rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1px; color: rgba(255, 255, 255, 0.35);
+            padding: 0.75rem 1.25rem 0.5rem; margin-top: 0.5rem;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem;
+            color: var(--sidebar-text); text-decoration: none; font-size: 0.875rem; font-weight: 500;
+            transition: all 150ms ease; border-left: 3px solid transparent;
+        }
+        .nav-item:hover { background: var(--sidebar-hover); color: white; }
+        .nav-item.active { background: rgba(255, 255, 255, 0.1); color: white; border-left-color: #F59E0B; font-weight: 600; }
+        .nav-item .material-symbols-outlined { font-size: 1.25rem; opacity: 0.7; }
+        .nav-item.active .material-symbols-outlined { opacity: 1; }
+
+        /* ==================== MAIN ==================== */
+        .main-content { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* ==================== TOPBAR ==================== */
+        .topbar {
+            height: 70px; background: var(--topbar-bg); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; position: sticky; top: 0; z-index: 999; box-shadow: var(--topbar-shadow);
+        }
+        .page-title-section h1 {
+            font-size: 1.25rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .page-title-section p { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 0.125rem; }
+        .topbar-center { flex: 1; display: flex; justify-content: center; max-width: 600px; margin: 0 2rem; }
+        .ai-search-container { position: relative; width: 100%; }
+        .search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 1.25rem; color: var(--text-secondary); }
+        .ai-search {
+            width: 100%; padding: 0.625rem 4rem 0.625rem 2.5rem;
+            border: 1px solid var(--border-color); border-radius: 10px;
+            background: var(--bg-tertiary); color: var(--text-primary);
+            font-size: 0.875rem; outline: none; transition: all 200ms ease;
+        }
+        .ai-search:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.15); }
+        .ai-badge {
+            position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            color: white; font-size: 0.6875rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 6px;
+        }
+        .topbar-actions { display: flex; align-items: center; gap: 1rem; }
+        .header-icons { display: flex; align-items: center; gap: 0.5rem; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 10px;
+            border: 1px solid var(--border-color); background: var(--bg-primary);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-secondary); transition: all 150ms ease; position: relative;
+        }
+        .icon-btn:hover { border-color: var(--primary-500); color: var(--primary-500); background: var(--bg-tertiary); }
+        .badge {
+            position: absolute; top: -4px; right: -4px;
+            background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+            color: white; font-size: 0.625rem; font-weight: 700;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--bg-primary);
+        }
+        .language-selector { display: flex; align-items: center; gap: 0.25rem; background: var(--bg-tertiary); border-radius: 8px; padding: 0.25rem; }
+        .lang-option {
+            display: flex; align-items: center; gap: 0.25rem;
+            padding: 0.375rem 0.625rem; border: none; background: transparent;
+            color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600;
+            cursor: pointer; border-radius: 6px; transition: all 150ms ease;
+        }
+        .lang-option.active { background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+        .user-profile { display: flex; align-items: center; gap: 0.75rem; padding-left: 1rem; border-left: 1px solid var(--border-color); }
+        .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 0.875rem;
+        }
+        .user-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+        .user-role { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* ==================== BREADCRUMB ==================== */
+        .breadcrumb {
+            display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem;
+            color: var(--text-secondary); padding: 0.875rem 2rem;
+            background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color);
+        }
+        .breadcrumb a { color: var(--info-500); text-decoration: none; font-weight: 500; transition: color 150ms ease; }
+        .breadcrumb a:hover { color: var(--info-600); text-decoration: underline; }
+        .breadcrumb-separator { color: var(--neutral-400); font-size: 0.75rem; }
+        .breadcrumb-current { color: var(--text-primary); font-weight: 600; }
+
+        /* ==================== PAGE CONTENT ==================== */
+        .page-content { padding: 2rem; flex: 1; }
+
+        /* Section headers */
+        .section-header {
+            font-size: 1.125rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;
+        }
+        .section-subtitle { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6; }
+
+        /* Chart cards */
+        .chart-card {
+            background: var(--card-bg); border-radius: 14px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            overflow: hidden; margin-bottom: 2rem;
+        }
+        .chart-card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);
+        }
+        .chart-card-title {
+            font-size: 1rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .chart-card-subtitle { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem; }
+        .chart-legend { display: flex; gap: 1.25rem; }
+        .legend-item { display: flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; color: var(--text-secondary); }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .chart-container { padding: 1rem 1.5rem 1.5rem; }
+        .chart-area { width: 100%; height: 350px; }
+
+        /* Insight bar under chart */
+        .chart-insight {
+            display: flex; align-items: flex-start; gap: 0.625rem;
+            padding: 1rem 1.5rem; background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .chart-insight .material-symbols-outlined { font-size: 1.125rem; color: var(--info-500); flex-shrink: 0; margin-top: 0.125rem; }
+        .chart-insight strong { color: var(--text-primary); }
+
+        /* Grid for side-by-side charts */
+        .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+
+        /* Forecast section */
+        .forecast-card {
+            background: var(--card-bg); border-radius: 14px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            overflow: hidden; margin-bottom: 2rem;
+        }
+        .forecast-header {
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .forecast-body { padding: 1.5rem; }
+        .forecast-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        .forecast-item {
+            text-align: center; padding: 1.25rem; background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+        .forecast-period { font-size: 0.75rem; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; }
+        .forecast-value { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .forecast-value.good { color: var(--success-500); }
+        .forecast-value.amber { color: var(--warning-500); }
+        .forecast-detail { font-size: 0.6875rem; color: var(--text-tertiary); }
+        .forecast-caveat {
+            margin-top: 1.25rem; padding: 0.875rem 1rem;
+            background: var(--bg-tertiary); border-radius: 8px;
+            border-left: 3px solid var(--neutral-400);
+            font-size: 0.75rem; color: var(--text-tertiary); line-height: 1.6;
+        }
+
+        /* Cross-Store Comparison Table */
+        .comparison-card {
+            background: var(--card-bg); border-radius: 14px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            overflow: hidden; margin-bottom: 2rem;
+        }
+        .comparison-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); }
+        .comparison-header h3 {
+            font-size: 1rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .comparison-table { width: 100%; border-collapse: collapse; }
+        .comparison-table th {
+            padding: 0.75rem 1rem; text-align: center; font-size: 0.6875rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+            color: var(--text-tertiary); background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .comparison-table th:first-child { text-align: left; }
+        .comparison-table td {
+            padding: 0.75rem 1rem; text-align: center;
+            font-size: 0.8125rem; border-bottom: 1px solid var(--border-color);
+        }
+        .comparison-table td:first-child { text-align: left; font-weight: 600; color: var(--text-primary); }
+        .comparison-table tr:last-child td { border-bottom: none; }
+        .trend-badge {
+            display: inline-flex; align-items: center; gap: 0.25rem;
+            padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.6875rem; font-weight: 700;
+        }
+        .trend-badge.up { background: rgba(16, 185, 129, 0.1); color: var(--success-500); }
+        .trend-badge.down { background: rgba(239, 68, 68, 0.1); color: var(--error-500); }
+        .trend-badge.flat { background: rgba(148, 163, 184, 0.1); color: var(--text-tertiary); }
+        .store-highlight { background: rgba(16, 185, 129, 0.04); }
+
+        /* ==================== THEME TOGGLE ==================== */
+        .theme-toggle {
+            position: fixed; right: 2rem; bottom: 2rem;
+            width: 56px; height: 56px; border-radius: 50%;
+            background: var(--card-bg); border: 2px solid var(--border-color);
+            box-shadow: var(--card-shadow), 0 4px 16px rgba(0, 0, 0, 0.15);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1001; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-toggle:hover { transform: scale(1.1) rotate(15deg); }
+        .theme-icon { font-size: 1.5rem; }
+        body[data-theme="light"] .theme-icon.sun { display: block; }
+        body[data-theme="light"] .theme-icon.moon { display: none; }
+        body[data-theme="dark"] .theme-icon.sun { display: none; }
+        body[data-theme="dark"] .theme-icon.moon { display: block; }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--footer-bg); border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem; margin-top: auto;
+        }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; }
+        .footer-text { color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; }
+        .footer-branding { display: flex; align-items: center; gap: 0.5rem; color: rgba(255, 255, 255, 0.6); font-size: 0.8125rem; margin-top: 0.25rem; }
+        .footer-branding strong { background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; }
+        .footer-links { display: flex; gap: 2rem; }
+        .footer-links a { color: rgba(255, 255, 255, 0.7); text-decoration: none; font-size: 0.875rem; transition: color 150ms ease; }
+        .footer-links a:hover { color: white; }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════════ */
+        .workflow-bar { background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem 0.625rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+        .workflow-track { display: flex; align-items: flex-start; min-width: 680px; }
+        .wf-node { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; color: var(--text-tertiary); transition: color 0.2s ease; cursor: pointer; }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+        .wf-node:not(:first-child)::before { content: ''; position: absolute; top: 15px; left: 0; right: 50%; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-node:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 50%; right: 0; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); border: 2.5px solid var(--border-color); z-index: 1; position: relative; transition: all 0.25s ease; }
+        .wf-circle .material-symbols-outlined { font-size: 15px; color: var(--text-tertiary); transition: color 0.2s; }
+        .wf-label { margin-top: 0.3rem; font-size: 0.6875rem; font-weight: 500; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .wf-node.done::before, .wf-node.done::after { background: #10B981; }
+        .wf-node.done .wf-circle { background: #10B981; border-color: #10B981; }
+        .wf-node.done .wf-circle .material-symbols-outlined { color: white; }
+        .wf-node.done .wf-label { color: var(--text-secondary); }
+        .wf-node.active::before { background: linear-gradient(90deg, #10B981, #F59E0B); }
+        .wf-node.active .wf-circle { background: #F59E0B; border-color: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+        .wf-node.active .wf-circle .material-symbols-outlined { color: white; font-weight: 600; }
+        .wf-node.active .wf-label { color: #F59E0B; font-weight: 700; }
+        @keyframes wf-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); } 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); } }
+        .wf-node.active .wf-circle { animation: wf-pulse 2.5s ease-in-out infinite; }
+        @media (max-width: 768px) { .workflow-bar { padding: 0.75rem 1rem 0.5rem; } .workflow-track { min-width: 500px; } .wf-label { display: none; } .wf-circle { width: 28px; height: 28px; } .wf-circle .material-symbols-outlined { font-size: 13px; } .wf-node:not(:first-child)::before { top: 13px; height: 2px; } .wf-node:not(:last-child)::after { top: 13px; height: 2px; } }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1400px) { .charts-grid { grid-template-columns: 1fr; } .forecast-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-260px); } .main-content { margin-left: 0; }
+            .forecast-grid { grid-template-columns: 1fr; }
+            .theme-toggle { right: 1rem; bottom: 1rem; width: 48px; height: 48px; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+    </button>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                        <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                        <text x="100" y="105" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                        <text x="145" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E94E1B" text-anchor="end">market</text>
+                    </svg>
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍎</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span data-i18n="nav.dashboard">Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span data-i18n="nav.regional">Vue Régionale</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">store</span>
+                    <span data-i18n="nav.stores">Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span data-i18n="nav.critical">Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span data-i18n="nav.managers">Performance Managers</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span data-i18n="nav.reports">Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item active">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span data-i18n="nav.trends">Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span data-i18n="nav.practices">Bonnes Pratiques</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span data-i18n="nav.settings">Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1>
+                        <span class="material-symbols-outlined" style="color: var(--info-500);">trending_up</span>
+                        <span data-i18n="page.title">Tendances & Prévisions</span>
+                    </h1>
+                    <p data-i18n="page.subtitle">Courbes d'impact, schémas horaires & projections</p>
+                </div>
+                <div class="topbar-center">
+                    <div class="ai-search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" class="ai-search" placeholder="Rechercher tendance, magasin, prédiction..." data-i18n-placeholder="search.placeholder">
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-btn">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span class="badge">8</span>
+                        </button>
+                        <button class="icon-btn">
+                            <span class="material-symbols-outlined">download</span>
+                        </button>
+                    </div>
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">🇲🇦 FR</button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">🇬🇧 EN</button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">SB</div>
+                        <div>
+                            <div class="user-name">Sofiane B.</div>
+                            <div class="user-role" data-i18n="user.role">Directeur des Opérations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node done" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node done" title="Trier les alertes par priorité">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">filter_list</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node done" title="Analyser les causes racines">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">troubleshoot</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node done" title="Exécuter les actions correctives">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node done" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">assessment</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node active" title="Anticiper les tendances futures">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node" title="Évaluer la performance des managers">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">share</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <a href="executive-dashboard.html" data-i18n="breadcrumb.dashboard">Tableau de Bord</a>
+                <span class="breadcrumb-separator">›</span>
+                <span class="breadcrumb-current" data-i18n="breadcrumb.current">Tendances & Prévisions</span>
+            </div>
+
+            <div class="page-content">
+
+                <!-- ===== CHART 1: Quality Trend with Intervention Markers ===== -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-card-title">
+                                <span class="material-symbols-outlined" style="color: var(--success-500);">show_chart</span>
+                                <span data-i18n="chart1.title">Qualité Réseau — Courbe & Interventions</span>
+                            </div>
+                            <div class="chart-card-subtitle" data-i18n="chart1.subtitle">Score qualité moyen tous magasins — les marqueurs montrent les interventions et le rétablissement</div>
+                        </div>
+                        <div class="chart-legend">
+                            <div class="legend-item"><span class="legend-dot" style="background: #3B82F6;"></span> <span data-i18n="legend.quality">Qualité moy.</span></div>
+                            <div class="legend-item"><span class="legend-dot" style="background: #EF4444;"></span> <span data-i18n="legend.intervention">Intervention</span></div>
+                            <div class="legend-item"><span class="legend-dot" style="background: #10B981; border: 2px dashed #10B981; width: 16px; border-radius: 0;"></span> <span data-i18n="legend.threshold">Seuil acceptable</span></div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div id="qualityTrendChart" class="chart-area"></div>
+                    </div>
+                    <div class="chart-insight">
+                        <span class="material-symbols-outlined">lightbulb</span>
+                        <span data-i18n="chart1.insight">Les deux baisses significatives (8 Fév et 25 Fév) correspondent à des <strong>incidents réfrigération</strong>. Dans les deux cas, la courbe de qualité est revenue au-dessus du seuil de 85% dans les <strong>48 à 72 heures</strong> suivant l'intervention. Le rythme de récupération s'accélère — le second incident a été résolu 30% plus vite que le premier.</span>
+                    </div>
+                </div>
+
+                <!-- ===== CHART 2 & 3: Side by Side ===== -->
+                <div class="charts-grid">
+                    <!-- Chart 2: Hourly Demand Pattern -->
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <div>
+                                <div class="chart-card-title">
+                                    <span class="material-symbols-outlined" style="color: var(--warning-500);">schedule</span>
+                                    <span data-i18n="chart2.title">Schéma Horaire — Densité Stock</span>
+                                </div>
+                                <div class="chart-card-subtitle" data-i18n="chart2.subtitle">Densité moyenne par heure — le « creux de 13h »</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div id="hourlyDemandChart" class="chart-area" style="height: 300px;"></div>
+                        </div>
+                        <div class="chart-insight">
+                            <span class="material-symbols-outlined">lightbulb</span>
+                            <span data-i18n="chart2.insight">Le creux de <strong>13h00</strong> persiste sur 5 des 8 magasins. Le recalage des livraisons (08h → 11h) à <strong>Rabat</strong> a remonté la densité de 68% à 84% au pic. Ce changement est en cours de déploiement sur 2 autres magasins.</span>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Stock Density Trend with Intervention -->
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <div>
+                                <div class="chart-card-title">
+                                    <span class="material-symbols-outlined" style="color: var(--info-500);">inventory_2</span>
+                                    <span data-i18n="chart3.title">Densité Stock — Rabat (Avant / Après)</span>
+                                </div>
+                                <div class="chart-card-subtitle" data-i18n="chart3.subtitle">Impact du recalage livraison sur la densité à 13h</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div id="stockDensityChart" class="chart-area" style="height: 300px;"></div>
+                        </div>
+                        <div class="chart-insight">
+                            <span class="material-symbols-outlined">lightbulb</span>
+                            <span data-i18n="chart3.insight">Après le changement de planning (flèche verte), la <strong>densité à 13h ne descend plus sous 78%</strong>. Avant, elle passait régulièrement sous 65%. La ligne en pointillé montre la trajectoire projetée sans intervention.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== CHART 4: Cross-Store Spoilage Comparison ===== -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-card-title">
+                                <span class="material-symbols-outlined" style="color: var(--error-500);">compare_arrows</span>
+                                <span data-i18n="chart4.title">Taux de Pertes — Comparaison Inter-Magasins</span>
+                            </div>
+                            <div class="chart-card-subtitle" data-i18n="chart4.subtitle">Évolution du taux de pertes par magasin sur 4 semaines — identifie les patterns divergents</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div id="crossStoreChart" class="chart-area"></div>
+                    </div>
+                    <div class="chart-insight">
+                        <span class="material-symbols-outlined">lightbulb</span>
+                        <span data-i18n="chart4.insight"><strong>Agadir Founty</strong> montre la trajectoire d'amélioration la plus nette (6.2% → 2.1%), confirmant l'impact du roulement 4h. <strong>Casa Plage</strong> a un pic temporaire (incident frigo) suivi d'un retour rapide. <strong>Fès</strong> reste stable — pas de problème majeur mais pas d'amélioration non plus. C'est un candidat naturel pour l'adoption du processus Agadir.</span>
+                    </div>
+                </div>
+
+                <!-- ===== Cross-Store Comparison Table ===== -->
+                <div class="comparison-card">
+                    <div class="comparison-header">
+                        <h3>
+                            <span class="material-symbols-outlined">leaderboard</span>
+                            <span data-i18n="comparison.title">Trajectoire par Magasin — Février 2026</span>
+                        </h3>
+                    </div>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="cmp.store">Magasin</th>
+                                <th data-i18n="cmp.quality.start">Qualité (Sem. 5)</th>
+                                <th data-i18n="cmp.quality.end">Qualité (Sem. 8)</th>
+                                <th data-i18n="cmp.quality.trend">Δ Qualité</th>
+                                <th data-i18n="cmp.density.start">Densité (Sem. 5)</th>
+                                <th data-i18n="cmp.density.end">Densité (Sem. 8)</th>
+                                <th data-i18n="cmp.density.trend">Δ Densité</th>
+                                <th data-i18n="cmp.status">Facteur Clé</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="store-highlight">
+                                <td>Agadir Founty</td>
+                                <td>83.2%</td><td>91.8%</td>
+                                <td><span class="trend-badge up">+8.6</span></td>
+                                <td>81%</td><td>96%</td>
+                                <td><span class="trend-badge up">+15</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Roulement 4h adopté</td>
+                            </tr>
+                            <tr>
+                                <td>Rabat Centre Ville</td>
+                                <td>85.1%</td><td>89.4%</td>
+                                <td><span class="trend-badge up">+4.3</span></td>
+                                <td>72%</td><td>84%</td>
+                                <td><span class="trend-badge up">+12</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Livraison recalée 11h</td>
+                            </tr>
+                            <tr>
+                                <td>Casa Blanca Plage</td>
+                                <td>87.5%</td><td>88.2%</td>
+                                <td><span class="trend-badge flat">+0.7</span></td>
+                                <td>83%</td><td>85%</td>
+                                <td><span class="trend-badge up">+2</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Incident frigo résolu</td>
+                            </tr>
+                            <tr>
+                                <td>Marrakech Guéliz</td>
+                                <td>86.8%</td><td>88.1%</td>
+                                <td><span class="trend-badge up">+1.3</span></td>
+                                <td>80%</td><td>82%</td>
+                                <td><span class="trend-badge up">+2</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Stable</td>
+                            </tr>
+                            <tr>
+                                <td>Tanger Centre</td>
+                                <td>82.4%</td><td>84.9%</td>
+                                <td><span class="trend-badge up">+2.5</span></td>
+                                <td>77%</td><td>80%</td>
+                                <td><span class="trend-badge up">+3</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Adoption roulement en cours</td>
+                            </tr>
+                            <tr>
+                                <td>Casa Maârif</td>
+                                <td>84.1%</td><td>85.7%</td>
+                                <td><span class="trend-badge up">+1.6</span></td>
+                                <td>79%</td><td>81%</td>
+                                <td><span class="trend-badge up">+2</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Adoption roulement en cours</td>
+                            </tr>
+                            <tr>
+                                <td>Fès Ville Nouvelle</td>
+                                <td>85.3%</td><td>85.6%</td>
+                                <td><span class="trend-badge flat">+0.3</span></td>
+                                <td>82%</td><td>82%</td>
+                                <td><span class="trend-badge flat">0</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Pas de changement processus</td>
+                            </tr>
+                            <tr>
+                                <td>Casa Aïn Diab</td>
+                                <td>86.0%</td><td>87.3%</td>
+                                <td><span class="trend-badge up">+1.3</span></td>
+                                <td>81%</td><td>83%</td>
+                                <td><span class="trend-badge up">+2</span></td>
+                                <td style="font-size: 0.75rem; color: var(--text-secondary);">Stable</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ===== Forecast Section ===== -->
+                <div class="forecast-card">
+                    <div class="forecast-header">
+                        <div>
+                            <div class="chart-card-title">
+                                <span class="material-symbols-outlined" style="color: #8B5CF6;">auto_awesome</span>
+                                <span data-i18n="forecast.title">Prévisions Mars 2026</span>
+                            </div>
+                            <div class="chart-card-subtitle" data-i18n="forecast.subtitle">Projections basées sur les tendances des 4 dernières semaines</div>
+                        </div>
+                    </div>
+                    <div class="forecast-body">
+                        <div class="forecast-grid">
+                            <div class="forecast-item">
+                                <div class="forecast-period" data-i18n="forecast.quality.label">Score Qualité Projeté</div>
+                                <div class="forecast-value good">89 – 91%</div>
+                                <div class="forecast-detail" data-i18n="forecast.quality.detail">Si adoption roulement continue (+3 magasins)</div>
+                            </div>
+                            <div class="forecast-item">
+                                <div class="forecast-period" data-i18n="forecast.density.label">Densité Stock Projetée</div>
+                                <div class="forecast-value good">85 – 88%</div>
+                                <div class="forecast-detail" data-i18n="forecast.density.detail">En hausse si Tanger et Casa Maârif adoptent</div>
+                            </div>
+                            <div class="forecast-item">
+                                <div class="forecast-period" data-i18n="forecast.alerts.label">Alertes Critiques Projetées</div>
+                                <div class="forecast-value amber">3 – 5 / sem.</div>
+                                <div class="forecast-detail" data-i18n="forecast.alerts.detail">En baisse vs 8/sem. début février</div>
+                            </div>
+                        </div>
+                        <div class="forecast-caveat" data-i18n="forecast.caveat">
+                            Ces projections extrapolent les tendances observées sur 4 semaines en supposant la continuité des améliorations en cours. Elles ne tiennent pas compte des effets saisonniers (hausse de trafic au Ramadan) ni des incidents imprévisibles (pannes, météo). Elles sont indicatives, pas prescriptives.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div>
+                        <div class="footer-text" data-i18n="footer.copyright">© 2026 FruitMaster AI - Executive Suite</div>
+                        <div class="footer-branding">
+                            <span data-i18n="footer.poweredby">Propulsé par</span>
+                            <strong>Azure AI Vision</strong>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" data-i18n="footer.support">Support</a>
+                        <a href="#" data-i18n="footer.documentation">Documentation</a>
+                        <a href="#" data-i18n="footer.privacy">Confidentialité</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        /* ==================== i18n ==================== */
+        const translations = {
+            fr: {
+                'page.title': 'Tendances & Prévisions', 'page.subtitle': 'Courbes d\'impact, schémas horaires & projections',
+                'search.placeholder': 'Rechercher tendance, magasin, prédiction...', 'user.role': 'Directeur des Opérations',
+                'breadcrumb.dashboard': 'Tableau de Bord', 'breadcrumb.current': 'Tendances & Prévisions',
+                'nav.overview': 'Vue d\'ensemble', 'nav.dashboard': 'Tableau de Bord', 'nav.regional': 'Vue Régionale',
+                'nav.operations': 'Opérations', 'nav.stores': 'Performance Magasins', 'nav.critical': 'Alertes Critiques',
+                'nav.alerts_mgmt': 'Gestion des Alertes', 'nav.managers': 'Performance Managers',
+                'nav.insights': 'Analyses', 'nav.reports': 'Rapports d\'Affaires', 'nav.trends': 'Tendances & Prévisions', 'nav.practices': 'Bonnes Pratiques',
+                'nav.system': 'Système', 'nav.settings': 'Paramètres',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite', 'footer.poweredby': 'Propulsé par',
+                'footer.support': 'Support', 'footer.documentation': 'Documentation', 'footer.privacy': 'Confidentialité',
+                'wf.detect': 'Détecter', 'wf.triage': 'Trier', 'wf.diagnose': 'Diagnostiquer', 'wf.act': 'Agir', 'wf.measure': 'Mesurer', 'wf.predict': 'Prédire', 'wf.accountable': 'Responsabiliser', 'wf.propagate': 'Propager'
+            },
+            en: {
+                'page.title': 'Trends & Forecasts', 'page.subtitle': 'Impact curves, hourly patterns & projections',
+                'search.placeholder': 'Search trend, store, prediction...', 'user.role': 'Chief Operations Officer',
+                'breadcrumb.dashboard': 'Dashboard', 'breadcrumb.current': 'Trends & Forecasts',
+                'nav.overview': 'Overview', 'nav.dashboard': 'Dashboard', 'nav.regional': 'Regional View',
+                'nav.operations': 'Operations', 'nav.stores': 'Store Performance', 'nav.critical': 'Critical Alerts',
+                'nav.alerts_mgmt': 'Alert Management', 'nav.managers': 'Manager Performance',
+                'nav.insights': 'Insights', 'nav.reports': 'Business Reports', 'nav.trends': 'Trends & Forecasts', 'nav.practices': 'Best Practices',
+                'nav.system': 'System', 'nav.settings': 'Settings',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite', 'footer.poweredby': 'Powered by',
+                'footer.support': 'Support', 'footer.documentation': 'Documentation', 'footer.privacy': 'Privacy',
+                'wf.detect': 'Detect', 'wf.triage': 'Triage', 'wf.diagnose': 'Diagnose', 'wf.act': 'Act', 'wf.measure': 'Measure', 'wf.predict': 'Predict', 'wf.accountable': 'Accountability', 'wf.propagate': 'Propagate'
+            }
+        };
+
+        function switchLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+            });
+            const search = document.querySelector('.ai-search');
+            if (search && translations[lang]['search.placeholder']) search.placeholder = translations[lang]['search.placeholder'];
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+            initCharts(lang);
+        }
+
+        function detectLanguage() {
+            const saved = localStorage.getItem('preferredLanguage');
+            if (saved) return saved;
+            return (navigator.language || '').startsWith('fr') ? 'fr' : 'en';
+        }
+    </script>
+
+    <script>
+        /* ==================== CHARTS ==================== */
+        function getThemeColors() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            return {
+                bg: isDark ? '#1E293B' : '#FFFFFF',
+                text: isDark ? '#94A3B8' : '#334155',
+                textLight: isDark ? '#64748B' : '#94A3B8',
+                gridLine: isDark ? '#334155' : '#E2E8F0',
+                tooltipBg: isDark ? '#0F172A' : '#FFFFFF',
+                tooltipBorder: isDark ? '#334155' : '#E2E8F0'
+            };
+        }
+
+        function initCharts(lang) {
+            const t = getThemeColors();
+            const isFr = lang === 'fr';
+
+            // ===== CHART 1: Quality Trend with Intervention Markers =====
+            const chart1El = document.getElementById('qualityTrendChart');
+            if (chart1El) {
+                const chart1 = echarts.init(chart1El);
+                const days = [];
+                for (let d = 1; d <= 28; d++) days.push(d + ' Fév');
+
+                // Quality data with two dip-recovery patterns
+                const qualityData = [
+                    86.2, 86.5, 86.8, 87.0, 86.4, 85.9, 85.2,
+                    82.1, 78.4, 80.2, 83.5, 85.1, 86.3, 86.8,
+                    87.1, 87.4, 87.0, 86.6, 86.9, 87.2, 87.5,
+                    87.8, 87.2, 84.3, 81.5, 83.8, 86.7, 88.1
+                ];
+
+                chart1.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: t.tooltipBg,
+                        borderColor: t.tooltipBorder,
+                        textStyle: { color: t.text, fontSize: 12 },
+                        formatter: function(params) {
+                            let tip = '<strong>' + params[0].axisValue + '</strong><br/>';
+                            params.forEach(p => {
+                                if (p.seriesName !== 'Interventions') {
+                                    tip += p.marker + ' ' + p.seriesName + ': <strong>' + p.value + '%</strong><br/>';
+                                }
+                            });
+                            // Annotate intervention days
+                            const dayIdx = params[0].dataIndex;
+                            if (dayIdx === 7) tip += '<br/>⚠️ ' + (isFr ? 'Incident frigo Casa Maârif' : 'Fridge incident Casa Maârif');
+                            if (dayIdx === 24) tip += '<br/>⚠️ ' + (isFr ? 'Incident frigo Casa Plage' : 'Fridge incident Casa Beach');
+                            if (dayIdx === 9) tip += '<br/>✅ ' + (isFr ? 'Réparation achevée' : 'Repair completed');
+                            if (dayIdx === 26) tip += '<br/>✅ ' + (isFr ? 'Réparation achevée (plus rapide)' : 'Repair completed (faster)');
+                            return tip;
+                        }
+                    },
+                    grid: { left: 50, right: 30, top: 40, bottom: 40 },
+                    xAxis: {
+                        type: 'category', data: days, boundaryGap: false,
+                        axisLine: { lineStyle: { color: t.gridLine } },
+                        axisLabel: { color: t.textLight, fontSize: 10, interval: 3 }
+                    },
+                    yAxis: {
+                        type: 'value', min: 75, max: 92,
+                        axisLine: { show: false },
+                        axisLabel: { color: t.textLight, fontSize: 10, formatter: '{value}%' },
+                        splitLine: { lineStyle: { color: t.gridLine, type: 'dashed' } }
+                    },
+                    series: [
+                        {
+                            name: isFr ? 'Qualité moy.' : 'Avg Quality',
+                            type: 'line', data: qualityData, smooth: true,
+                            lineStyle: { color: '#3B82F6', width: 2.5 },
+                            itemStyle: { color: '#3B82F6' },
+                            areaStyle: {
+                                color: {
+                                    type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+                                    colorStops: [{ offset: 0, color: 'rgba(59,130,246,0.15)' }, { offset: 1, color: 'rgba(59,130,246,0)' }]
+                                }
+                            },
+                            markLine: {
+                                silent: true, symbol: 'none',
+                                data: [{ yAxis: 85, lineStyle: { color: '#10B981', type: 'dashed', width: 1.5 }, label: { formatter: isFr ? 'Seuil 85%' : 'Threshold 85%', color: '#10B981', fontSize: 10, position: 'end' } }]
+                            },
+                            markPoint: {
+                                symbol: 'triangle', symbolSize: 14,
+                                data: [
+                                    { coord: [7, 82.1], itemStyle: { color: '#EF4444' }, name: isFr ? 'Incident' : 'Incident' },
+                                    { coord: [24, 81.5], itemStyle: { color: '#EF4444' }, name: isFr ? 'Incident' : 'Incident' },
+                                    { coord: [9, 80.2], symbol: 'diamond', itemStyle: { color: '#10B981' }, name: isFr ? 'Réparation' : 'Repair' },
+                                    { coord: [26, 83.8], symbol: 'diamond', itemStyle: { color: '#10B981' }, name: isFr ? 'Réparation' : 'Repair' }
+                                ],
+                                label: { show: false }
+                            }
+                        }
+                    ]
+                });
+                window.addEventListener('resize', () => chart1.resize());
+            }
+
+            // ===== CHART 2: Hourly Demand Pattern =====
+            const chart2El = document.getElementById('hourlyDemandChart');
+            if (chart2El) {
+                const chart2 = echarts.init(chart2El);
+                const hours = ['06h', '07h', '08h', '09h', '10h', '11h', '12h', '13h', '14h', '15h', '16h', '17h', '18h', '19h', '20h'];
+                const avgDensity = [92, 90, 88, 85, 82, 78, 73, 68, 72, 76, 80, 77, 74, 79, 85];
+                const afterFix = [92, 90, 88, 86, 84, 83, 80, 84, 86, 84, 82, 80, 78, 81, 86];
+
+                chart2.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder,
+                        textStyle: { color: t.text, fontSize: 12 }
+                    },
+                    legend: {
+                        bottom: 0, textStyle: { color: t.textLight, fontSize: 11 },
+                        data: [isFr ? 'Avant (livraison 08h)' : 'Before (08h delivery)', isFr ? 'Après (livraison 11h)' : 'After (11h delivery)']
+                    },
+                    grid: { left: 45, right: 15, top: 20, bottom: 40 },
+                    xAxis: {
+                        type: 'category', data: hours, boundaryGap: false,
+                        axisLine: { lineStyle: { color: t.gridLine } },
+                        axisLabel: { color: t.textLight, fontSize: 10 }
+                    },
+                    yAxis: {
+                        type: 'value', min: 55, max: 100,
+                        axisLine: { show: false },
+                        axisLabel: { color: t.textLight, fontSize: 10, formatter: '{value}%' },
+                        splitLine: { lineStyle: { color: t.gridLine, type: 'dashed' } }
+                    },
+                    series: [
+                        {
+                            name: isFr ? 'Avant (livraison 08h)' : 'Before (08h delivery)',
+                            type: 'line', data: avgDensity, smooth: true,
+                            lineStyle: { color: '#94A3B8', width: 2, type: 'dashed' },
+                            itemStyle: { color: '#94A3B8' },
+                            areaStyle: { color: 'rgba(148,163,184,0.06)' }
+                        },
+                        {
+                            name: isFr ? 'Après (livraison 11h)' : 'After (11h delivery)',
+                            type: 'line', data: afterFix, smooth: true,
+                            lineStyle: { color: '#10B981', width: 2.5 },
+                            itemStyle: { color: '#10B981' },
+                            areaStyle: {
+                                color: {
+                                    type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+                                    colorStops: [{ offset: 0, color: 'rgba(16,185,129,0.12)' }, { offset: 1, color: 'rgba(16,185,129,0)' }]
+                                }
+                            }
+                        }
+                    ]
+                });
+                window.addEventListener('resize', () => chart2.resize());
+            }
+
+            // ===== CHART 3: Stock Density Rabat Before/After =====
+            const chart3El = document.getElementById('stockDensityChart');
+            if (chart3El) {
+                const chart3 = echarts.init(chart3El);
+                const weeks = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
+                const densityBefore = [70, 72, 68, 65, null, null, null, null];
+                const densityAfter = [null, null, null, null, 78, 82, 84, 84];
+                const projected = [70, 72, 68, 65, 63, 60, 58, 55];
+
+                chart3.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder,
+                        textStyle: { color: t.text, fontSize: 12 }
+                    },
+                    legend: {
+                        bottom: 0, textStyle: { color: t.textLight, fontSize: 11 },
+                        data: [isFr ? 'Avant changement' : 'Before change', isFr ? 'Après changement' : 'After change', isFr ? 'Trajectoire projetée (sans action)' : 'Projected (no action)']
+                    },
+                    grid: { left: 45, right: 15, top: 20, bottom: 45 },
+                    xAxis: {
+                        type: 'category', data: weeks,
+                        axisLine: { lineStyle: { color: t.gridLine } },
+                        axisLabel: { color: t.textLight, fontSize: 10 }
+                    },
+                    yAxis: {
+                        type: 'value', min: 50, max: 100,
+                        axisLine: { show: false },
+                        axisLabel: { color: t.textLight, fontSize: 10, formatter: '{value}%' },
+                        splitLine: { lineStyle: { color: t.gridLine, type: 'dashed' } }
+                    },
+                    series: [
+                        {
+                            name: isFr ? 'Avant changement' : 'Before change',
+                            type: 'line', data: densityBefore, connectNulls: false,
+                            lineStyle: { color: '#EF4444', width: 2 },
+                            itemStyle: { color: '#EF4444' }
+                        },
+                        {
+                            name: isFr ? 'Après changement' : 'After change',
+                            type: 'line', data: densityAfter, connectNulls: false,
+                            lineStyle: { color: '#10B981', width: 2.5 },
+                            itemStyle: { color: '#10B981' },
+                            areaStyle: {
+                                color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+                                    colorStops: [{ offset: 0, color: 'rgba(16,185,129,0.12)' }, { offset: 1, color: 'rgba(16,185,129,0)' }] }
+                            },
+                            markPoint: {
+                                symbol: 'arrow', symbolSize: 16, symbolRotate: -90,
+                                data: [{ coord: [4, 78], itemStyle: { color: '#10B981' }, name: isFr ? 'Changement planning' : 'Schedule change' }],
+                                label: { show: true, formatter: isFr ? 'Changement\nplanning' : 'Schedule\nchange', fontSize: 9, color: '#10B981', position: 'right' }
+                            }
+                        },
+                        {
+                            name: isFr ? 'Trajectoire projetée (sans action)' : 'Projected (no action)',
+                            type: 'line', data: projected,
+                            lineStyle: { color: '#94A3B8', width: 1.5, type: 'dotted' },
+                            itemStyle: { color: '#94A3B8', opacity: 0.5 },
+                            symbol: 'none'
+                        }
+                    ]
+                });
+                window.addEventListener('resize', () => chart3.resize());
+            }
+
+            // ===== CHART 4: Cross-Store Spoilage Comparison =====
+            const chart4El = document.getElementById('crossStoreChart');
+            if (chart4El) {
+                const chart4 = echarts.init(chart4El);
+                const wks = [isFr ? 'Sem. 5' : 'Wk 5', isFr ? 'Sem. 6' : 'Wk 6', isFr ? 'Sem. 7' : 'Wk 7', isFr ? 'Sem. 8' : 'Wk 8'];
+                const stores = [
+                    { name: 'Agadir Founty', data: [6.2, 4.8, 3.1, 2.1], color: '#10B981' },
+                    { name: 'Rabat Centre Ville', data: [5.4, 4.1, 3.5, 3.2], color: '#3B82F6' },
+                    { name: 'Casa Blanca Plage', data: [4.2, 7.8, 4.5, 3.9], color: '#F59E0B' },
+                    { name: 'Fès Ville Nouvelle', data: [3.8, 3.9, 3.7, 3.8], color: '#94A3B8' },
+                    { name: 'Marrakech Guéliz', data: [4.0, 3.6, 3.4, 3.2], color: '#8B5CF6' }
+                ];
+
+                chart4.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder,
+                        textStyle: { color: t.text, fontSize: 12 },
+                        formatter: function(params) {
+                            let tip = '<strong>' + params[0].axisValue + '</strong><br/>';
+                            params.forEach(p => {
+                                tip += p.marker + ' ' + p.seriesName + ': <strong>' + p.value + '%</strong><br/>';
+                            });
+                            return tip;
+                        }
+                    },
+                    legend: {
+                        bottom: 0, textStyle: { color: t.textLight, fontSize: 11 },
+                        data: stores.map(s => s.name)
+                    },
+                    grid: { left: 50, right: 30, top: 20, bottom: 45 },
+                    xAxis: {
+                        type: 'category', data: wks,
+                        axisLine: { lineStyle: { color: t.gridLine } },
+                        axisLabel: { color: t.textLight, fontSize: 11 }
+                    },
+                    yAxis: {
+                        type: 'value', min: 0, max: 10,
+                        axisLine: { show: false },
+                        axisLabel: { color: t.textLight, fontSize: 10, formatter: '{value}%' },
+                        splitLine: { lineStyle: { color: t.gridLine, type: 'dashed' } }
+                    },
+                    series: stores.map(s => ({
+                        name: s.name, type: 'line', data: s.data, smooth: true,
+                        lineStyle: { color: s.color, width: 2 },
+                        itemStyle: { color: s.color },
+                        symbol: 'circle', symbolSize: 6
+                    }))
+                });
+                window.addEventListener('resize', () => chart4.resize());
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const lang = detectLanguage();
+            switchLanguage(lang);
+        });
+    </script>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const newTheme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            initCharts(localStorage.getItem('preferredLanguage') || 'fr');
+        }
+        (function() {
+            document.body.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+        })();
+    </script>
+</body>
+</html>

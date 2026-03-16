@@ -1,0 +1,120 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="2" [doneSteps]="[1]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="[
+  { label: 'Tableau de Bord', link: '/dashboard' },
+  { label: 'Alertes Critiques' }
+]"></app-breadcrumb>
+
+<!-- Page Content -->
+<div class="page-content">
+  <!-- Loading -->
+  <div *ngIf="service.loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des alertes critiques...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="service.error()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.error() }}</p>
+    <button class="btn btn-primary" (click)="service.loadCriticalAlerts()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.loading() && !service.error()">
+    <!-- Critical Summary Banner -->
+    <div class="critical-summary">
+      <div class="summary-header">
+        <span class="material-symbols-outlined">warning</span>
+        <div class="summary-title">
+          <h1>{{ service.criticalAlertsCount() }} Alertes Critiques Actives</h1>
+          <p>Dernière mise à jour : Il y a 5 minutes</p>
+        </div>
+      </div>
+      
+      <div class="summary-metrics">
+        <div *ngFor="let card of service.summaryCards()" class="metric-item">
+          <div class="metric-label">{{ card.label }}</div>
+          <div class="metric-value" [class.critical-loss]="card.isCritical">{{ card.value }}</div>
+          <div class="metric-change">{{ card.subLabel }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Critical Issues Cards Grid -->
+    <div class="issues-grid">
+      <div *ngFor="let alert of service.alerts()" class="issue-card">
+        <div class="issue-header">
+          <span class="issue-badge">{{ alert.severity | uppercase }}</span>
+          <span *ngIf="alert.status === 'in_progress'" class="in-progress-badge">
+            <span class="mini-spinner"></span>
+            Action en cours
+          </span>
+          <span class="issue-duration">
+            <span class="material-symbols-outlined">schedule</span>
+            {{ alert.detectedAtLabel || ('Depuis ' + (alert.detectedAt | date:'shortTime')) }}
+          </span>
+        </div>
+        
+        <div class="store-info">
+          <h3>
+            <span class="material-symbols-outlined">store</span>
+            {{ alert.storeName }}
+          </h3>
+          <p class="store-location">
+            📍 {{ alert.address || alert.region }}
+            <ng-container *ngIf="alert.manager"> • Manager: {{ alert.manager.name }} {{ alert.manager.code }}</ng-container>
+          </p>
+        </div>
+
+        <div class="issue-details">
+          <div class="issue-type">
+            <span class="material-symbols-outlined">{{ alert.alertType === 'quality_issue' ? 'coronavirus' : 'inventory_2' }}</span>
+            {{ alert.section }}
+          </div>
+
+          <!-- 2×2 metric boxes -->
+          <div class="issue-metrics" *ngIf="alert.metrics?.length">
+            <div *ngFor="let m of alert.metrics" class="metric-box">
+              <div class="metric-box-label">{{ m.label }}</div>
+              <div class="metric-box-value">{{ m.value }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Business Impact Block -->
+        <div class="business-impact" *ngIf="alert.financialImpact">
+          <div class="impact-label">IMPACT BUSINESS</div>
+          <div class="impact-value critical-loss">{{ alert.financialImpact.amount | number:'1.0-0' }} {{ alert.financialImpact.currency }}/jour</div>
+          <p class="impact-description">{{ alert.financialImpact.description || alert.description }}</p>
+        </div>
+
+        <div class="issue-actions">
+          <a [routerLink]="alert.alertType === 'quality_issue' ? ['/quality', alert.storeId] : ['/store', alert.storeId]" class="btn-primary">Voir Détails</a>
+          <button class="btn-secondary" (click)="onAction(alert.alertId ?? '', 'acknowledge')">Contacter Manager</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="recommendations">
+      <h2>
+        <span class="material-symbols-outlined">lightbulb</span>
+        <span>Actions Recommandées</span>
+      </h2>
+      
+      <div class="recommendation-list">
+        <div *ngFor="let rec of service.recommendations()" class="recommendation-item">
+          <div class="recommendation-icon">
+            <span class="material-symbols-outlined">{{ rec.icon }}</span>
+          </div>
+          <div class="recommendation-content">
+            <h4>{{ rec.title }}</h4>
+            <p>{{ rec.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

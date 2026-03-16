@@ -1,0 +1,200 @@
+/**
+ * Global Styles - QFruit Executive Dashboard
+ * Modular SCSS architecture for consistent, maintainable styles
+ * Last updated: 2026-02-28
+ */
+
+// Import Google Fonts (Inter + Material Symbols)
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined');
+
+// Reset html/body to fill viewport
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+// Import Leaflet CSS (for maps)
+@import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+
+// ============================================================================
+// DESIGN SYSTEM IMPORTS (in order of dependency)
+// ============================================================================
+
+@import './styles/variables';    // Colors, spacing, typography
+@import './styles/mixins';       // Reusable patterns
+@import './styles/utilities';    // Utility classes
+@import './styles/components';   // Shared component styles
+
+// ============================================================================
+// THEME SYSTEM - CSS Custom Properties
+// ============================================================================
+
+:root, [data-theme="light"] {
+  // Background colors
+  --bg-app: #f8fafc;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;      // slate-50  (was slate-100)
+  --bg-tertiary: #f1f5f9;       // slate-100 (was slate-200)
+  --card-bg: #ffffff;
+  --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+  
+  // Text colors
+  --text-primary: #0f172a;      // slate-900 ✓
+  --text-secondary: #475569;    // slate-600 (was slate-700)
+  --text-tertiary: #64748b;     // slate-500 ✓
+  
+  // Border colors
+  --border-color: #e2e8f0;      // slate-200 ✓
+  --border-secondary: #cbd5e1;  // slate-300 ✓
+  
+  // Sidebar specific
+  --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+  
+  // Shadow
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] {
+  // Background colors
+  --bg-app: #0f172a;            // slate-900 ✓
+  --bg-primary: #1e293b;        // slate-800 (card/surface bg, Angular-specific role)
+  --bg-secondary: #1e293b;      // slate-800 (was slate-700)
+  --bg-tertiary: #334155;       // slate-700 (was slate-600)
+  --card-bg: #1e293b;           // slate-800 ✓
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  
+  // Text colors
+  --text-primary: #f1f5f9;      // slate-100 (was slate-50)
+  --text-secondary: #cbd5e1;    // slate-300 (was slate-200)
+  --text-tertiary: #94a3b8;     // slate-400 (was slate-300)
+  
+  // Border colors
+  --border-color: #334155;      // slate-700 ✓
+  --border-secondary: #475569;  // slate-600 ✓
+  
+  // Sidebar specific
+  --sidebar-bg: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  
+  // Shadow
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+}
+
+// ============================================================================
+// GLOBAL RESETS & BASE STYLES
+// ============================================================================
+
+/**
+ * Box-sizing reset for consistent sizing
+ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/**
+ * Body defaults
+ */
+body {
+  font-family: $font-family;
+  font-size: 0.875rem;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  margin: 0;
+  overflow-x: hidden;
+  transition: background-color $transition-slow, color $transition-slow;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/**
+ * App container removed (using CSS Grid in layout component)
+ */
+
+// ============================================================================
+// TYPOGRAPHY DEFAULTS
+// ============================================================================
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: $font-semibold;
+  line-height: $leading-tight;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+// Global heading size defaults — prevent browser UA 32–18px defaults on unscoped headings.
+// Component-scoped SCSS rules (e.g. .page-header h2) always win due to higher specificity.
+h1 { font-size: 1.25rem; }   // 20px — matches page title in prototypes
+h2 { font-size: 1.125rem; }  // 18px — matches secondary content headings
+h3 { font-size: 1rem; }      // 16px — matches card-level headings
+h4 { font-size: 0.875rem; }  // 14px — matches body text (e.g. timeline event titles)
+
+p {
+  line-height: $leading-normal;
+  color: $text-secondary;
+}
+
+a {
+  color: $primary-500;
+  text-decoration: none;
+  transition: color $transition-fast;
+  
+  &:hover {
+    color: $primary-600;
+  }
+}
+
+// ============================================================================
+// MATERIAL SYMBOLS CONFIGURATION
+// ============================================================================
+
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+}
+
+// ============================================================================
+// SCROLLBAR CUSTOMIZATION (Global)
+// ============================================================================
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $neutral-100;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $neutral-300;
+  border-radius: $radius-full;
+  
+  &:hover {
+    background: $neutral-400;
+  }
+}
+
+// ============================================================================
+// UTILITY: VISUALLY HIDDEN (Accessibility)
+// ============================================================================
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

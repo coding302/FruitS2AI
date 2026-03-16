@@ -1,0 +1,379 @@
+// Stock Breakdown Component Styles
+// Matches prototype stock-breakdown.html
+
+@import '../../../styles/variables';
+@import '../../../styles/mixins';
+
+// Page container
+.page-content {
+  padding: $spacing-2xl;
+  flex: 1;
+}
+
+// ── Aggregate Summary Cards (4-column grid) ──────────
+.aggregate-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-lg;
+  margin-bottom: $spacing-2xl;
+}
+
+.summary-card {
+  @include card-base;
+  padding: $spacing-xl;
+  border-left: 4px solid transparent;
+
+  &.success {
+    border-left-color: $success-500;
+  }
+
+  &.error {
+    border-left-color: $error-500;
+  }
+
+  &.warning {
+    border-left-color: $warning-500;
+  }
+
+  &.info {
+    border-left-color: $primary-500;
+  }
+
+  .summary-label {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    margin-bottom: $spacing-sm;
+  }
+
+  .summary-value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: $spacing-xs;
+  }
+
+  .summary-detail {
+    font-size: $text-xs;
+    color: var(--text-tertiary);
+  }
+}
+
+// ── Page Header (between KPIs and table) ─────────────
+.page-header {
+  margin-bottom: $spacing-xl;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    font-size: $text-2xl;
+    font-weight: 700;
+    margin-bottom: $spacing-xs;
+
+    .material-symbols-outlined {
+      font-size: 28px;
+    }
+  }
+
+  p {
+    font-size: $text-sm;
+    color: var(--text-secondary);
+    margin-top: $spacing-xs;
+  }
+}
+
+// ── Ranking Section ──────────────────────────────────
+.ranking-section {
+  @include card-base;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  margin-bottom: $spacing-2xl;
+}
+
+.ranking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-xl;
+  border-bottom: 1px solid var(--border-color);
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    font-size: $text-lg;
+    font-weight: 700;
+
+    .material-symbols-outlined {
+      font-size: 20px;
+      color: var(--text-secondary);
+    }
+  }
+
+  .sort-label {
+    font-size: $text-xs;
+    color: var(--text-tertiary);
+    font-style: italic;
+  }
+}
+
+.column-headers {
+  display: grid;
+  grid-template-columns: 50px 1fr 100px 100px 100px 120px 80px;
+  padding: $spacing-sm $spacing-xl;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+
+  .col-header {
+    font-size: $text-xs;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+.store-row {
+  display: grid;
+  grid-template-columns: 50px 1fr 100px 100px 100px 120px 80px;
+  padding: $spacing-md $spacing-xl;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  border-left: 4px solid transparent;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: all $transition-base;
+
+  &:hover {
+    background: var(--bg-secondary);
+
+    .row-action {
+      opacity: 1;
+    }
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &.critical {
+    border-left-color: $error-500;
+  }
+
+  &.warning {
+    border-left-color: $warning-500;
+  }
+
+  &.good {
+    border-left-color: $success-500;
+  }
+
+  &.excellent {
+    border-left-color: $primary-500;
+  }
+
+  .row-rank {
+    font-size: $text-lg;
+    font-weight: 800;
+    color: var(--text-tertiary);
+  }
+
+  .store-info {
+    .store-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--text-primary);
+    }
+
+    .store-region {
+      font-size: $text-xs;
+      color: var(--text-tertiary);
+    }
+  }
+
+  .metric-cell {
+    text-align: center;
+
+    .metric-value {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+
+      &.critical {
+        color: $error-500;
+      }
+
+      &.warning {
+        color: $warning-500;
+      }
+
+      &.good {
+        color: $success-500;
+      }
+
+      &.excellent {
+        color: $primary-500;
+      }
+    }
+
+    .metric-label {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+  }
+
+  .row-action {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    font-size: $text-xs;
+    color: $primary-500;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity $transition-base;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+}
+
+// ── Status Badges ────────────────────────────────────
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: $text-xs;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.critical {
+    background: rgba(239, 68, 68, 0.12);
+    color: $error-500;
+  }
+
+  &.warning {
+    background: rgba(245, 158, 11, 0.12);
+    color: $warning-500;
+  }
+
+  &.good {
+    background: rgba(16, 185, 129, 0.12);
+    color: $success-500;
+  }
+
+  &.excellent {
+    background: rgba(59, 130, 246, 0.12);
+    color: $primary-500;
+  }
+}
+
+// ── AI Insights Grid ─────────────────────────────────
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: $spacing-lg;
+}
+
+.insight-card {
+  @include card-base;
+  padding: $spacing-xl;
+
+  h4 {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+    font-weight: 700;
+    font-size: $text-base;
+    margin-bottom: $spacing-md;
+
+    .material-symbols-outlined {
+      font-size: 22px;
+    }
+  }
+
+  p {
+    font-size: $text-sm;
+    color: var(--text-secondary);
+    line-height: 1.7;
+  }
+}
+
+// ── Loading / Error States ───────────────────────────
+.loading-state,
+.error-state {
+  @include flex-center;
+  flex-direction: column;
+  padding: $spacing-3xl;
+  gap: $spacing-md;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top-color: $primary-500;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-primary {
+  @include button-primary;
+}
+
+// ── Responsive ───────────────────────────────────────
+@media (max-width: 1400px) {
+  .aggregate-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@include respond-to('lg') {
+  .column-headers,
+  .store-row {
+    grid-template-columns: 40px 1fr 80px 80px 80px 100px 70px;
+  }
+
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .aggregate-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@include respond-to('md') {
+  .ranking-section {
+    overflow-x: auto;
+  }
+
+  .column-headers,
+  .store-row {
+    min-width: 700px;
+  }
+}
+
+@include respond-to('sm') {
+  .page-content {
+    padding: $spacing-lg;
+  }
+
+  .ranking-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $spacing-sm;
+  }
+}

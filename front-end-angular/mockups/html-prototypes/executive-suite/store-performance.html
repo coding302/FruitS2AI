@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster Executive - Performance Magasins</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary-500: #6366F1;
+            --primary-600: #4F46E5;
+            --accent: #818CF8;
+            --accent-light: rgba(99, 102, 241, 0.06);
+            --accent-border: rgba(99, 102, 241, 0.25);
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --info-500: #3B82F6;
+        }
+
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F5F3FF;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --border-color: #E2E8F0;
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(255, 255, 255, 0.95);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1A1433;
+            --bg-tertiary: #1E293B;
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-tertiary: #94A3B8;
+            --border-color: #334155;
+            --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(15, 23, 42, 0.95);
+            --footer-bg: linear-gradient(135deg, #020617 0%, #0F172A 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            --bg-primary: #FFFFFF; --bg-secondary: #F5F3FF; --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A; --text-secondary: #475569; --text-tertiary: #64748B;
+            --border-color: #E2E8F0; --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(255, 255, 255, 0.95);
+            --footer-bg: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            --footer-text: rgba(255, 255, 255, 0.9);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            margin: 0;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar { width: 260px; background: var(--sidebar-bg); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; height: 100vh; z-index: 1000; overflow-y: auto; }
+        .sidebar-header { padding: 0; }
+        .client-banner { background: linear-gradient(135deg, rgba(233, 78, 27, 0.12) 0%, rgba(233, 78, 27, 0.05) 100%); padding: 1rem 1.25rem; border-bottom: 1px solid rgba(233, 78, 27, 0.15); display: flex; align-items: center; justify-content: center; }
+        .marjane-logo { height: 50px; width: auto; }
+        .logo-section { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+        .logo-icon { font-size: 1.75rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; color: white; }
+        .logo-subtitle { font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); margin-top: 0.125rem; }
+        .nav-menu { flex: 1; padding: 1rem 0; }
+        .nav-section-title { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255, 255, 255, 0.35); padding: 0.75rem 1.25rem 0.5rem; margin-top: 0.5rem; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; color: var(--sidebar-text); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 150ms ease; border-left: 3px solid transparent; }
+        .nav-item:hover { background: var(--sidebar-hover); color: white; }
+        .nav-item.active { background: rgba(255, 255, 255, 0.1); color: white; border-left-color: #818CF8; font-weight: 600; }
+        .nav-item .material-symbols-outlined { font-size: 1.25rem; opacity: 0.7; }
+        .nav-item.active .material-symbols-outlined { opacity: 1; }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .main-content { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* ==================== TOPBAR ==================== */
+        .topbar { height: 70px; background: var(--topbar-bg); border-bottom: 2px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; position: sticky; top: 0; z-index: 999; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); backdrop-filter: blur(8px); }
+        .topbar-center { flex: 1; max-width: 600px; margin: 0 2rem; }
+        .ai-search-container { position: relative; width: 100%; }
+        .ai-search { width: 100%; padding: 0.625rem 1rem 0.625rem 2.75rem; border: 1.5px solid var(--border-color); border-radius: 10px; font-size: 0.875rem; color: var(--text-primary); background: var(--bg-primary); transition: all 200ms ease; }
+        .ai-search:focus { outline: none; border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12); }
+        .search-icon { position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: var(--primary-500); font-size: 20px; pointer-events: none; }
+        .ai-badge { position: absolute; right: 0.875rem; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg, #6366F1 0%, #818CF8 100%); color: white; font-size: 0.65rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .page-title-section h1 { font-size: 1.5rem; color: var(--text-primary); font-weight: 700; }
+        .page-title-section p { font-size: 0.875rem; color: var(--text-secondary); margin-top: 0.25rem; font-weight: 500; }
+        .header-icons { display: flex; align-items: center; gap: 0.5rem; }
+        .icon-button { position: relative; width: 40px; height: 40px; border-radius: 10px; background: var(--bg-primary); border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 150ms ease; color: var(--text-secondary); }
+        .icon-button:hover { border-color: var(--primary-500); color: var(--primary-500); }
+        .icon-button .material-symbols-outlined { font-size: 22px; }
+        .notification-badge { position: absolute; top: -4px; right: -4px; background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); color: white; font-size: 0.625rem; font-weight: 700; padding: 0.125rem 0.375rem; border-radius: 10px; min-width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border: 2px solid white; }
+        .topbar-actions { display: flex; align-items: center; gap: 1rem; }
+        .language-selector { display: flex; background: var(--bg-tertiary); border-radius: 8px; padding: 0.25rem; gap: 0.25rem; }
+        .lang-option { padding: 0.375rem 0.875rem; border-radius: 6px; font-size: 0.875rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all 150ms ease; border: none; background: transparent; }
+        .lang-option.active { background: white; color: var(--primary-500); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08); }
+        .user-profile { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; background: var(--bg-primary); border-radius: 8px; cursor: pointer; transition: all 150ms ease; }
+        .user-profile:hover { background: var(--bg-tertiary); }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #6366F1, #818CF8); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 0.875rem; }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+        .user-role { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════════ */
+        .workflow-bar { background: var(--bg-primary); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem 0.625rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+        .workflow-track { display: flex; align-items: flex-start; min-width: 680px; }
+        .wf-node { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; color: var(--text-tertiary); transition: color 0.2s ease; cursor: pointer; }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+        .wf-node:not(:first-child)::before { content: ''; position: absolute; top: 15px; left: 0; right: 50%; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-node:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 50%; right: 0; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); border: 2.5px solid var(--border-color); z-index: 1; position: relative; transition: all 0.25s ease; }
+        .wf-circle .material-symbols-outlined { font-size: 15px; color: var(--text-tertiary); transition: color 0.2s; }
+        .wf-label { margin-top: 0.3rem; font-size: 0.6875rem; font-weight: 500; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .wf-node.done::before, .wf-node.done::after { background: #10B981; }
+        .wf-node.done .wf-circle { background: #10B981; border-color: #10B981; }
+        .wf-node.done .wf-circle .material-symbols-outlined { color: white; }
+        .wf-node.done .wf-label { color: var(--text-secondary); }
+        .wf-node.active::before { background: linear-gradient(90deg, #10B981, #F59E0B); }
+        .wf-node.active .wf-circle { background: #F59E0B; border-color: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+        .wf-node.active .wf-circle .material-symbols-outlined { color: white; font-weight: 600; }
+        .wf-node.active .wf-label { color: #F59E0B; font-weight: 700; }
+        @keyframes wf-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); } 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); } }
+        .wf-node.active .wf-circle { animation: wf-pulse 2.5s ease-in-out infinite; }
+        @media (max-width: 768px) { .workflow-bar { padding: 0.75rem 1rem 0.5rem; } .workflow-track { min-width: 500px; } .wf-label { display: none; } .wf-circle { width: 28px; height: 28px; } .wf-circle .material-symbols-outlined { font-size: 13px; } .wf-node:not(:first-child)::before { top: 13px; height: 2px; } .wf-node:not(:last-child)::after { top: 13px; height: 2px; } }
+
+        /* ==================== PAGE CONTENT ==================== */
+        .page-content { padding: 1.5rem 2rem; flex: 1; }
+
+        /* Page Identity Banner — Indigo Scorecard */
+        .page-banner {
+            background: linear-gradient(135deg, #312E81 0%, #4338CA 40%, #6366F1 100%);
+            border-radius: 16px;
+            padding: 1.75rem 2rem;
+            margin-bottom: 1.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-banner::before {
+            content: '';
+            position: absolute;
+            top: -40px; right: -40px;
+            width: 250px; height: 250px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .page-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -20px; left: 10%;
+            width: 350px; height: 80px;
+            background: radial-gradient(ellipse, rgba(129,140,248,0.15) 0%, transparent 70%);
+        }
+        .banner-content { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+        .banner-left h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.375rem; }
+        .banner-left p { font-size: 0.9rem; opacity: 0.85; }
+        .banner-stats { display: flex; gap: 2rem; }
+        .banner-stat { text-align: center; }
+        .banner-stat-value { font-size: 1.75rem; font-weight: 700; }
+        .banner-stat-label { font-size: 0.75rem; opacity: 0.8; margin-top: 0.125rem; }
+
+        /* Store Performance Summary KPIs */
+        .perf-kpis {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .perf-kpi {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .perf-kpi-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .perf-kpi-icon.indigo { background: rgba(99, 102, 241, 0.1); color: #6366F1; }
+        .perf-kpi-icon.green { background: rgba(16, 185, 129, 0.1); color: #10B981; }
+        .perf-kpi-icon.amber { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
+        .perf-kpi-icon.red { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+        .perf-kpi-icon.blue { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
+        .perf-kpi-icon .material-symbols-outlined { font-size: 22px; }
+        .perf-kpi-data { display: flex; flex-direction: column; }
+        .perf-kpi-label { font-size: 0.75rem; color: var(--text-tertiary); font-weight: 500; }
+        .perf-kpi-value { font-size: 1.375rem; font-weight: 700; color: var(--text-primary); line-height: 1.2; }
+
+        /* Content Grid: League Table + Charts */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* League Table */
+        .league-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+        .league-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .league-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+        .league-subtitle { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.125rem; }
+        .league-filter {
+            display: flex;
+            gap: 0.375rem;
+        }
+        .filter-btn {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .filter-btn.active {
+            background: var(--primary-500);
+            border-color: var(--primary-500);
+            color: white;
+        }
+        .filter-btn:hover:not(.active) { border-color: var(--primary-500); color: var(--primary-500); }
+
+        /* League Table Rows */
+        .league-table { width: 100%; }
+        .league-table-head {
+            display: grid;
+            grid-template-columns: 50px 1fr 80px 80px 80px 80px 90px;
+            align-items: center;
+            padding: 0.625rem 1.25rem;
+            background: var(--bg-tertiary);
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-tertiary);
+        }
+        .league-row {
+            display: grid;
+            grid-template-columns: 50px 1fr 80px 80px 80px 80px 90px;
+            align-items: center;
+            padding: 0.75rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.15s ease;
+            cursor: pointer;
+        }
+        .league-row:last-child { border-bottom: none; }
+        .league-row:hover { background: var(--accent-light); }
+
+        .league-rank {
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8125rem; font-weight: 700;
+        }
+        .league-rank.top1 { background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #92400E; }
+        .league-rank.top2 { background: linear-gradient(135deg, #F1F5F9, #E2E8F0); color: #475569; }
+        .league-rank.top3 { background: linear-gradient(135deg, #FED7AA, #FDBA74); color: #9A3412; }
+        .league-rank.normal { background: var(--bg-tertiary); color: var(--text-tertiary); }
+
+        .league-store-info { display: flex; flex-direction: column; padding: 0 0.5rem; }
+        .league-store-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+        .league-store-region { font-size: 0.6875rem; color: var(--text-tertiary); }
+
+        .league-metric { font-size: 0.875rem; font-weight: 600; text-align: center; }
+        .league-metric.excellent { color: #059669; }
+        .league-metric.good { color: #2563EB; }
+        .league-metric.attention { color: #D97706; }
+        .league-metric.critical { color: #DC2626; }
+
+        .league-trend {
+            display: flex; align-items: center; justify-content: center; gap: 0.25rem;
+            font-size: 0.75rem; font-weight: 600;
+        }
+        .league-trend.up { color: #059669; }
+        .league-trend.down { color: #DC2626; }
+        .league-trend.flat { color: #64748B; }
+
+        /* Right Panel — Charts */
+        .charts-panel { display: flex; flex-direction: column; gap: 1rem; }
+        .chart-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 1.25rem;
+            box-shadow: var(--card-shadow);
+        }
+        .chart-card-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .chart-card-title { font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); }
+        .chart-card-subtitle { font-size: 0.75rem; color: var(--text-tertiary); }
+        .chart-container { width: 100%; height: 260px; }
+        .chart-container-sm { width: 100%; height: 200px; }
+
+        /* Bottom Grid */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Top / Bottom Performers Spotlight */
+        .spotlight-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+        .spotlight-header {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .spotlight-header .material-symbols-outlined { font-size: 20px; }
+        .spotlight-header.top { color: #059669; }
+        .spotlight-header.bottom { color: #DC2626; }
+        .spotlight-title { font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); }
+        .spotlight-list { padding: 0.5rem 0; }
+        .spotlight-item {
+            display: flex; align-items: center; gap: 1rem;
+            padding: 0.75rem 1.25rem;
+            transition: background 0.15s;
+        }
+        .spotlight-item:hover { background: var(--accent-light); }
+        .spotlight-badge {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.8125rem; color: white;
+            flex-shrink: 0;
+        }
+        .spotlight-badge.gold { background: linear-gradient(135deg, #F59E0B, #D97706); }
+        .spotlight-badge.silver { background: linear-gradient(135deg, #94A3B8, #64748B); }
+        .spotlight-badge.bronze { background: linear-gradient(135deg, #D97706, #92400E); }
+        .spotlight-badge.low1 { background: linear-gradient(135deg, #FBBF24, #EF4444); }
+        .spotlight-badge.low2 { background: linear-gradient(135deg, #F87171, #DC2626); }
+        .spotlight-badge.low3 { background: linear-gradient(135deg, #DC2626, #991B1B); }
+        .spotlight-info { flex: 1; }
+        .spotlight-name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); }
+        .spotlight-detail { font-size: 0.75rem; color: var(--text-tertiary); }
+        .spotlight-score { font-size: 1.125rem; font-weight: 700; }
+        .spotlight-score.excellent { color: #059669; }
+        .spotlight-score.attention { color: #D97706; }
+        .spotlight-score.critical { color: #DC2626; }
+
+        /* ==================== FOOTER ==================== */
+        .footer { background: var(--footer-bg); color: var(--footer-text); padding: 1.25rem 2rem; margin-top: auto; }
+        .footer-content { display: flex; align-items: center; justify-content: space-between; }
+        .footer-text { font-size: 0.875rem; color: rgba(255, 255, 255, 0.7); }
+        .footer-branding { font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); margin-top: 0.25rem; }
+        .footer-branding strong { color: rgba(255, 255, 255, 0.8); }
+        .footer-links { display: flex; gap: 1.5rem; }
+        .footer-links a { color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 0.8125rem; transition: color 0.2s; }
+        .footer-links a:hover { color: white; }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1400px) { .content-grid { grid-template-columns: 1fr 360px; } }
+        @media (max-width: 1200px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .bottom-grid { grid-template-columns: 1fr; }
+            .perf-kpis { grid-template-columns: repeat(3, 1fr); }
+            .league-table-head, .league-row { grid-template-columns: 44px 1fr 70px 70px 70px 70px 80px; font-size: 0.75rem; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .topbar { padding: 0 1rem; }
+            .page-content { padding: 1rem; }
+            .perf-kpis { grid-template-columns: repeat(2, 1fr); }
+            .league-table-head, .league-row { grid-template-columns: 38px 1fr 65px 65px 80px; }
+            .league-table-head > :nth-child(5), .league-row > :nth-child(5) { display: none; }
+            .league-table-head > :nth-child(6), .league-row > :nth-child(6) { display: none; }
+            .banner-content { flex-direction: column; gap: 1rem; }
+            .banner-stats { justify-content: space-around; width: 100%; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <img src="../assets/marjane-logo.png" alt="Marjane" class="marjane-logo" onerror="this.style.display='none'">
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍊</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span data-i18n="nav.dashboard">Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span data-i18n="nav.regional">Vue Régionale</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item active">
+                    <span class="material-symbols-outlined">store</span>
+                    <span data-i18n="nav.stores">Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span data-i18n="nav.critical">Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span data-i18n="nav.managers">Performance Managers</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span data-i18n="nav.reports">Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span data-i18n="nav.trends">Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span data-i18n="nav.practices">Bonnes Pratiques</span>
+                </a>
+
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span data-i18n="nav.settings">Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1 data-i18n="page.title">Performance Magasins</h1>
+                    <p data-i18n="page.subtitle">Classement et comparaison des 24 magasins Marjane</p>
+                </div>
+
+                <div class="topbar-center">
+                    <div class="ai-search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" class="ai-search" placeholder="🤖 Recherche IA..." data-i18n-placeholder="search.placeholder">
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-button" onclick="toggleTheme()">
+                            <span class="material-symbols-outlined">dark_mode</span>
+                        </button>
+                        <button class="icon-button">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span class="notification-badge">5</span>
+                        </button>
+                    </div>
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">FR</button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">EN</button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">SA</div>
+                        <div class="user-info">
+                            <span class="user-name">S. Amrani</span>
+                            <span class="user-role" data-i18n="user.role">Directeur des Opérations</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node done" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle"><span class="material-symbols-outlined">visibility</span></div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node" title="Trier les alertes par priorité">
+                        <div class="wf-circle"><span class="material-symbols-outlined">filter_list</span></div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node" title="Analyser les causes racines">
+                        <div class="wf-circle"><span class="material-symbols-outlined">troubleshoot</span></div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node" title="Exécuter les actions correctives">
+                        <div class="wf-circle"><span class="material-symbols-outlined">bolt</span></div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle"><span class="material-symbols-outlined">assessment</span></div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node" title="Anticiper les tendances futures">
+                        <div class="wf-circle"><span class="material-symbols-outlined">trending_up</span></div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node" title="Évaluer la performance des managers">
+                        <div class="wf-circle"><span class="material-symbols-outlined">groups</span></div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle"><span class="material-symbols-outlined">share</span></div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+
+                <!-- Identity Banner -->
+                <div class="page-banner">
+                    <div class="banner-content">
+                        <div class="banner-left">
+                            <h2 data-i18n="banner.title">🏆 Classement des Magasins</h2>
+                            <p data-i18n="banner.subtitle">Tableau de bord compétitif — Performance temps réel des 24 magasins</p>
+                        </div>
+                        <div class="banner-stats">
+                            <div class="banner-stat">
+                                <div class="banner-stat-value">24</div>
+                                <div class="banner-stat-label" data-i18n="banner.stores">Magasins</div>
+                            </div>
+                            <div class="banner-stat">
+                                <div class="banner-stat-value">86.1%</div>
+                                <div class="banner-stat-label" data-i18n="banner.avg_score">Score Moyen</div>
+                            </div>
+                            <div class="banner-stat">
+                                <div class="banner-stat-value">8</div>
+                                <div class="banner-stat-label" data-i18n="banner.top_count">Top Performers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KPI Strip -->
+                <div class="perf-kpis">
+                    <div class="perf-kpi">
+                        <div class="perf-kpi-icon indigo"><span class="material-symbols-outlined">leaderboard</span></div>
+                        <div class="perf-kpi-data">
+                            <span class="perf-kpi-label" data-i18n="kpi.avg_score">Score Global Moyen</span>
+                            <span class="perf-kpi-value">86.1%</span>
+                        </div>
+                    </div>
+                    <div class="perf-kpi">
+                        <div class="perf-kpi-icon green"><span class="material-symbols-outlined">emoji_events</span></div>
+                        <div class="perf-kpi-data">
+                            <span class="perf-kpi-label" data-i18n="kpi.above_target">Au-dessus Objectif</span>
+                            <span class="perf-kpi-value">16 / 24</span>
+                        </div>
+                    </div>
+                    <div class="perf-kpi">
+                        <div class="perf-kpi-icon amber"><span class="material-symbols-outlined">speed</span></div>
+                        <div class="perf-kpi-data">
+                            <span class="perf-kpi-label" data-i18n="kpi.reactivity">Réactivité Moy.</span>
+                            <span class="perf-kpi-value">14 min</span>
+                        </div>
+                    </div>
+                    <div class="perf-kpi">
+                        <div class="perf-kpi-icon red"><span class="material-symbols-outlined">trending_down</span></div>
+                        <div class="perf-kpi-data">
+                            <span class="perf-kpi-label" data-i18n="kpi.declining">En Déclin</span>
+                            <span class="perf-kpi-value">3</span>
+                        </div>
+                    </div>
+                    <div class="perf-kpi">
+                        <div class="perf-kpi-icon blue"><span class="material-symbols-outlined">auto_graph</span></div>
+                        <div class="perf-kpi-data">
+                            <span class="perf-kpi-label" data-i18n="kpi.improving">En Progression</span>
+                            <span class="perf-kpi-value">9</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Content Grid -->
+                <div class="content-grid">
+                    <!-- League Table -->
+                    <div class="league-card">
+                        <div class="league-header">
+                            <div>
+                                <div class="league-title" data-i18n="league.title">Classement Performance</div>
+                                <div class="league-subtitle" data-i18n="league.subtitle">Mise à jour temps réel</div>
+                            </div>
+                            <div class="league-filter">
+                                <button class="filter-btn active" data-i18n="filter.all">Tous</button>
+                                <button class="filter-btn" data-i18n="filter.top10">Top 10</button>
+                                <button class="filter-btn" data-i18n="filter.critical">Critiques</button>
+                            </div>
+                        </div>
+                        <div class="league-table">
+                            <div class="league-table-head">
+                                <span>#</span>
+                                <span data-i18n="col.store">Magasin</span>
+                                <span data-i18n="col.quality">Qualité</span>
+                                <span data-i18n="col.stock">Stock</span>
+                                <span data-i18n="col.freshness">Fraîcheur</span>
+                                <span data-i18n="col.spoilage">Détério.</span>
+                                <span data-i18n="col.trend">Tendance</span>
+                            </div>
+                            <!-- Row 1 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank top1">1</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Aïn Diab</span>
+                                    <span class="league-store-region">Casablanca</span>
+                                </div>
+                                <span class="league-metric excellent">94.2%</span>
+                                <span class="league-metric excellent">96.1%</span>
+                                <span class="league-metric excellent">93.8%</span>
+                                <span class="league-metric excellent">1.4%</span>
+                                <span class="league-trend up">↑ +2.1%</span>
+                            </div>
+                            <!-- Row 2 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank top2">2</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Ménara</span>
+                                    <span class="league-store-region">Marrakech</span>
+                                </div>
+                                <span class="league-metric excellent">92.8%</span>
+                                <span class="league-metric excellent">91.5%</span>
+                                <span class="league-metric excellent">91.2%</span>
+                                <span class="league-metric excellent">1.9%</span>
+                                <span class="league-trend up">↑ +1.5%</span>
+                            </div>
+                            <!-- Row 3 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank top3">3</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Derb Sultan</span>
+                                    <span class="league-store-region">Casablanca</span>
+                                </div>
+                                <span class="league-metric excellent">91.5%</span>
+                                <span class="league-metric good">89.2%</span>
+                                <span class="league-metric excellent">90.8%</span>
+                                <span class="league-metric excellent">2.2%</span>
+                                <span class="league-trend up">↑ +0.8%</span>
+                            </div>
+                            <!-- Row 4 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank normal">4</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Guéliz</span>
+                                    <span class="league-store-region">Marrakech</span>
+                                </div>
+                                <span class="league-metric good">88.4%</span>
+                                <span class="league-metric excellent">91.8%</span>
+                                <span class="league-metric good">87.6%</span>
+                                <span class="league-metric good">2.8%</span>
+                                <span class="league-trend up">↑ +1.2%</span>
+                            </div>
+                            <!-- Row 5 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank normal">5</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Tanger City Mall</span>
+                                    <span class="league-store-region">Tanger</span>
+                                </div>
+                                <span class="league-metric good">87.1%</span>
+                                <span class="league-metric good">88.9%</span>
+                                <span class="league-metric good">86.5%</span>
+                                <span class="league-metric good">3.1%</span>
+                                <span class="league-trend flat">→ 0%</span>
+                            </div>
+                            <!-- Row 6 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank normal">6</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Founty</span>
+                                    <span class="league-store-region">Agadir</span>
+                                </div>
+                                <span class="league-metric good">86.3%</span>
+                                <span class="league-metric good">90.2%</span>
+                                <span class="league-metric good">85.9%</span>
+                                <span class="league-metric good">3.4%</span>
+                                <span class="league-trend up">↑ +0.4%</span>
+                            </div>
+                            <!-- Row 7 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank normal">7</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Fès Saïss</span>
+                                    <span class="league-store-region">Fès</span>
+                                </div>
+                                <span class="league-metric good">84.6%</span>
+                                <span class="league-metric good">86.1%</span>
+                                <span class="league-metric good">83.8%</span>
+                                <span class="league-metric attention">4.2%</span>
+                                <span class="league-trend down">↓ −0.5%</span>
+                            </div>
+                            <!-- Row 8 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank normal">8</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Hay Riad</span>
+                                    <span class="league-store-region">Rabat</span>
+                                </div>
+                                <span class="league-metric good">83.9%</span>
+                                <span class="league-metric good">85.4%</span>
+                                <span class="league-metric good">82.7%</span>
+                                <span class="league-metric attention">5.1%</span>
+                                <span class="league-trend down">↓ −1.2%</span>
+                            </div>
+                            <!-- Row 9 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank normal">9</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Rabat Centre</span>
+                                    <span class="league-store-region">Rabat</span>
+                                </div>
+                                <span class="league-metric attention">76.8%</span>
+                                <span class="league-metric attention">78.2%</span>
+                                <span class="league-metric attention">74.5%</span>
+                                <span class="league-metric critical">7.3%</span>
+                                <span class="league-trend down">↓ −2.8%</span>
+                            </div>
+                            <!-- Row 10 -->
+                            <div class="league-row" onclick="window.location='store-drill-down.html'">
+                                <div class="league-rank normal">10</div>
+                                <div class="league-store-info">
+                                    <span class="league-store-name">Marjane Kénitra</span>
+                                    <span class="league-store-region">Kénitra</span>
+                                </div>
+                                <span class="league-metric attention">74.2%</span>
+                                <span class="league-metric attention">76.9%</span>
+                                <span class="league-metric critical">71.8%</span>
+                                <span class="league-metric critical">8.1%</span>
+                                <span class="league-trend down">↓ −3.4%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Panel -->
+                    <div class="charts-panel">
+                        <!-- Distribution Chart -->
+                        <div class="chart-card">
+                            <div class="chart-card-header">
+                                <div>
+                                    <div class="chart-card-title" data-i18n="dist.title">Répartition par Niveau</div>
+                                    <div class="chart-card-subtitle" data-i18n="dist.subtitle">24 magasins classifiés</div>
+                                </div>
+                            </div>
+                            <div class="chart-container-sm" id="distChart"></div>
+                        </div>
+
+                        <!-- Comparative Bar Chart -->
+                        <div class="chart-card">
+                            <div class="chart-card-header">
+                                <div>
+                                    <div class="chart-card-title" data-i18n="compare.title">Comparaison Top 5 vs Bottom 5</div>
+                                    <div class="chart-card-subtitle" data-i18n="compare.subtitle">Écart de performance</div>
+                                </div>
+                            </div>
+                            <div class="chart-container" id="compareChart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Section -->
+                <div class="bottom-grid">
+                    <!-- Top Performers -->
+                    <div class="spotlight-card">
+                        <div class="spotlight-header top">
+                            <span class="material-symbols-outlined">trending_up</span>
+                            <span class="spotlight-title" data-i18n="top.title">🏆 Top Performers</span>
+                        </div>
+                        <div class="spotlight-list">
+                            <div class="spotlight-item" onclick="window.location='store-drill-down.html'">
+                                <div class="spotlight-badge gold">1</div>
+                                <div class="spotlight-info">
+                                    <div class="spotlight-name">Marjane Aïn Diab</div>
+                                    <div class="spotlight-detail" data-i18n="top.1.detail">Casablanca · +2.1% ce mois · Meilleur score stock</div>
+                                </div>
+                                <div class="spotlight-score excellent">94.2%</div>
+                            </div>
+                            <div class="spotlight-item" onclick="window.location='store-drill-down.html'">
+                                <div class="spotlight-badge silver">2</div>
+                                <div class="spotlight-info">
+                                    <div class="spotlight-name">Marjane Ménara</div>
+                                    <div class="spotlight-detail" data-i18n="top.2.detail">Marrakech · +1.5% ce mois · Réactivité 8 min</div>
+                                </div>
+                                <div class="spotlight-score excellent">92.8%</div>
+                            </div>
+                            <div class="spotlight-item" onclick="window.location='store-drill-down.html'">
+                                <div class="spotlight-badge bronze">3</div>
+                                <div class="spotlight-info">
+                                    <div class="spotlight-name">Marjane Derb Sultan</div>
+                                    <div class="spotlight-detail" data-i18n="top.3.detail">Casablanca · Progression constante 3 mois</div>
+                                </div>
+                                <div class="spotlight-score excellent">91.5%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Performers -->
+                    <div class="spotlight-card">
+                        <div class="spotlight-header bottom">
+                            <span class="material-symbols-outlined">trending_down</span>
+                            <span class="spotlight-title" data-i18n="bottom.title">⚠️ Nécessitent Attention</span>
+                        </div>
+                        <div class="spotlight-list">
+                            <div class="spotlight-item" onclick="window.location='store-drill-down.html'">
+                                <div class="spotlight-badge low1">24</div>
+                                <div class="spotlight-info">
+                                    <div class="spotlight-name">Marjane Kénitra</div>
+                                    <div class="spotlight-detail" data-i18n="bottom.1.detail">Kénitra · −3.4% ce mois · Spoilage 8.1% critique</div>
+                                </div>
+                                <div class="spotlight-score critical">74.2%</div>
+                            </div>
+                            <div class="spotlight-item" onclick="window.location='store-drill-down.html'">
+                                <div class="spotlight-badge low2">23</div>
+                                <div class="spotlight-info">
+                                    <div class="spotlight-name">Marjane Rabat Centre</div>
+                                    <div class="spotlight-detail" data-i18n="bottom.2.detail">Rabat · −2.8% ce mois · Stock en chute</div>
+                                </div>
+                                <div class="spotlight-score critical">76.8%</div>
+                            </div>
+                            <div class="spotlight-item" onclick="window.location='store-drill-down.html'">
+                                <div class="spotlight-badge low3">22</div>
+                                <div class="spotlight-info">
+                                    <div class="spotlight-name">Marjane Hay Riad</div>
+                                    <div class="spotlight-detail" data-i18n="bottom.3.detail">Rabat · −1.2% ce mois · Réactivité lente 28 min</div>
+                                </div>
+                                <div class="spotlight-score attention">83.9%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div>
+                        <span class="footer-text" data-i18n="footer.copyright">© 2026 FruitMaster AI - Suite Exécutive</span>
+                        <div class="footer-branding">
+                            <span data-i18n="footer.poweredby">Propulsé par</span> <strong>Strategya 2AI</strong>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" data-i18n="footer.intelligence">Intelligence d'Affaires</a>
+                        <a href="#" data-i18n="footer.reports">Rapports Exécutifs</a>
+                        <a href="#" data-i18n="footer.support">Support</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Theme Switcher -->
+    <script>
+        function toggleTheme() {
+            var body = document.body;
+            var theme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+        }
+        (function() {
+            var saved = localStorage.getItem('theme');
+            if (saved) document.body.setAttribute('data-theme', saved);
+        })();
+    </script>
+
+    <!-- Charts -->
+    <script>
+        function initCharts(lang) {
+            // Distribution Donut
+            var distDom = document.getElementById('distChart');
+            if (distDom._chart) distDom._chart.dispose();
+            var distChart = echarts.init(distDom);
+            distDom._chart = distChart;
+
+            var excellentLabel = lang === 'fr' ? 'Excellent (>90%)' : 'Excellent (>90%)';
+            var goodLabel = lang === 'fr' ? 'Bon (80-90%)' : 'Good (80-90%)';
+            var attentionLabel = lang === 'fr' ? 'Attention (70-80%)' : 'Attention (70-80%)';
+            var criticalLabel = lang === 'fr' ? 'Critique (<70%)' : 'Critical (<70%)';
+
+            distChart.setOption({
+                tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
+                legend: { bottom: 0, textStyle: { fontSize: 10, color: '#64748B' }, itemWidth: 12, itemHeight: 8 },
+                series: [{
+                    type: 'pie',
+                    radius: ['42%', '68%'],
+                    center: ['50%', '42%'],
+                    avoidLabelOverlap: true,
+                    label: { show: false },
+                    emphasis: { label: { show: true, fontWeight: 'bold', fontSize: 12 } },
+                    data: [
+                        { value: 5, name: excellentLabel, itemStyle: { color: '#10B981' } },
+                        { value: 11, name: goodLabel, itemStyle: { color: '#6366F1' } },
+                        { value: 6, name: attentionLabel, itemStyle: { color: '#F59E0B' } },
+                        { value: 2, name: criticalLabel, itemStyle: { color: '#EF4444' } }
+                    ]
+                }]
+            });
+
+            // Comparative Bar Chart
+            var compareDom = document.getElementById('compareChart');
+            if (compareDom._chart) compareDom._chart.dispose();
+            var compareChart = echarts.init(compareDom);
+            compareDom._chart = compareChart;
+
+            var qualityLabel = lang === 'fr' ? 'Qualité' : 'Quality';
+            var stockLabel = lang === 'fr' ? 'Stock' : 'Stock';
+            var freshnessLabel = lang === 'fr' ? 'Fraîcheur' : 'Freshness';
+            var reactivityLabel = lang === 'fr' ? 'Réactivité' : 'Reactivity';
+            var top5Label = lang === 'fr' ? 'Moy. Top 5' : 'Top 5 Avg';
+            var bottom5Label = lang === 'fr' ? 'Moy. Bottom 5' : 'Bottom 5 Avg';
+
+            compareChart.setOption({
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                legend: { bottom: 0, textStyle: { fontSize: 11, color: '#64748B' }, itemWidth: 16, itemHeight: 8 },
+                grid: { top: 15, right: 20, bottom: 50, left: 60 },
+                xAxis: { type: 'value', min: 60, max: 100, axisLabel: { color: '#64748B', fontSize: 11, formatter: '{value}%' } },
+                yAxis: {
+                    type: 'category',
+                    data: [reactivityLabel, freshnessLabel, stockLabel, qualityLabel],
+                    axisLine: { show: false },
+                    axisTick: { show: false },
+                    axisLabel: { color: '#475569', fontSize: 11, fontWeight: 600 }
+                },
+                series: [
+                    {
+                        name: top5Label, type: 'bar', barWidth: 14,
+                        data: [91, 92.1, 93.5, 92.4],
+                        itemStyle: { color: '#6366F1', borderRadius: [0, 6, 6, 0] }
+                    },
+                    {
+                        name: bottom5Label, type: 'bar', barWidth: 14,
+                        data: [68, 73.8, 77.1, 75.2],
+                        itemStyle: { color: '#F59E0B', borderRadius: [0, 6, 6, 0] }
+                    }
+                ]
+            });
+
+            window.addEventListener('resize', function() {
+                distChart.resize();
+                compareChart.resize();
+            });
+        }
+
+        // i18n
+        var translations = {
+            'fr': {
+                'page.title': 'Performance Magasins',
+                'page.subtitle': 'Classement et comparaison des 24 magasins Marjane',
+                'user.role': 'Directeur des Opérations',
+                'banner.title': '🏆 Classement des Magasins',
+                'banner.subtitle': 'Tableau de bord compétitif — Performance temps réel des 24 magasins',
+                'banner.stores': 'Magasins',
+                'banner.avg_score': 'Score Moyen',
+                'banner.top_count': 'Top Performers',
+                'kpi.avg_score': 'Score Global Moyen',
+                'kpi.above_target': 'Au-dessus Objectif',
+                'kpi.reactivity': 'Réactivité Moy.',
+                'kpi.declining': 'En Déclin',
+                'kpi.improving': 'En Progression',
+                'league.title': 'Classement Performance',
+                'league.subtitle': 'Mise à jour temps réel',
+                'filter.all': 'Tous',
+                'filter.top10': 'Top 10',
+                'filter.critical': 'Critiques',
+                'col.store': 'Magasin',
+                'col.quality': 'Qualité',
+                'col.stock': 'Stock',
+                'col.freshness': 'Fraîcheur',
+                'col.spoilage': 'Détério.',
+                'col.trend': 'Tendance',
+                'dist.title': 'Répartition par Niveau',
+                'dist.subtitle': '24 magasins classifiés',
+                'compare.title': 'Comparaison Top 5 vs Bottom 5',
+                'compare.subtitle': 'Écart de performance',
+                'top.title': '🏆 Top Performers',
+                'top.1.detail': 'Casablanca · +2.1% ce mois · Meilleur score stock',
+                'top.2.detail': 'Marrakech · +1.5% ce mois · Réactivité 8 min',
+                'top.3.detail': 'Casablanca · Progression constante 3 mois',
+                'bottom.title': '⚠️ Nécessitent Attention',
+                'bottom.1.detail': 'Kénitra · −3.4% ce mois · Spoilage 8.1% critique',
+                'bottom.2.detail': 'Rabat · −2.8% ce mois · Stock en chute',
+                'bottom.3.detail': 'Rabat · −1.2% ce mois · Réactivité lente 28 min',
+                'nav.overview': 'Vue d\'ensemble',
+                'nav.dashboard': 'Tableau de Bord',
+                'nav.regional': 'Vue Régionale',
+                'nav.operations': 'Opérations',
+                'nav.stores': 'Performance Magasins',
+                'nav.critical': 'Alertes Critiques',
+                'nav.alerts_mgmt': 'Gestion des Alertes',
+                'nav.managers': 'Performance Managers',
+                'nav.insights': 'Analyses',
+                'nav.reports': 'Rapports d\'Affaires',
+                'nav.trends': 'Tendances & Prévisions',
+                'nav.practices': 'Bonnes Pratiques',
+                'nav.system': 'Système',
+                'nav.settings': 'Paramètres',
+                'search.placeholder': '🤖 Recherche IA...',
+                'footer.copyright': '© 2026 FruitMaster AI - Suite Exécutive',
+                'footer.poweredby': 'Propulsé par',
+                'footer.intelligence': 'Intelligence d\'Affaires',
+                'footer.reports': 'Rapports Exécutifs',
+                'footer.support': 'Support',
+                'wf.detect': 'Détecter',
+                'wf.triage': 'Trier',
+                'wf.diagnose': 'Diagnostiquer',
+                'wf.act': 'Agir',
+                'wf.measure': 'Mesurer',
+                'wf.predict': 'Prédire',
+                'wf.accountable': 'Responsabiliser',
+                'wf.propagate': 'Propager'
+            },
+            'en': {
+                'page.title': 'Store Performance',
+                'page.subtitle': 'Ranking and comparison of 24 Marjane stores',
+                'user.role': 'Chief Operations Officer',
+                'banner.title': '🏆 Store Rankings',
+                'banner.subtitle': 'Competitive dashboard — Real-time performance of 24 stores',
+                'banner.stores': 'Stores',
+                'banner.avg_score': 'Avg Score',
+                'banner.top_count': 'Top Performers',
+                'kpi.avg_score': 'Overall Avg Score',
+                'kpi.above_target': 'Above Target',
+                'kpi.reactivity': 'Avg Reactivity',
+                'kpi.declining': 'Declining',
+                'kpi.improving': 'Improving',
+                'league.title': 'Performance Ranking',
+                'league.subtitle': 'Real-time update',
+                'filter.all': 'All',
+                'filter.top10': 'Top 10',
+                'filter.critical': 'Critical',
+                'col.store': 'Store',
+                'col.quality': 'Quality',
+                'col.stock': 'Stock',
+                'col.freshness': 'Freshness',
+                'col.spoilage': 'Spoilage',
+                'col.trend': 'Trend',
+                'dist.title': 'Distribution by Level',
+                'dist.subtitle': '24 stores classified',
+                'compare.title': 'Top 5 vs Bottom 5 Comparison',
+                'compare.subtitle': 'Performance gap',
+                'top.title': '🏆 Top Performers',
+                'top.1.detail': 'Casablanca · +2.1% this month · Best stock score',
+                'top.2.detail': 'Marrakech · +1.5% this month · 8 min reactivity',
+                'top.3.detail': 'Casablanca · Consistent 3-month progress',
+                'bottom.title': '⚠️ Need Attention',
+                'bottom.1.detail': 'Kénitra · −3.4% this month · 8.1% critical spoilage',
+                'bottom.2.detail': 'Rabat · −2.8% this month · Declining stock',
+                'bottom.3.detail': 'Rabat · −1.2% this month · Slow 28 min reactivity',
+                'nav.overview': 'Overview',
+                'nav.dashboard': 'Dashboard',
+                'nav.regional': 'Regional View',
+                'nav.operations': 'Operations',
+                'nav.stores': 'Store Performance',
+                'nav.critical': 'Critical Alerts',
+                'nav.alerts_mgmt': 'Alert Management',
+                'nav.managers': 'Manager Performance',
+                'nav.insights': 'Insights',
+                'nav.reports': 'Business Reports',
+                'nav.trends': 'Trends & Forecast',
+                'nav.practices': 'Best Practices',
+                'nav.system': 'System',
+                'nav.settings': 'Settings',
+                'search.placeholder': '🤖 AI Search...',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite',
+                'footer.poweredby': 'Powered by',
+                'footer.intelligence': 'Business Intelligence',
+                'footer.reports': 'Executive Reports',
+                'footer.support': 'Support',
+                'wf.detect': 'Detect',
+                'wf.triage': 'Triage',
+                'wf.diagnose': 'Diagnose',
+                'wf.act': 'Act',
+                'wf.measure': 'Measure',
+                'wf.predict': 'Predict',
+                'wf.accountable': 'Accountability',
+                'wf.propagate': 'Propagate'
+            }
+        };
+
+        function detectLanguage() {
+            var saved = localStorage.getItem('preferredLanguage');
+            if (saved) return saved;
+            return (navigator.language || '').startsWith('fr') ? 'fr' : 'en';
+        }
+
+        function switchLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            document.querySelectorAll('[data-i18n]').forEach(function(el) {
+                var key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+            });
+            document.querySelectorAll('.lang-option').forEach(function(btn) {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+            initCharts(lang);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var lang = detectLanguage();
+            switchLanguage(lang);
+        });
+    </script>
+    <!-- Données BFF (MongoDB après upload/pipeline) — tous les écrans reçoivent la dernière info -->
+    <script>
+        (function() {
+            var BFF = window.BFF_BASE || 'http://127.0.0.1:8000';
+            function rowClass(i) { return i === 0 ? 'top1' : i === 1 ? 'top2' : i === 2 ? 'top3' : 'normal'; }
+            function metricClass(v) { return v >= 90 ? 'excellent' : v >= 80 ? 'good' : v >= 70 ? 'attention' : 'critical'; }
+            function applyStorePerformance(data) {
+                if (!data || !data.stores || !data.stores.length) return;
+                var table = document.querySelector('.league-table');
+                if (!table) return;
+                var rows = table.querySelectorAll('.league-row');
+                for (var i = 0; i < rows.length; i++) rows[i].remove();
+                var frag = document.createDocumentFragment();
+                data.stores.forEach(function(s, i) {
+                    var q = s.qualityScore != null ? s.qualityScore : 70;
+                    var stock = s.densityPct != null ? s.densityPct : 75;
+                    var spoilage = s.spoilageRate != null ? s.spoilageRate : 5;
+                    var row = document.createElement('div');
+                    row.className = 'league-row';
+                    row.onclick = function() { window.location = 'store-drill-down.html?store=' + (s.storeId || '').toLowerCase().replace(/\s+/g, '-'); };
+                    row.innerHTML = '<div class="league-rank ' + rowClass(i) + '">' + (i + 1) + '</div><div class="league-store-info"><span class="league-store-name">' + (s.storeName || s.storeId || '') + '</span><span class="league-store-region">' + (s.regionId || '') + '</span></div><span class="league-metric ' + metricClass(q) + '">' + q + '%</span><span class="league-metric ' + metricClass(stock) + '">' + stock + '%</span><span class="league-metric ' + metricClass(q) + '">' + q + '%</span><span class="league-metric ' + metricClass(100 - spoilage) + '">' + spoilage + '%</span><span class="league-trend up">↑</span>';
+                    frag.appendChild(row);
+                });
+                table.appendChild(frag);
+                var sub = document.querySelector('.league-subtitle');
+                if (sub && data.lastUpdated) sub.textContent = 'Dernière mise à jour : ' + (data.fromMongoDB ? 'selon analyse' : '');
+            }
+            function fetchAndApply() {
+                fetch(BFF + '/api/bff/store-performance').then(function(r) { return r.ok ? r.json() : null; }).then(function(data) { if (data) applyStorePerformance(data); }).catch(function() {});
+            }
+            fetchAndApply();
+            setInterval(fetchAndApply, 35000);
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Alert Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --info-500: #3B82F6;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-700);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--neutral-200);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: width 300ms ease, transform 300ms ease;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .sidebar-header {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--neutral-900);
+            white-space: nowrap;
+            transition: opacity 300ms ease;
+        }
+
+        .sidebar.collapsed .logo-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1.5rem 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0.75rem;
+            color: var(--neutral-600);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 150ms ease;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--neutral-100);
+            color: var(--primary-500);
+        }
+
+        .nav-item.active {
+            background: #E6F3FF;
+            color: var(--primary-500);
+            font-weight: 600;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            right: -0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--primary-500);
+            border-radius: 3px 0 0 3px;
+        }
+
+        .nav-text {
+            white-space: nowrap;
+            transition: opacity 300ms ease;
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            right: -16px;
+            top: 4rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            z-index: 1001;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-50);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle .material-symbols-outlined {
+            transition: transform 300ms ease;
+            font-size: 20px;
+            color: var(--neutral-600);
+        }
+
+        .sidebar.collapsed .sidebar-toggle .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: margin-left 300ms ease;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 72px;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--neutral-50);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            min-width: 300px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.875rem;
+            color: var(--neutral-700);
+            width: 100%;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--neutral-500);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--neutral-600);
+            transition: all 150ms ease;
+            position: relative;
+        }
+
+        .icon-button:hover {
+            background: var(--neutral-100);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: var(--error-500);
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 600;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Footer */
+        .footer {
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            padding: 1rem 2rem;
+            margin-top: auto;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--neutral-600);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 150ms ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-500);
+        }
+
+        /* Page Content */
+        .alerts-container {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .header-subtitle {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 150ms ease;
+        }
+
+        .btn-primary:hover {
+            background: #0063B1;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-item {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--neutral-300);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-item.critical {
+            border-left-color: var(--error-500);
+        }
+
+        .stat-item.high {
+            border-left-color: var(--warning-500);
+        }
+
+        .stat-item.medium {
+            border-left-color: var(--info-500);
+        }
+
+        .stat-item.low {
+            border-left-color: var(--success-500);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .filters-bar {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--neutral-600);
+        }
+
+        .filter-select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-family: inherit;
+            background: white;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--neutral-200);
+            background: white;
+            color: var(--neutral-600);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: var(--primary-500);
+        }
+
+        .tab-badge {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .alert-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .alert-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 1.5rem;
+            transition: all 200ms ease;
+            border-left: 4px solid var(--neutral-300);
+            position: relative;
+        }
+
+        .alert-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .alert-item.critical {
+            border-left-color: var(--error-500);
+            background: linear-gradient(to right, rgba(239, 68, 68, 0.03) 0%, white 5%);
+        }
+
+        .alert-item.high {
+            border-left-color: var(--warning-500);
+            background: linear-gradient(to right, rgba(245, 158, 11, 0.03) 0%, white 5%);
+        }
+
+        .alert-item.medium {
+            border-left-color: var(--info-500);
+        }
+
+        .alert-item.low {
+            border-left-color: var(--success-500);
+        }
+
+        .alert-item.unread {
+            background: linear-gradient(to right, rgba(0, 120, 212, 0.05) 0%, white 5%);
+        }
+
+        .alert-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .alert-icon-wrapper.critical {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+        }
+
+        .alert-icon-wrapper.high {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+        }
+
+        .alert-icon-wrapper.medium {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--info-500);
+        }
+
+        .alert-icon-wrapper.low {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+        }
+
+        .alert-content {
+            flex: 1;
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.75rem;
+        }
+
+        .alert-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-badges {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .severity-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .severity-badge.critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error-500);
+        }
+
+        .severity-badge.high {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning-500);
+        }
+
+        .severity-badge.medium {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--info-500);
+        }
+
+        .severity-badge.low {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-500);
+        }
+
+        .unread-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-500);
+            border-radius: 50%;
+        }
+
+        .alert-description {
+            color: var(--neutral-700);
+            line-height: 1.6;
+            margin-bottom: 0.75rem;
+        }
+
+        .alert-meta {
+            display: flex;
+            gap: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            flex-wrap: wrap;
+        }
+
+        .alert-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .alert-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-alert-action {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--neutral-300);
+            background: white;
+            color: var(--neutral-700);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+        }
+
+        .btn-alert-action:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        .btn-alert-action.primary {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+        .btn-alert-action.primary:hover {
+            background: #0063B1;
+        }
+
+        .notification-settings {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .settings-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 1rem;
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .setting-item {
+            background: var(--neutral-50);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--neutral-200);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            flex: 1;
+        }
+
+        .checkbox-label strong {
+            display: block;
+            color: var(--neutral-900);
+            margin-bottom: 0.125rem;
+        }
+
+        .checkbox-label small {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            color: var(--neutral-300);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--neutral-500);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+            
+            .sidebar.collapsed {
+                transform: translateX(0);
+                width: 100%;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .sidebar.collapsed + .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-section">
+                    <span style="font-size: 1.75rem;">🍎</span>
+                    <span class="logo-text">FruitMaster</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="01-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="02-upload.html" class="nav-item">
+                    <span class="material-symbols-outlined">cloud_upload</span>
+                    <span class="nav-text">Upload Video</span>
+                </a>
+                <a href="03-processing-queue.html" class="nav-item">
+                    <span class="material-symbols-outlined">list_alt</span>
+                    <span class="nav-text">Processing Queue</span>
+                </a>
+                <a href="04-video-player.html" class="nav-item">
+                    <span class="material-symbols-outlined">smart_display</span>
+                    <span class="nav-text">Video Gallery</span>
+                </a>
+                <a href="05-analytics.html" class="nav-item">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+                <a href="06-ai-search.html" class="nav-item">
+                    <span class="material-symbols-outlined">search</span>
+                    <span class="nav-text">AI Search</span>
+                </a>
+                <a href="07-alerts.html" class="nav-item active">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="nav-text">Alerts</span>
+                </a>
+                <a href="08-settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+            
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="search-bar">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="text" placeholder="Search alerts... (Ctrl+K)">
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="notification-badge">8</span>
+                    </button>
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alerts Container -->
+            <div class="alerts-container">
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>Alert Management</h1>
+                <p class="header-subtitle">Monitor and respond to quality alerts in real-time</p>
+            </div>
+            <button class="btn-primary">
+                <span class="material-symbols-outlined">settings</span>
+                Configure Alerts
+            </button>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-item critical">
+                <div class="stat-label">Critical</div>
+                <div class="stat-value">8</div>
+            </div>
+            <div class="stat-item high">
+                <div class="stat-label">High Priority</div>
+                <div class="stat-value">23</div>
+            </div>
+            <div class="stat-item medium">
+                <div class="stat-label">Medium Priority</div>
+                <div class="stat-value">47</div>
+            </div>
+            <div class="stat-item low">
+                <div class="stat-label">Low Priority</div>
+                <div class="stat-value">89</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Resolved Today</div>
+                <div class="stat-value">142</div>
+            </div>
+        </div>
+
+        <!-- Filters Bar -->
+        <div class="filters-bar">
+            <div class="filter-tabs">
+                <button class="tab-btn active">
+                    All Alerts
+                    <span class="tab-badge">167</span>
+                </button>
+                <button class="tab-btn">
+                    Unread
+                    <span class="tab-badge">42</span>
+                </button>
+                <button class="tab-btn">
+                    Resolved
+                    <span class="tab-badge">142</span>
+                </button>
+            </div>
+            <div style="flex: 1;"></div>
+            <div class="filter-group">
+                <span class="filter-label">Severity:</span>
+                <select class="filter-select">
+                    <option>All Severities</option>
+                    <option>Critical</option>
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Location:</span>
+                <select class="filter-select">
+                    <option>All Locations</option>
+                    <option>Warehouse A</option>
+                    <option>Warehouse B</option>
+                    <option>Store #1</option>
+                    <option>Store #2</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">Type:</span>
+                <select class="filter-select">
+                    <option>All Types</option>
+                    <option>Quality Degradation</option>
+                    <option>Empty Shelf</option>
+                    <option>High Defect Rate</option>
+                    <option>System Error</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Alert List -->
+        <div class="alert-list">
+            <!-- Critical Alert -->
+            <div class="alert-item critical unread">
+                <div class="alert-icon-wrapper critical">
+                    <span class="material-symbols-outlined">dangerous</span>
+                </div>
+                <div class="alert-content">
+                    <div class="alert-header">
+                        <div>
+                            <div class="alert-title">Critical: Rapid Banana Quality Degradation</div>
+                        </div>
+                        <div class="alert-badges">
+                            <div class="unread-indicator"></div>
+                            <span class="severity-badge critical">Critical</span>
+                        </div>
+                    </div>
+                    <div class="alert-description">
+                        AI detected a sharp 23% drop in banana freshness in the past 2 hours at Warehouse A. Temperature sensors show fluctuation between 18-24°C. Immediate inspection recommended to prevent further losses.
+                    </div>
+                    <div class="alert-meta">
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">location_on</span>
+                            Warehouse A - Section B3
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                            8 minutes ago
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">category</span>
+                            🍌 Banana
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">monitoring</span>
+                            87 units affected
+                        </span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-alert-action primary">
+                            <span class="material-symbols-outlined">visibility</span>
+                            View Details
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">task_alt</span>
+                            Mark as Resolved
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">person_add</span>
+                            Assign to Team
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">notifications</span>
+                            Send Notification
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Priority Alert -->
+            <div class="alert-item high unread">
+                <div class="alert-icon-wrapper high">
+                    <span class="material-symbols-outlined">warning</span>
+                </div>
+                <div class="alert-content">
+                    <div class="alert-header">
+                        <div>
+                            <div class="alert-title">High: Empty Shelf Detected in Multiple Locations</div>
+                        </div>
+                        <div class="alert-badges">
+                            <div class="unread-indicator"></div>
+                            <span class="severity-badge high">High</span>
+                        </div>
+                    </div>
+                    <div class="alert-description">
+                        Empty shelf detector identified 5 sections with no fruit coverage exceeding 60%. This may indicate restocking delays or supply chain issues. Customer experience may be impacted.
+                    </div>
+                    <div class="alert-meta">
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">location_on</span>
+                            Store #1, Store #2
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                            23 minutes ago
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">grid_on</span>
+                            5 sections affected
+                        </span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-alert-action primary">
+                            <span class="material-symbols-outlined">visibility</span>
+                            View Heatmap
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">task_alt</span>
+                            Mark as Resolved
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">inventory</span>
+                            Check Inventory
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Critical Alert -->
+            <div class="alert-item critical">
+                <div class="alert-icon-wrapper critical">
+                    <span class="material-symbols-outlined">block</span>
+                </div>
+                <div class="alert-content">
+                    <div class="alert-header">
+                        <div>
+                            <div class="alert-title">Critical: High Defect Rate - Apples (Warehouse B)</div>
+                        </div>
+                        <div class="alert-badges">
+                            <span class="severity-badge critical">Critical</span>
+                        </div>
+                    </div>
+                    <div class="alert-description">
+                        Quality analysis shows 18.7% defect rate for apples in the latest batch (normally 3-5%). Possible contamination or transport damage. Batch ID: #BAT-2026-0226-A.
+                    </div>
+                    <div class="alert-meta">
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">location_on</span>
+                            Warehouse B - Section A1
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                            1 hour ago
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">category</span>
+                            🍎 Apple
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">monitoring</span>
+                            342 units analyzed
+                        </span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-alert-action primary">
+                            <span class="material-symbols-outlined">analytics</span>
+                            View Analysis
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">report</span>
+                            Create Incident Report
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">block</span>
+                            Quarantine Batch
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- High Priority Alert -->
+            <div class="alert-item high">
+                <div class="alert-icon-wrapper high">
+                    <span class="material-symbols-outlined">thermostat</span>
+                </div>
+                <div class="alert-content">
+                    <div class="alert-header">
+                        <div>
+                            <div class="alert-title">High: Temperature Alert - Refrigeration System</div>
+                        </div>
+                        <div class="alert-badges">
+                            <span class="severity-badge high">High</span>
+                        </div>
+                    </div>
+                    <div class="alert-description">
+                        Temperature in cold storage unit #3 has exceeded threshold (currently 8.5°C, target: 2-4°C). This may accelerate fruit degradation. Maintenance team has been notified.
+                    </div>
+                    <div class="alert-meta">
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">location_on</span>
+                            Warehouse A - Cold Storage #3
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                            2 hours ago
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">thermostat</span>
+                            8.5°C (Target: 2-4°C)
+                        </span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-alert-action primary">
+                            <span class="material-symbols-outlined">build</span>
+                            View Maintenance Log
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">phone</span>
+                            Contact Technician
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medium Priority Alert -->
+            <div class="alert-item medium">
+                <div class="alert-icon-wrapper medium">
+                    <span class="material-symbols-outlined">info</span>
+                </div>
+                <div class="alert-content">
+                    <div class="alert-header">
+                        <div>
+                            <div class="alert-title">Medium: Confidence Score Below Threshold</div>
+                        </div>
+                        <div class="alert-badges">
+                            <span class="severity-badge medium">Medium</span>
+                        </div>
+                    </div>
+                    <div class="alert-description">
+                        AI confidence score for grape quality assessment dropped to 78.4% (threshold: 85%). This may indicate poor lighting conditions or camera angle issues in the latest video.
+                    </div>
+                    <div class="alert-meta">
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">location_on</span>
+                            Store #2 - Camera Feed #4
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                            3 hours ago
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">category</span>
+                            🍇 Grape
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">psychology</span>
+                            78.4% confidence
+                        </span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-alert-action primary">
+                            <span class="material-symbols-outlined">videocam</span>
+                            Check Video Quality
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">replay</span>
+                            Reprocess Video
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">task_alt</span>
+                            Mark as Resolved
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Low Priority Alert -->
+            <div class="alert-item low">
+                <div class="alert-icon-wrapper low">
+                    <span class="material-symbols-outlined">check_circle</span>
+                </div>
+                <div class="alert-content">
+                    <div class="alert-header">
+                        <div>
+                            <div class="alert-title">Low: Quality Improvement Detected</div>
+                        </div>
+                        <div class="alert-badges">
+                            <span class="severity-badge low">Low</span>
+                        </div>
+                    </div>
+                    <div class="alert-description">
+                        AI analysis shows 12% improvement in orange freshness at Store #1 compared to last week. New handling procedures appear to be effective. Consider replicating at other locations.
+                    </div>
+                    <div class="alert-meta">
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">location_on</span>
+                            Store #1 - Citrus Section
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                            5 hours ago
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">category</span>
+                            🍊 Orange
+                        </span>
+                        <span>
+                            <span class="material-symbols-outlined" style="font-size: 18px;">trending_up</span>
+                            +12% improvement
+                        </span>
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn-alert-action primary">
+                            <span class="material-symbols-outlined">analytics</span>
+                            View Full Report
+                        </button>
+                        <button class="btn-alert-action">
+                            <span class="material-symbols-outlined">share</span>
+                            Share Best Practices
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Settings -->
+        <div class="notification-settings" style="margin-top: 2rem;">
+            <div class="settings-section">
+                <h3 class="settings-title">Notification Preferences</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <strong style="display: block; margin-bottom: 1rem; color: var(--neutral-900);">Email Notifications</strong>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="email-critical" checked>
+                            <label class="checkbox-label" for="email-critical">
+                                <strong>Critical Alerts</strong>
+                                <small>Immediate email for critical issues</small>
+                            </label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="email-high" checked>
+                            <label class="checkbox-label" for="email-high">
+                                <strong>High Priority</strong>
+                                <small>Email within 15 minutes</small>
+                            </label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="email-daily">
+                            <label class="checkbox-label" for="email-daily">
+                                <strong>Daily Summary</strong>
+                                <small>Daily digest of all alerts</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <strong style="display: block; margin-bottom: 1rem; color: var(--neutral-900);">SMS Notifications</strong>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="sms-critical" checked>
+                            <label class="checkbox-label" for="sms-critical">
+                                <strong>Critical Alerts Only</strong>
+                                <small>SMS for urgent issues requiring immediate action</small>
+                            </label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="sms-afterhours">
+                            <label class="checkbox-label" for="sms-afterhours">
+                                <strong>After Hours Alerts</strong>
+                                <small>SMS for alerts outside business hours</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <strong style="display: block; margin-bottom: 1rem; color: var(--neutral-900);">Push Notifications</strong>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="push-all" checked>
+                            <label class="checkbox-label" for="push-all">
+                                <strong>All Alerts</strong>
+                                <small>Browser/app notifications for all alert types</small>
+                            </label>
+                        </div>
+                        <div class="checkbox-row">
+                            <input type="checkbox" id="push-sound" checked>
+                            <label class="checkbox-label" for="push-sound">
+                                <strong>Sound Enabled</strong>
+                                <small>Play sound for critical alerts</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mark as resolved functionality
+        document.querySelectorAll('.btn-alert-action').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                if (btn.textContent.includes('Mark as Resolved')) {
+                    const alertItem = btn.closest('.alert-item');
+                    alertItem.style.opacity = '0.5';
+                    alertItem.style.filter = 'grayscale(1)';
+                    setTimeout(() => {
+                        alertItem.style.display = 'none';
+                    }, 500);
+                }
+            });
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        console.log('Alert Management - Real-time monitoring active');
+    </script>
+
+            </div>
+            <!-- End Alerts Container -->
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div style="display: flex; align-items: center; gap: 2rem;">
+                    <span style="color: var(--neutral-600);">&copy; 2026 FruitMaster AI</span>
+                    <div class="footer-links">
+                        <a href="#">Documentation</a>
+                        <a href="#">API Status</a>
+                        <a href="#">Support</a>
+                        <a href="#">Privacy Policy</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        
+        // Restore sidebar state from localStorage
+        const sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+        if (sidebarCollapsed) {
+            sidebar.classList.add('collapsed');
+        }
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+        
+        // Search shortcut (Ctrl+K)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('.search-bar input').focus();
+            }
+        });
+        
+        // Highlight active page in navigation
+        const currentPage = window.location.pathname.split('/').pop();
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('href') === currentPage) {
+                item.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

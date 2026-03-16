@@ -1,0 +1,116 @@
+{
+  "nav": {
+    "overview": "Overview",
+    "dashboard": "Executive Dashboard",
+    "regional": "Regional Overview",
+    "operations": "Operations",
+    "stores": "Store Performance",
+    "alerts": "Alerts & Actions",
+    "managers": "Manager Performance",
+    "insights": "Insights",
+    "reports": "Business Reports",
+    "trends": "Trends & Forecast",
+    "system": "System",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "title": "Executive Dashboard",
+    "subtitle": "Real-time overview of your fruit quality operations across Morocco"
+  },
+  "user": {
+    "role": "Chief Operations Officer"
+  },
+  "alert": {
+    "title": "2 Critical Issues Require Immediate Attention",
+    "description": "Rabat Centre-ville: Low stock level • Casa Blanca Plage: High spoilage rate",
+    "button": "View Details"
+  },
+  "kpi": {
+    "overall": "Overall Quality Score",
+    "overallTrend": "+2.4% from last week",
+    "stores": "Stores Requiring Attention",
+    "storesTrend": "Critical issues detected",
+    "stock": "Stock Availability",
+    "stockTrend": "Above target threshold",
+    "spoilage": "Spoilage Rate",
+    "spoilageTrend": "+1.8% needs action"
+  },
+  "map": {
+    "title": "Store Locations & Performance",
+    "subtitle": "Click on markers to view detailed store information"
+  },
+  "legend": {
+    "excellent": "Excellent (>90%)",
+    "good": "Good (80-90%)",
+    "attention": "Attention (70-80%)",
+    "critical": "Critical (<70%)"
+  },
+  "stores": {
+    "title": "Store Status Summary",
+    "subtitle": "Critical and attention-required stores shown first"
+  },
+  "store": {
+    "manager": "Store Manager",
+    "rabat": {
+      "section": "Banana Section",
+      "description": "Stock level has been declining continuously for the last 4 hours with no scheduled refill detected. Current density at 60% is below the critical threshold of 65%.",
+      "timeline": "Started: 4 hours ago • Last update: 12 minutes ago",
+      "action": "Immediate refill action required • Contact section manager"
+    },
+    "casa": {
+      "section": "Strawberry Section",
+      "description": "Strawberry quality has been deteriorating for the past 2 days. Current spoilage rate at 18% requires immediate removal and investigation of supply chain issues.",
+      "timeline": "Started: 2 days ago • Accelerating in last 8 hours",
+      "action": "Quality investigation required • Check provider AgriMaroc (#P891)"
+    },
+    "tanger": {
+      "section": "Mixed Fruits Section",
+      "description": "Quality scores have dropped slightly below optimal levels. Monitoring recommended to prevent further decline."
+    },
+    "marrakech": {
+      "section": "Apple Section",
+      "description": "Outstanding performance across all metrics. Store operations are exceeding quality and stock targets consistently."
+    },
+    "agadir": {
+      "section": "Citrus Section",
+      "description": "Excellent quality management with strong upward trends. Citrus freshness maintained at optimal levels."
+    },
+    "fes": {
+      "section": "Grape Section",
+      "description": "Stock levels approaching attention threshold. Scheduled delivery delayed by 3 hours from provider GrapeNatura (#P456)."
+    }
+  },
+  "badge": {
+    "critical": "Critical",
+    "attention": "Attention",
+    "excellent": "Excellent",
+    "good": "Good",
+    "warning": "Warning"
+  },
+  "metric": {
+    "stockDensity": "Stock Density",
+    "spoilageRate": "Spoilage Rate",
+    "qualityScore": "Quality Score",
+    "trend": "Trend",
+    "stock": "Stock",
+    "quality": "Quality",
+    "delivery": "Delivery"
+  },
+  "trend": {
+    "declining": "Declining",
+    "improving": "Improving"
+  },
+  "delivery": {
+    "delayed": "Delayed"
+  },
+  "search": {
+    "placeholder": "Search stores, products, alerts... (AI-powered search)"
+  },
+  "footer": {
+    "copyright": "© 2026 FruitMaster AI - Executive Suite",
+    "poweredby": "Powered by",
+    "intelligence": "Business Intelligence",
+    "reports": "Executive Reports",
+    "support": "Support"
+  }
+}

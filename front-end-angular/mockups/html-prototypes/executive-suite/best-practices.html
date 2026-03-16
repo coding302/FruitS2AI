@@ -1,0 +1,896 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster Executive - Bonnes Pratiques</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-500: #475569; --primary-600: #334155;
+            --accent-red: #DC2626; --accent-red-light: #EF4444;
+            --success-500: #10B981; --success-600: #059669;
+            --warning-500: #F59E0B; --warning-600: #D97706;
+            --error-500: #EF4444; --error-600: #DC2626;
+            --info-500: #3B82F6; --info-600: #2563EB;
+        }
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF; --bg-secondary: #F8FAFC; --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A; --text-secondary: #64748B; --text-tertiary: #94A3B8;
+            --border-color: #E2E8F0; --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255,255,255,0.85); --sidebar-hover: rgba(255,255,255,0.08);
+            --topbar-bg: rgba(255,255,255,0.95); --topbar-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            --footer-bg: #0F172A; --neutral-400: #94A3B8;
+        }
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A; --bg-secondary: #1E293B; --bg-tertiary: #334155;
+            --text-primary: #F1F5F9; --text-secondary: #94A3B8; --text-tertiary: #64748B;
+            --border-color: #334155; --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255,255,255,0.85); --sidebar-hover: rgba(255,255,255,0.08);
+            --topbar-bg: rgba(30,41,59,0.95); --topbar-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            --footer-bg: #020617; --neutral-400: #64748B;
+        }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg-secondary); color: var(--text-primary); margin: 0; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease; }
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar { width: 260px; background: var(--sidebar-bg); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; height: 100vh; z-index: 1000; overflow-y: auto; }
+        .sidebar-header { padding: 0; }
+        .client-banner { background: linear-gradient(135deg, rgba(233,78,27,0.12) 0%, rgba(233,78,27,0.05) 100%); padding: 1rem 1.25rem; border-bottom: 1px solid rgba(233,78,27,0.15); display: flex; align-items: center; justify-content: center; }
+        .marjane-logo { height: 50px; width: auto; }
+        .logo-section { display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .logo-icon { font-size: 1.75rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; color: white; }
+        .logo-subtitle { font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-top: 0.125rem; }
+        .nav-menu { flex: 1; padding: 1rem 0; }
+        .nav-section-title { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.35); padding: 0.75rem 1.25rem 0.5rem; margin-top: 0.5rem; }
+        .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem; color: var(--sidebar-text); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 150ms ease; border-left: 3px solid transparent; }
+        .nav-item:hover { background: var(--sidebar-hover); color: white; }
+        .nav-item.active { background: rgba(255,255,255,0.1); color: white; border-left-color: #F59E0B; font-weight: 600; }
+        .nav-item .material-symbols-outlined { font-size: 1.25rem; opacity: 0.7; }
+        .nav-item.active .material-symbols-outlined { opacity: 1; }
+
+        /* ==================== MAIN ==================== */
+        .main-content { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* ==================== TOPBAR ==================== */
+        .topbar { height: 70px; background: var(--topbar-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; position: sticky; top: 0; z-index: 999; box-shadow: var(--topbar-shadow); }
+        .page-title-section h1 { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+        .page-title-section p { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 0.125rem; }
+        .topbar-center { flex: 1; display: flex; justify-content: center; max-width: 600px; margin: 0 2rem; }
+        .ai-search-container { position: relative; width: 100%; }
+        .search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 1.25rem; color: var(--text-secondary); }
+        .ai-search { width: 100%; padding: 0.625rem 4rem 0.625rem 2.5rem; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-tertiary); color: var(--text-primary); font-size: 0.875rem; outline: none; transition: all 200ms ease; }
+        .ai-search:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(71,85,105,0.15); }
+        .ai-badge { position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); color: white; font-size: 0.6875rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 6px; }
+        .topbar-actions { display: flex; align-items: center; gap: 1rem; }
+        .header-icons { display: flex; align-items: center; gap: 0.5rem; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border-color); background: var(--bg-primary); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); transition: all 150ms ease; position: relative; }
+        .icon-btn:hover { border-color: var(--primary-500); color: var(--primary-500); background: var(--bg-tertiary); }
+        .badge-notif { position: absolute; top: -4px; right: -4px; background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%); color: white; font-size: 0.625rem; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg-primary); }
+        .language-selector { display: flex; align-items: center; gap: 0.25rem; background: var(--bg-tertiary); border-radius: 8px; padding: 0.25rem; }
+        .lang-option { display: flex; align-items: center; gap: 0.25rem; padding: 0.375rem 0.625rem; border: none; background: transparent; color: var(--text-secondary); font-size: 0.8125rem; font-weight: 600; cursor: pointer; border-radius: 6px; transition: all 150ms ease; }
+        .lang-option.active { background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .user-profile { display: flex; align-items: center; gap: 0.75rem; padding-left: 1rem; border-left: 1px solid var(--border-color); }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.875rem; }
+        .user-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+        .user-role { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* ==================== BREADCRUMB ==================== */
+        .breadcrumb { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: var(--text-secondary); padding: 0.875rem 2rem; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); }
+        .breadcrumb a { color: var(--info-500); text-decoration: none; font-weight: 500; transition: color 150ms ease; }
+        .breadcrumb a:hover { color: var(--info-600); text-decoration: underline; }
+        .breadcrumb-separator { color: var(--neutral-400); font-size: 0.75rem; }
+        .breadcrumb-current { color: var(--text-primary); font-weight: 600; }
+
+        /* ==================== PAGE ==================== */
+        .page-content { padding: 2rem; flex: 1; }
+        .section-header { font-size: 1.125rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+        .section-subtitle { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6; }
+
+        /* Summary row */
+        .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2.5rem; }
+        .summary-card { background: var(--card-bg); border-radius: 12px; padding: 1.25rem; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); border-left: 4px solid var(--border-color); }
+        .summary-card.green { border-left-color: var(--success-500); }
+        .summary-card.blue { border-left-color: var(--info-500); }
+        .summary-card.amber { border-left-color: var(--warning-500); }
+        .summary-card.purple { border-left-color: #8B5CF6; }
+        .summary-label { font-size: 0.8125rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 0.5rem; }
+        .summary-value { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); }
+        .summary-detail { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.375rem; }
+
+        /* ==================== PRACTICE CARDS ==================== */
+        .practices-grid { display: flex; flex-direction: column; gap: 2rem; margin-bottom: 2.5rem; }
+
+        .practice-card { background: var(--card-bg); border-radius: 14px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); overflow: hidden; }
+        .practice-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); }
+        .practice-title-group { display: flex; align-items: flex-start; gap: 1rem; flex: 1; }
+        .practice-icon-wrap { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .practice-icon-wrap .material-symbols-outlined { font-size: 1.5rem; color: white; }
+        .practice-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+        .practice-origin { font-size: 0.8125rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.375rem; margin-top: 0.25rem; }
+        .practice-origin .material-symbols-outlined { font-size: 0.875rem; }
+        .practice-status { display: flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+        .practice-status.validated { background: rgba(16,185,129,0.1); color: var(--success-500); }
+        .practice-status.piloting { background: rgba(59,130,246,0.1); color: var(--info-500); }
+        .practice-status.emerging { background: rgba(245,158,11,0.1); color: var(--warning-500); }
+
+        .practice-body { padding: 1.5rem; }
+
+        /* Before/After split */
+        .ba-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.25rem; }
+        .ba-panel { padding: 1rem 1.25rem; border-radius: 10px; }
+        .ba-before { background: rgba(239,68,68,0.04); border: 1px solid rgba(239,68,68,0.15); }
+        .ba-after { background: rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.15); }
+        .ba-label { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.375rem; }
+        .ba-before .ba-label { color: var(--error-500); }
+        .ba-after .ba-label { color: var(--success-500); }
+        .ba-metric { display: flex; justify-content: space-between; align-items: baseline; padding: 0.375rem 0; border-bottom: 1px solid var(--border-color); }
+        .ba-metric:last-child { border-bottom: none; }
+        .ba-metric-name { font-size: 0.8125rem; color: var(--text-secondary); }
+        .ba-metric-val { font-size: 0.875rem; font-weight: 700; }
+        .ba-before .ba-metric-val { color: var(--error-600); }
+        .ba-after .ba-metric-val { color: var(--success-600); }
+
+        /* Evidence block */
+        .practice-evidence { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.7; padding: 1rem 1.25rem; background: var(--bg-secondary); border-radius: 10px; border-left: 3px solid var(--info-500); margin-bottom: 1.25rem; }
+        .practice-evidence strong { color: var(--text-primary); font-weight: 600; }
+        .practice-evidence .positive { color: var(--success-600); font-weight: 600; }
+
+        /* Correlation signals */
+        .correlation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+        .correlation-chip { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 0.875rem; background: var(--bg-tertiary); border-radius: 8px; font-size: 0.75rem; color: var(--text-secondary); border: 1px solid var(--border-color); }
+        .correlation-chip .material-symbols-outlined { font-size: 1rem; }
+        .corr-label { font-weight: 500; }
+        .corr-value { font-weight: 700; color: var(--text-primary); margin-left: auto; }
+
+        /* Adoption tracker */
+        .adoption-tracker { padding: 1rem 1.5rem; border-top: 1px solid var(--border-color); background: var(--bg-secondary); }
+        .adoption-title { font-size: 0.75rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.75rem; }
+        .adoption-stores { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .adoption-store { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.875rem; border-radius: 8px; font-size: 0.75rem; font-weight: 600; border: 1px solid var(--border-color); background: var(--card-bg); }
+        .adoption-store .material-symbols-outlined { font-size: 0.875rem; }
+        .adoption-store.adopted { border-color: rgba(16,185,129,0.3); color: var(--success-500); }
+        .adoption-store.testing { border-color: rgba(59,130,246,0.3); color: var(--info-500); }
+        .adoption-store.pending { border-color: rgba(148,163,184,0.3); color: var(--text-tertiary); }
+        .adoption-delta { font-size: 0.625rem; color: var(--text-tertiary); font-weight: 400; }
+
+        /* ==================== CHARTS ==================== */
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2.5rem; }
+        .chart-card { background: var(--card-bg); border-radius: 14px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); overflow: hidden; }
+        .chart-card.full-width { grid-column: span 2; }
+        .chart-card-header { display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color); }
+        .chart-card-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+        .chart-card-subtitle { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem; }
+        .chart-container { padding: 1rem 1.5rem 1.5rem; }
+        .chart-area { width: 100%; height: 320px; }
+        .chart-insight { display: flex; align-items: flex-start; gap: 0.625rem; padding: 1rem 1.5rem; background: var(--bg-secondary); border-top: 1px solid var(--border-color); font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.6; }
+        .chart-insight .material-symbols-outlined { font-size: 1.125rem; color: var(--info-500); flex-shrink: 0; margin-top: 0.125rem; }
+        .chart-insight strong { color: var(--text-primary); }
+
+        /* ==================== METHODOLOGY ==================== */
+        .methodology-note { background: var(--card-bg); border-radius: 12px; box-shadow: var(--card-shadow); border: 1px solid var(--border-color); padding: 1.25rem 1.5rem; margin-bottom: 2rem; }
+        .methodology-note h4 { font-size: 0.875rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+        .methodology-note p { font-size: 0.75rem; color: var(--text-tertiary); line-height: 1.7; }
+
+        /* ==================== THEME TOGGLE ==================== */
+        .theme-toggle { position: fixed; right: 2rem; bottom: 2rem; width: 56px; height: 56px; border-radius: 50%; background: var(--card-bg); border: 2px solid var(--border-color); box-shadow: var(--card-shadow), 0 4px 16px rgba(0,0,0,0.15); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1001; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .theme-toggle:hover { transform: scale(1.1) rotate(15deg); }
+        .theme-icon { font-size: 1.5rem; }
+        body[data-theme="light"] .theme-icon.sun { display: block; } body[data-theme="light"] .theme-icon.moon { display: none; }
+        body[data-theme="dark"] .theme-icon.sun { display: none; } body[data-theme="dark"] .theme-icon.moon { display: block; }
+
+        /* ==================== FOOTER ==================== */
+        .footer { background: var(--footer-bg); border-top: 1px solid rgba(255,255,255,0.1); padding: 1.5rem 2rem; margin-top: auto; }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; }
+        .footer-text { color: rgba(255,255,255,0.7); font-size: 0.875rem; }
+        .footer-branding { display: flex; align-items: center; gap: 0.5rem; color: rgba(255,255,255,0.6); font-size: 0.8125rem; margin-top: 0.25rem; }
+        .footer-branding strong { background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; }
+        .footer-links { display: flex; gap: 2rem; }
+        .footer-links a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.875rem; transition: color 150ms ease; }
+        .footer-links a:hover { color: white; }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════════ */
+        .workflow-bar { background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem 0.625rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+        .workflow-track { display: flex; align-items: flex-start; min-width: 680px; }
+        .wf-node { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; color: var(--text-tertiary); transition: color 0.2s ease; cursor: pointer; }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+        .wf-node:not(:first-child)::before { content: ''; position: absolute; top: 15px; left: 0; right: 50%; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-node:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 50%; right: 0; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); border: 2.5px solid var(--border-color); z-index: 1; position: relative; transition: all 0.25s ease; }
+        .wf-circle .material-symbols-outlined { font-size: 15px; color: var(--text-tertiary); transition: color 0.2s; }
+        .wf-label { margin-top: 0.3rem; font-size: 0.6875rem; font-weight: 500; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .wf-node.done::before, .wf-node.done::after { background: #10B981; }
+        .wf-node.done .wf-circle { background: #10B981; border-color: #10B981; }
+        .wf-node.done .wf-circle .material-symbols-outlined { color: white; }
+        .wf-node.done .wf-label { color: var(--text-secondary); }
+        .wf-node.active::before { background: linear-gradient(90deg, #10B981, #F59E0B); }
+        .wf-node.active .wf-circle { background: #F59E0B; border-color: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+        .wf-node.active .wf-circle .material-symbols-outlined { color: white; font-weight: 600; }
+        .wf-node.active .wf-label { color: #F59E0B; font-weight: 700; }
+        @keyframes wf-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); } 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); } }
+        .wf-node.active .wf-circle { animation: wf-pulse 2.5s ease-in-out infinite; }
+        @media (max-width: 768px) { .workflow-bar { padding: 0.75rem 1rem 0.5rem; } .workflow-track { min-width: 500px; } .wf-label { display: none; } .wf-circle { width: 28px; height: 28px; } .wf-circle .material-symbols-outlined { font-size: 13px; } .wf-node:not(:first-child)::before { top: 13px; height: 2px; } .wf-node:not(:last-child)::after { top: 13px; height: 2px; } }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1400px) { .summary-row { grid-template-columns: repeat(2, 1fr); } .charts-row { grid-template-columns: 1fr; } .chart-card.full-width { grid-column: span 1; } }
+        @media (max-width: 768px) { .sidebar { transform: translateX(-260px); } .main-content { margin-left: 0; } .summary-row { grid-template-columns: 1fr; } .ba-split { grid-template-columns: 1fr; } .theme-toggle { right: 1rem; bottom: 1rem; width: 48px; height: 48px; } }
+    </style>
+</head>
+<body data-theme="light">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+    </button>
+
+    <div class="app-container">
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                        <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                        <text x="100" y="105" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                        <text x="145" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E94E1B" text-anchor="end">market</text>
+                    </svg>
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍎</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item"><span class="material-symbols-outlined">dashboard</span><span data-i18n="nav.dashboard">Tableau de Bord</span></a>
+                <a href="regional-overview.html" class="nav-item"><span class="material-symbols-outlined">public</span><span data-i18n="nav.regional">Vue Régionale</span></a>
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item"><span class="material-symbols-outlined">store</span><span data-i18n="nav.stores">Performance Magasins</span></a>
+                <a href="critical-issues.html" class="nav-item"><span class="material-symbols-outlined">notifications_active</span><span data-i18n="nav.critical">Alertes Critiques</span></a>
+                <a href="alert-management.html" class="nav-item"><span class="material-symbols-outlined">notification_important</span><span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span></a>
+                <a href="manager-performance.html" class="nav-item"><span class="material-symbols-outlined">groups</span><span data-i18n="nav.managers">Performance Managers</span></a>
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item"><span class="material-symbols-outlined">assessment</span><span data-i18n="nav.reports">Rapports d'Affaires</span></a>
+                <a href="trends-forecast.html" class="nav-item"><span class="material-symbols-outlined">trending_up</span><span data-i18n="nav.trends">Tendances & Prévisions</span></a>
+                <a href="best-practices.html" class="nav-item active"><span class="material-symbols-outlined">auto_awesome</span><span data-i18n="nav.practices">Bonnes Pratiques</span></a>
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item"><span class="material-symbols-outlined">settings</span><span data-i18n="nav.settings">Paramètres</span></a>
+            </nav>
+        </aside>
+
+        <!-- ==================== MAIN ==================== -->
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1>
+                        <span class="material-symbols-outlined" style="color: #10B981;">auto_awesome</span>
+                        <span data-i18n="page.title">Bonnes Pratiques & Processus</span>
+                    </h1>
+                    <p data-i18n="page.subtitle">Pratiques corrélées aux résultats visuels — propagation réseau</p>
+                </div>
+                <div class="topbar-center">
+                    <div class="ai-search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" class="ai-search" placeholder="Rechercher pratique, magasin, corrélation..." data-i18n-placeholder="search.placeholder">
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-btn"><span class="material-symbols-outlined">notifications</span><span class="badge-notif">8</span></button>
+                        <button class="icon-btn"><span class="material-symbols-outlined">download</span></button>
+                    </div>
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">🇲🇦 FR</button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">🇬🇧 EN</button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">SB</div>
+                        <div>
+                            <div class="user-name">Sofiane B.</div>
+                            <div class="user-role" data-i18n="user.role">Directeur des Opérations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node done" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node done" title="Trier les alertes par priorité">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">filter_list</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node done" title="Analyser les causes racines">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">troubleshoot</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node done" title="Exécuter les actions correctives">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node done" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">assessment</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node done" title="Anticiper les tendances futures">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node done" title="Évaluer la performance des managers">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node active" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">share</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <a href="executive-dashboard.html" data-i18n="breadcrumb.dashboard">Tableau de Bord</a>
+                <span class="breadcrumb-separator">›</span>
+                <span class="breadcrumb-current" data-i18n="breadcrumb.current">Bonnes Pratiques</span>
+            </div>
+
+            <div class="page-content">
+
+                <!-- ==================== SUMMARY ROW ==================== -->
+                <div class="summary-row">
+                    <div class="summary-card green">
+                        <div class="summary-label" data-i18n="sum.validated">Pratiques Validées</div>
+                        <div class="summary-value">3</div>
+                        <div class="summary-detail" data-i18n="sum.validated.detail">Impact confirmé sur ≥2 magasins, ≥4 semaines</div>
+                    </div>
+                    <div class="summary-card blue">
+                        <div class="summary-label" data-i18n="sum.piloting">En Phase Pilote</div>
+                        <div class="summary-value">2</div>
+                        <div class="summary-detail" data-i18n="sum.piloting.detail">Test en cours sur 1 à 2 magasins</div>
+                    </div>
+                    <div class="summary-card amber">
+                        <div class="summary-label" data-i18n="sum.correlations">Corrélations Détectées</div>
+                        <div class="summary-value">7</div>
+                        <div class="summary-detail" data-i18n="sum.correlations.detail">Liens action → résultat visuel identifiés par IA</div>
+                    </div>
+                    <div class="summary-card purple">
+                        <div class="summary-label" data-i18n="sum.savings">Économies Réseau Estimées</div>
+                        <div class="summary-value">32-48k</div>
+                        <div class="summary-detail" data-i18n="sum.savings.detail">MAD/mois si adoption complète (estimation conservatrice)</div>
+                    </div>
+                </div>
+
+                <!-- ==================== HOW IT WORKS ==================== -->
+                <div class="section-header">
+                    <span class="material-symbols-outlined" style="color: var(--info-500);">psychology</span>
+                    <span data-i18n="how.title">Comment ça fonctionne</span>
+                </div>
+                <p class="section-subtitle" data-i18n="how.subtitle">
+                    Le système corrèle en continu les changements visuels captés par les caméras (qualité, densité, température) avec les actions enregistrées (alertes traitées, livraisons ajustées, processus modifiés). Quand un même schéma action→amélioration se répète dans un magasin, il est signalé comme pratique candidate. Quand il fonctionne sur ≥2 magasins pendant ≥4 semaines, il est « validé ».
+                </p>
+
+                <!-- ==================== PRACTICE 1: 4h Rotation ==================== -->
+                <div class="section-header" style="margin-top: 1rem;">
+                    <span class="material-symbols-outlined" style="color: var(--success-500);">verified</span>
+                    <span data-i18n="practices.validated.title">Pratiques Validées</span>
+                </div>
+                <p class="section-subtitle" data-i18n="practices.validated.subtitle">Impact confirmé de manière reproductible — prêtes pour déploiement réseau.</p>
+
+                <div class="practices-grid">
+
+                    <!-- Practice 1: 4h Shelf Rotation -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <div class="practice-title-group">
+                                <div class="practice-icon-wrap" style="background: linear-gradient(135deg, #10B981, #059669);">
+                                    <span class="material-symbols-outlined">autorenew</span>
+                                </div>
+                                <div>
+                                    <div class="practice-title" data-i18n="p1.title">Roulement de Réapprovisionnement 4h</div>
+                                    <div class="practice-origin">
+                                        <span class="material-symbols-outlined">store</span>
+                                        <span data-i18n="p1.origin">Origine : Agadir Founty — Rachid Amine (jan. 2026)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="practice-status validated" data-i18n="status.validated">✓ Validée</div>
+                        </div>
+                        <div class="practice-body">
+                            <div class="ba-split">
+                                <div class="ba-panel ba-before">
+                                    <div class="ba-label"><span class="material-symbols-outlined">visibility_off</span> <span data-i18n="ba.before">Avant (déc. 2025)</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.b.density">Densité moyenne</span><span class="ba-metric-val">81%</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.b.empty">Alertes vides / sem.</span><span class="ba-metric-val">2.3</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.b.response">Temps réponse</span><span class="ba-metric-val">68 min</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.b.method">Méthode</span><span class="ba-metric-val">Ad hoc</span></div>
+                                </div>
+                                <div class="ba-panel ba-after">
+                                    <div class="ba-label"><span class="material-symbols-outlined">visibility</span> <span data-i18n="ba.after">Après (fév. 2026)</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.a.density">Densité moyenne</span><span class="ba-metric-val">96%</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.a.empty">Alertes vides / sem.</span><span class="ba-metric-val">0</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.a.response">Temps réponse</span><span class="ba-metric-val">22 min</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p1.a.method">Méthode</span><span class="ba-metric-val">Cycle IA 4h</span></div>
+                                </div>
+                            </div>
+                            <div class="practice-evidence" data-i18n="p1.evidence">
+                                <strong>Corrélation détectée :</strong> les caméras montraient un schéma régulier — la densité chutait sous 80% entre 11h-12h et 15h-16h, entre les passages de réappro. Rachid a instauré un cycle fixe toutes les 4 heures synchronisé avec les lectures IA. <strong class="positive">En 6 semaines, les alertes de rayons vides sont tombées à zéro</strong>. Le même protocole a été testé à Marrakech (sem. 9) et Casa Maârif (sem. 10) — les premiers résultats montrent +6 pts de densité à Marrakech après 2 semaines.
+                            </div>
+                            <div class="correlation-grid">
+                                <div class="correlation-chip"><span class="material-symbols-outlined">schedule</span><span class="corr-label" data-i18n="p1.c1">Fréquence réappro.</span><span class="corr-value">4h fixe</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">sensors</span><span class="corr-label" data-i18n="p1.c2">Seuil IA</span><span class="corr-value">&lt; 85%</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">groups</span><span class="corr-label" data-i18n="p1.c3">Équipe formée</span><span class="corr-value">2 pers.</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">savings</span><span class="corr-label" data-i18n="p1.c4">Ruptures évitées</span><span class="corr-value">~12/mois</span></div>
+                            </div>
+                        </div>
+                        <div class="adoption-tracker">
+                            <div class="adoption-title" data-i18n="adoption.title">Adoption réseau</div>
+                            <div class="adoption-stores">
+                                <div class="adoption-store adopted"><span class="material-symbols-outlined">check_circle</span>Agadir <span class="adoption-delta">+15 pts densité</span></div>
+                                <div class="adoption-store testing"><span class="material-symbols-outlined">science</span>Marrakech <span class="adoption-delta">+6 pts (2 sem.)</span></div>
+                                <div class="adoption-store testing"><span class="material-symbols-outlined">science</span>Casa Maârif <span class="adoption-delta">en test</span></div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Rabat</div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Tanger</div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Fès</div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Casa Plage</div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Casa Aïn Diab</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Practice 2: Delivery Rescheduling -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <div class="practice-title-group">
+                                <div class="practice-icon-wrap" style="background: linear-gradient(135deg, #3B82F6, #2563EB);">
+                                    <span class="material-symbols-outlined">local_shipping</span>
+                                </div>
+                                <div>
+                                    <div class="practice-title" data-i18n="p2.title">Recalage Livraison par Données Densité</div>
+                                    <div class="practice-origin">
+                                        <span class="material-symbols-outlined">store</span>
+                                        <span data-i18n="p2.origin">Origine : Rabat Centre Ville — Fatima Zahra El Idrissi (jan. 2026)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="practice-status validated" data-i18n="status.validated">✓ Validée</div>
+                        </div>
+                        <div class="practice-body">
+                            <div class="ba-split">
+                                <div class="ba-panel ba-before">
+                                    <div class="ba-label"><span class="material-symbols-outlined">visibility_off</span> <span data-i18n="ba.before">Avant (déc. 2025)</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.b.density13">Densité 13h</span><span class="ba-metric-val">68%</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.b.delivery">Heure livraison</span><span class="ba-metric-val">08h00</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.b.stockout">Ruptures/sem.</span><span class="ba-metric-val">3.1</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.b.demand">Pic demande</span><span class="ba-metric-val">12h-14h</span></div>
+                                </div>
+                                <div class="ba-panel ba-after">
+                                    <div class="ba-label"><span class="material-symbols-outlined">visibility</span> <span data-i18n="ba.after">Après (fév. 2026)</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.a.density13">Densité 13h</span><span class="ba-metric-val">84%</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.a.delivery">Heure livraison</span><span class="ba-metric-val">11h00</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.a.stockout">Ruptures/sem.</span><span class="ba-metric-val">0.5</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p2.a.demand">Couverture pic</span><span class="ba-metric-val">95%</span></div>
+                                </div>
+                            </div>
+                            <div class="practice-evidence" data-i18n="p2.evidence">
+                                <strong>Corrélation détectée :</strong> le système a identifié que la densité bananes chutait systématiquement sous 70% entre 12h30–14h, alors que la livraison arrivait à 08h — 4 à 5 heures avant le pic de demande. Fatima Zahra a utilisé ces données pour négocier un <strong class="positive">recalage permanent à 11h</strong> avec le fournisseur AgriMaroc. Les données caméra après changement montrent que le stock banane est encore à 84% au moment du pic de 13h. La pratique est maintenant testée sur Tanger pour les agrumes (fournisseur Souss Citrus), où un schéma similaire a été détecté.
+                            </div>
+                            <div class="correlation-grid">
+                                <div class="correlation-chip"><span class="material-symbols-outlined">query_stats</span><span class="corr-label" data-i18n="p2.c1">Creux identifié</span><span class="corr-value">12h30–14h</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">local_shipping</span><span class="corr-label" data-i18n="p2.c2">Décalage livraison</span><span class="corr-value">+3h</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">inventory</span><span class="corr-label" data-i18n="p2.c3">Fournisseur</span><span class="corr-value">AgriMaroc</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">savings</span><span class="corr-label" data-i18n="p2.c4">Impact estimé</span><span class="corr-value">3-6k MAD/mois</span></div>
+                            </div>
+                        </div>
+                        <div class="adoption-tracker">
+                            <div class="adoption-title" data-i18n="adoption.title">Adoption réseau</div>
+                            <div class="adoption-stores">
+                                <div class="adoption-store adopted"><span class="material-symbols-outlined">check_circle</span>Rabat <span class="adoption-delta">+16 pts densité</span></div>
+                                <div class="adoption-store testing"><span class="material-symbols-outlined">science</span>Tanger <span class="adoption-delta">agrumes, sem. 10</span></div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Autres magasins</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Practice 3: Temperature-Triggered Quality Protocol -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <div class="practice-title-group">
+                                <div class="practice-icon-wrap" style="background: linear-gradient(135deg, #F59E0B, #D97706);">
+                                    <span class="material-symbols-outlined">thermostat</span>
+                                </div>
+                                <div>
+                                    <div class="practice-title" data-i18n="p3.title">Protocole Qualité Déclenché par Température</div>
+                                    <div class="practice-origin">
+                                        <span class="material-symbols-outlined">store</span>
+                                        <span data-i18n="p3.origin">Origine : Casa Blanca Plage — Youssef Benali (fév. 2026)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="practice-status validated" data-i18n="status.validated">✓ Validée</div>
+                        </div>
+                        <div class="practice-body">
+                            <div class="ba-split">
+                                <div class="ba-panel ba-before">
+                                    <div class="ba-label"><span class="material-symbols-outlined">visibility_off</span> <span data-i18n="ba.before">Avant (jan. 2026)</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.b.control">Contrôle temp.</span><span class="ba-metric-val">Aucun</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.b.defect">Taux défaut post-incident</span><span class="ba-metric-val">18.2%</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.b.detection">Détection panne</span><span class="ba-metric-val">Via défauts visuels</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.b.delay">Délai moyen</span><span class="ba-metric-val">4-6h</span></div>
+                                </div>
+                                <div class="ba-panel ba-after">
+                                    <div class="ba-label"><span class="material-symbols-outlined">visibility</span> <span data-i18n="ba.after">Après (fév. 2026)</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.a.control">Contrôle temp.</span><span class="ba-metric-val">Quotidien 07h</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.a.defect">Taux défaut moyen</span><span class="ba-metric-val">4.1%</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.a.detection">Détection panne</span><span class="ba-metric-val">Proactif + IA</span></div>
+                                    <div class="ba-metric"><span class="ba-metric-name" data-i18n="p3.a.delay">Délai moyen</span><span class="ba-metric-val">&lt; 30 min</span></div>
+                                </div>
+                            </div>
+                            <div class="practice-evidence" data-i18n="p3.evidence">
+                                <strong>Corrélation détectée :</strong> après l'incident du 25 février, le système a identifié que les caméras avaient capté une dégradation visuelle progressive (taches, ramollissement) 4 à 6 heures avant que l'alerte « défaut rate > 15% » ne se déclenche — le compresseur était en panne depuis la nuit. Youssef a instauré une <strong class="positive">vérification température manuelle à l'ouverture (07h)</strong> couplée à une alerte IA automatique si le taux de défaut frais dépasse 6% sur 2 lectures consécutives. Cette double vérification — humaine + machine — réduit le délai de détection de 4-6h à moins de 30 min. La corrélation température → qualité visuelle est maintenant documentée : <strong>+1°C au-dessus de la consigne = +2.3% de défauts visuels sous 72h</strong>.
+                            </div>
+                            <div class="correlation-grid">
+                                <div class="correlation-chip"><span class="material-symbols-outlined">thermostat</span><span class="corr-label" data-i18n="p3.c1">Corrélation temp.</span><span class="corr-value">+1°C = +2.3% défaut</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">timer</span><span class="corr-label" data-i18n="p3.c2">Délai détection</span><span class="corr-value">4-6h → &lt;30 min</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">build</span><span class="corr-label" data-i18n="p3.c3">Vérification</span><span class="corr-value">Humain + IA</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">savings</span><span class="corr-label" data-i18n="p3.c4">Perte évitée</span><span class="corr-value">~60 kg/incident</span></div>
+                            </div>
+                        </div>
+                        <div class="adoption-tracker">
+                            <div class="adoption-title" data-i18n="adoption.title">Adoption réseau</div>
+                            <div class="adoption-stores">
+                                <div class="adoption-store adopted"><span class="material-symbols-outlined">check_circle</span>Casa Plage <span class="adoption-delta">0 incident depuis</span></div>
+                                <div class="adoption-store adopted"><span class="material-symbols-outlined">check_circle</span>Rabat <span class="adoption-delta">adopté sem. 8</span></div>
+                                <div class="adoption-store testing"><span class="material-symbols-outlined">science</span>Agadir <span class="adoption-delta">sem. 10</span></div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Marrakech</div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Tanger</div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Fès</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /practices-grid validated -->
+
+                <!-- ==================== PILOTING PRACTICES ==================== -->
+                <div class="section-header" style="margin-top: 0.5rem;">
+                    <span class="material-symbols-outlined" style="color: var(--info-500);">science</span>
+                    <span data-i18n="practices.piloting.title">En Phase Pilote</span>
+                </div>
+                <p class="section-subtitle" data-i18n="practices.piloting.subtitle">Corrélations prometteuses identifiées par le système — en observation sur un nombre limité de magasins.</p>
+
+                <div class="practices-grid">
+
+                    <!-- Practice 4: Supplier Quality Cross-Reference -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <div class="practice-title-group">
+                                <div class="practice-icon-wrap" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                                    <span class="material-symbols-outlined">compare_arrows</span>
+                                </div>
+                                <div>
+                                    <div class="practice-title" data-i18n="p4.title">Scoring Fournisseur par Comparaison Multi-Magasin</div>
+                                    <div class="practice-origin">
+                                        <span class="material-symbols-outlined">smart_toy</span>
+                                        <span data-i18n="p4.origin">Détection IA — corrélation cross-store (fév. 2026)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="practice-status piloting" data-i18n="status.piloting">◎ Pilote</div>
+                        </div>
+                        <div class="practice-body">
+                            <div class="practice-evidence" data-i18n="p4.evidence">
+                                Le système a détecté que les lots fraises d'<strong>AgriMaroc</strong> arrivant à Casa Plage, Rabat et Marrakech montraient des taux de défaut visuels significativement différents : <strong>3.8% à Rabat</strong> (stockage froid immédiat) vs <strong>9.2% à Marrakech</strong> (attente 2h en quai). La même origine fournisseur, des résultats visuels différents selon les conditions de réception. Le système propose maintenant un <strong class="positive">score qualité fournisseur normalisé</strong> : même lot, mêmes conditions → le delta est attribuable au fournisseur. Conditions différentes → le delta est attribuable aux pratiques de réception. Cela permet de distinguer un problème fournisseur d'un problème process magasin sans ambiguïté.
+                            </div>
+                            <div class="correlation-grid">
+                                <div class="correlation-chip"><span class="material-symbols-outlined">factory</span><span class="corr-label" data-i18n="p4.c1">Fournisseur testé</span><span class="corr-value">AgriMaroc</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">ac_unit</span><span class="corr-label" data-i18n="p4.c2">Facteur clé</span><span class="corr-value">Délai mise en froid</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">difference</span><span class="corr-label" data-i18n="p4.c3">Delta défaut</span><span class="corr-value">3.8% vs 9.2%</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">store</span><span class="corr-label" data-i18n="p4.c4">Magasins comparés</span><span class="corr-value">3</span></div>
+                            </div>
+                        </div>
+                        <div class="adoption-tracker">
+                            <div class="adoption-title" data-i18n="adoption.title">Adoption réseau</div>
+                            <div class="adoption-stores">
+                                <div class="adoption-store testing"><span class="material-symbols-outlined">science</span>Rabat, Casa Plage, Marrakech <span class="adoption-delta">3 magasins en test</span></div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Extension prévue sem. 12</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Practice 5: Peak-Aligned Refill Scheduling -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <div class="practice-title-group">
+                                <div class="practice-icon-wrap" style="background: linear-gradient(135deg, #EC4899, #DB2777);">
+                                    <span class="material-symbols-outlined">event_repeat</span>
+                                </div>
+                                <div>
+                                    <div class="practice-title" data-i18n="p5.title">Réappro Calé sur les Pics Visuels de Demande</div>
+                                    <div class="practice-origin">
+                                        <span class="material-symbols-outlined">smart_toy</span>
+                                        <span data-i18n="p5.origin">Détection IA — patterns horaires densité (fév. 2026)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="practice-status piloting" data-i18n="status.piloting">◎ Pilote</div>
+                        </div>
+                        <div class="practice-body">
+                            <div class="practice-evidence" data-i18n="p5.evidence">
+                                En analysant les lectures de densité heure par heure sur 4 semaines, le système a identifié des <strong>patterns de consommation par magasin</strong> : Casa Maârif a un pic à 18h-19h (quartier résidentiel, après bureau), Tanger a un pic à 10h-11h (marché matinal), Agadir a deux pics (12h et 17h). Le système propose de <strong class="positive">caler les fenêtres de réappro 30 à 60 min avant chaque pic détecté</strong>, plutôt que de suivre un planning fixe identique. Le pilote à Casa Maârif (réappro calé 17h30 au lieu de 15h) montre une <strong class="positive">densité au pic de 18h passée de 76% à 88%</strong> en 2 semaines. Donnée encore trop récente pour valider — besoin de 4 semaines complètes.
+                            </div>
+                            <div class="correlation-grid">
+                                <div class="correlation-chip"><span class="material-symbols-outlined">schedule</span><span class="corr-label" data-i18n="p5.c1">Pics identifiés</span><span class="corr-value">Par magasin</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">timer</span><span class="corr-label" data-i18n="p5.c2">Anticipation</span><span class="corr-value">30-60 min avant pic</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">trending_up</span><span class="corr-label" data-i18n="p5.c3">Pilote Casa Maârif</span><span class="corr-value">+12 pts densité pic</span></div>
+                                <div class="correlation-chip"><span class="material-symbols-outlined">hourglass_top</span><span class="corr-label" data-i18n="p5.c4">Durée validation</span><span class="corr-value">2 sem. restantes</span></div>
+                            </div>
+                        </div>
+                        <div class="adoption-tracker">
+                            <div class="adoption-title" data-i18n="adoption.title">Adoption réseau</div>
+                            <div class="adoption-stores">
+                                <div class="adoption-store testing"><span class="material-symbols-outlined">science</span>Casa Maârif <span class="adoption-delta">+12 pts (2 sem.)</span></div>
+                                <div class="adoption-store pending"><span class="material-symbols-outlined">hourglass_top</span>Tanger <span class="adoption-delta">prévu sem. 11</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /practices-grid piloting -->
+
+                <!-- ==================== CHARTS ==================== -->
+                <div class="charts-row">
+
+                    <!-- Chart 1: Practice Impact Comparison -->
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <div>
+                                <div class="chart-card-title">
+                                    <span class="material-symbols-outlined" style="color: var(--success-500);">stacked_bar_chart</span>
+                                    <span data-i18n="chart1.title">Impact par Pratique — Densité Avant/Après</span>
+                                </div>
+                                <div class="chart-card-subtitle" data-i18n="chart1.subtitle">Variation densité moyenne par magasin adoptant</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div id="practiceImpactChart" class="chart-area"></div>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Correlation Heatmap -->
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <div>
+                                <div class="chart-card-title">
+                                    <span class="material-symbols-outlined" style="color: #8B5CF6;">grid_on</span>
+                                    <span data-i18n="chart2.title">Matrice de Corrélation — Actions & Résultats</span>
+                                </div>
+                                <div class="chart-card-subtitle" data-i18n="chart2.subtitle">Force du lien action → amélioration visuelle (0 = aucun, 1 = fort)</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <div id="correlationChart" class="chart-area"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ==================== METHODOLOGY ==================== -->
+                <div class="methodology-note">
+                    <h4>
+                        <span class="material-symbols-outlined" style="color: var(--text-tertiary);">info</span>
+                        <span data-i18n="methodology.title">Limites & transparence</span>
+                    </h4>
+                    <p data-i18n="methodology.body">
+                        Les corrélations sont basées sur 8 à 10 semaines de données pour les pratiques validées, et 2 à 4 semaines pour les pilotes. Corrélation ne signifie pas causalité — d'autres facteurs (saisonnalité, mix produit, fréquentation) peuvent contribuer. Les estimations financières sont des fourchettes conservatrices basées sur les volumes moyens et les prix grossiste. Le système signale les pratiques candidates mais la décision de déploiement reste humaine. Nous recommandons un recul minimum de 6 semaines avant d'étendre une pratique pilote à tout le réseau.
+                    </p>
+                </div>
+
+            </div><!-- /page-content -->
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div>
+                        <div class="footer-text" data-i18n="footer.copyright">© 2026 FruitMaster AI - Executive Suite</div>
+                        <div class="footer-branding"><span data-i18n="footer.poweredby">Propulsé par</span> <strong>Azure AI Vision</strong></div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" data-i18n="footer.support">Support</a>
+                        <a href="#" data-i18n="footer.documentation">Documentation</a>
+                        <a href="#" data-i18n="footer.privacy">Confidentialité</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script>
+        const translations = {
+            fr: {
+                'page.title': 'Bonnes Pratiques & Processus', 'page.subtitle': 'Pratiques corrélées aux résultats visuels — propagation réseau',
+                'search.placeholder': 'Rechercher pratique, magasin, corrélation...', 'user.role': 'Directeur des Opérations',
+                'breadcrumb.dashboard': 'Tableau de Bord', 'breadcrumb.current': 'Bonnes Pratiques',
+                'nav.overview': 'Vue d\'ensemble', 'nav.dashboard': 'Tableau de Bord', 'nav.regional': 'Vue Régionale',
+                'nav.operations': 'Opérations', 'nav.stores': 'Performance Magasins', 'nav.critical': 'Alertes Critiques',
+                'nav.alerts_mgmt': 'Gestion des Alertes', 'nav.managers': 'Performance Managers',
+                'nav.insights': 'Analyses', 'nav.reports': 'Rapports d\'Affaires', 'nav.trends': 'Tendances & Prévisions',
+                'nav.practices': 'Bonnes Pratiques', 'nav.system': 'Système', 'nav.settings': 'Paramètres',
+                'sum.validated': 'Pratiques Validées', 'sum.piloting': 'En Phase Pilote',
+                'sum.correlations': 'Corrélations Détectées', 'sum.savings': 'Économies Réseau Estimées',
+                'how.title': 'Comment ça fonctionne',
+                'practices.validated.title': 'Pratiques Validées', 'practices.piloting.title': 'En Phase Pilote',
+                'chart1.title': 'Impact par Pratique — Densité Avant/Après', 'chart2.title': 'Matrice de Corrélation — Actions & Résultats',
+                'methodology.title': 'Limites & transparence',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite', 'footer.poweredby': 'Propulsé par',
+                'footer.support': 'Support', 'footer.documentation': 'Documentation', 'footer.privacy': 'Confidentialité',
+                'adoption.title': 'Adoption réseau',
+                'wf.detect': 'Détecter', 'wf.triage': 'Trier', 'wf.diagnose': 'Diagnostiquer', 'wf.act': 'Agir', 'wf.measure': 'Mesurer', 'wf.predict': 'Prédire', 'wf.accountable': 'Responsabiliser', 'wf.propagate': 'Propager'
+            },
+            en: {
+                'page.title': 'Best Practices & Processes', 'page.subtitle': 'Practices correlated to visual results — network propagation',
+                'search.placeholder': 'Search practice, store, correlation...', 'user.role': 'Chief Operations Officer',
+                'breadcrumb.dashboard': 'Dashboard', 'breadcrumb.current': 'Best Practices',
+                'nav.overview': 'Overview', 'nav.dashboard': 'Dashboard', 'nav.regional': 'Regional View',
+                'nav.operations': 'Operations', 'nav.stores': 'Store Performance', 'nav.critical': 'Critical Alerts',
+                'nav.alerts_mgmt': 'Alert Management', 'nav.managers': 'Manager Performance',
+                'nav.insights': 'Insights', 'nav.reports': 'Business Reports', 'nav.trends': 'Trends & Forecasts',
+                'nav.practices': 'Best Practices', 'nav.system': 'System', 'nav.settings': 'Settings',
+                'sum.validated': 'Validated Practices', 'sum.piloting': 'In Pilot Phase',
+                'sum.correlations': 'Correlations Detected', 'sum.savings': 'Estimated Network Savings',
+                'how.title': 'How it works',
+                'practices.validated.title': 'Validated Practices', 'practices.piloting.title': 'In Pilot Phase',
+                'chart1.title': 'Impact per Practice — Density Before/After', 'chart2.title': 'Correlation Matrix — Actions & Results',
+                'methodology.title': 'Limitations & transparency',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite', 'footer.poweredby': 'Powered by',
+                'footer.support': 'Support', 'footer.documentation': 'Documentation', 'footer.privacy': 'Privacy',
+                'adoption.title': 'Network adoption',
+                'wf.detect': 'Detect', 'wf.triage': 'Triage', 'wf.diagnose': 'Diagnose', 'wf.act': 'Act', 'wf.measure': 'Measure', 'wf.predict': 'Predict', 'wf.accountable': 'Accountability', 'wf.propagate': 'Propagate'
+            }
+        };
+
+        function switchLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+            });
+            const search = document.querySelector('.ai-search');
+            if (search && translations[lang]['search.placeholder']) search.placeholder = translations[lang]['search.placeholder'];
+            document.querySelectorAll('.lang-option').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-lang') === lang));
+            initCharts(lang);
+        }
+
+        function detectLanguage() {
+            const saved = localStorage.getItem('preferredLanguage');
+            if (saved) return saved;
+            return (navigator.language || '').startsWith('fr') ? 'fr' : 'en';
+        }
+    </script>
+
+    <script>
+        function getThemeColors() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            return {
+                bg: isDark ? '#1E293B' : '#FFFFFF', text: isDark ? '#94A3B8' : '#334155',
+                textLight: isDark ? '#64748B' : '#94A3B8', gridLine: isDark ? '#334155' : '#E2E8F0',
+                tooltipBg: isDark ? '#0F172A' : '#FFFFFF', tooltipBorder: isDark ? '#334155' : '#E2E8F0'
+            };
+        }
+
+        function initCharts(lang) {
+            const t = getThemeColors();
+            const isFr = lang === 'fr';
+
+            // === Chart 1: Practice Impact Before/After ===
+            const el1 = document.getElementById('practiceImpactChart');
+            if (el1) {
+                const c1 = echarts.init(el1);
+                const practices = isFr
+                    ? ['Roulement 4h\n(Agadir)', 'Roulement 4h\n(Marrakech)', 'Livraison 11h\n(Rabat)', 'Réappro pic\n(Casa Maârif)', 'Contrôle temp.\n(Casa Plage)']
+                    : ['4h Rotation\n(Agadir)', '4h Rotation\n(Marrakech)', 'Delivery 11h\n(Rabat)', 'Peak refill\n(Casa Maârif)', 'Temp check\n(Casa Plage)'];
+                c1.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.text, fontSize: 12 } },
+                    legend: { bottom: 0, textStyle: { color: t.textLight, fontSize: 11 }, data: [isFr ? 'Avant' : 'Before', isFr ? 'Après' : 'After'] },
+                    grid: { left: 60, right: 20, top: 15, bottom: 40 },
+                    xAxis: { type: 'category', data: practices, axisLabel: { color: t.textLight, fontSize: 9, interval: 0 }, axisLine: { lineStyle: { color: t.gridLine } } },
+                    yAxis: { type: 'value', min: 50, max: 100, axisLabel: { color: t.textLight, fontSize: 10, formatter: '{value}%' }, splitLine: { lineStyle: { color: t.gridLine, type: 'dashed' } } },
+                    series: [
+                        { name: isFr ? 'Avant' : 'Before', type: 'bar', data: [81, 80, 68, 76, 83], barWidth: '30%', itemStyle: { color: '#EF4444', borderRadius: [4, 4, 0, 0] } },
+                        { name: isFr ? 'Après' : 'After', type: 'bar', data: [96, 86, 84, 88, 89], barWidth: '30%', itemStyle: { color: '#10B981', borderRadius: [4, 4, 0, 0] } }
+                    ]
+                });
+                window.addEventListener('resize', () => c1.resize());
+            }
+
+            // === Chart 2: Correlation Heatmap ===
+            const el2 = document.getElementById('correlationChart');
+            if (el2) {
+                const c2 = echarts.init(el2);
+                const actions = isFr
+                    ? ['Réappro 4h', 'Livraison recalée', 'Contrôle temp.', 'Réappro pic', 'Scoring fourn.']
+                    : ['4h Refill', 'Delivery shift', 'Temp check', 'Peak refill', 'Supplier score'];
+                const results = isFr
+                    ? ['↑ Densité', '↓ Ruptures', '↓ Défauts', '↑ Qualité', '↓ Temps rép.']
+                    : ['↑ Density', '↓ Stockouts', '↓ Defects', '↑ Quality', '↓ Response'];
+                // correlation values [action_idx, result_idx, strength]
+                const data = [
+                    [0,0,0.95],[0,1,0.88],[0,2,0.20],[0,3,0.42],[0,4,0.75],
+                    [1,0,0.82],[1,1,0.91],[1,2,0.15],[1,3,0.35],[1,4,0.30],
+                    [2,0,0.10],[2,1,0.12],[2,2,0.93],[2,3,0.85],[2,4,0.65],
+                    [3,0,0.78],[3,1,0.72],[3,2,0.18],[3,3,0.40],[3,4,0.25],
+                    [4,0,0.15],[4,1,0.20],[4,2,0.70],[4,3,0.68],[4,4,0.10]
+                ];
+                c2.setOption({
+                    backgroundColor: 'transparent',
+                    tooltip: { backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder, textStyle: { color: t.text, fontSize: 12 },
+                        formatter: function(p) { return actions[p.value[0]] + ' → ' + results[p.value[1]] + '<br/><strong>' + p.value[2].toFixed(2) + '</strong>'; }
+                    },
+                    grid: { left: 100, right: 40, top: 10, bottom: 60 },
+                    xAxis: { type: 'category', data: results, axisLabel: { color: t.textLight, fontSize: 9, interval: 0, rotate: 20 }, axisLine: { lineStyle: { color: t.gridLine } }, splitArea: { show: true, areaStyle: { color: ['transparent', 'rgba(0,0,0,0.02)'] } } },
+                    yAxis: { type: 'category', data: actions, axisLabel: { color: t.textLight, fontSize: 9 }, axisLine: { lineStyle: { color: t.gridLine } } },
+                    visualMap: { min: 0, max: 1, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, textStyle: { color: t.textLight, fontSize: 10 },
+                        inRange: { color: ['#F1F5F9', '#BBF7D0', '#34D399', '#059669', '#065F46'] },
+                        text: [isFr ? 'Fort' : 'Strong', isFr ? 'Faible' : 'Weak']
+                    },
+                    series: [{
+                        type: 'heatmap', data: data,
+                        label: { show: true, fontSize: 10, fontWeight: 600, color: function(p) { return p.value[2] > 0.6 ? '#FFFFFF' : t.text; } },
+                        emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0,0,0,0.3)' } }
+                    }]
+                });
+                window.addEventListener('resize', () => c2.resize());
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const lang = detectLanguage();
+            switchLanguage(lang);
+        });
+    </script>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const newTheme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            initCharts(localStorage.getItem('preferredLanguage') || 'fr');
+        }
+        (function() { document.body.setAttribute('data-theme', localStorage.getItem('theme') || 'light'); })();
+    </script>
+</body>
+</html>

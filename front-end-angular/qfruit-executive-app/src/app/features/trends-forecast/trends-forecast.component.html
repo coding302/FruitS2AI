@@ -1,0 +1,193 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="6" [doneSteps]="[1, 2, 3, 4, 5]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<!-- Trends & Forecast -->
+<div class="page-content">
+  <div *ngIf="service.trendsLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des tendances...</p>
+  </div>
+
+  <div *ngIf="service.trendsError()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.trendsError() }}</p>
+    <button class="btn-primary" (click)="service.loadTrendsForecast()">R&eacute;essayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.trendsLoading() && !service.trendsError() && service.trendsData() as data">
+
+    <!-- ===== CHART 1: Quality Trend with Intervention Markers (full-width) ===== -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">
+            <span class="material-symbols-outlined" style="color: var(--success-500);">show_chart</span>
+            <span>Qualit&eacute; R&eacute;seau — Courbe &amp; Interventions</span>
+          </div>
+          <div class="chart-card-subtitle">Score qualit&eacute; moyen tous magasins — les marqueurs montrent les interventions et le r&eacute;tablissement</div>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="legend-dot" style="background: #3B82F6;"></span> Qualit&eacute; r&eacute;seau</div>
+          <div class="legend-item"><span class="legend-dot legend-dashed" style="border-color: #EF4444; background: #EF4444;"></span> Sans intervention (IA)</div>
+          <div class="legend-item"><span class="legend-dot legend-dashed" style="border-color: #10B981; background: #10B981;"></span> Avec intervention (IA)</div>
+          <div class="legend-item"><span class="legend-dot legend-dashed" style="border-color: #10B981;"></span> Seuil acceptable</div>
+          <div class="legend-item"><span class="legend-triangle" style="border-bottom-color: #EF4444;"></span> Incident détecté</div>
+          <div class="legend-item"><span class="legend-diamond" style="background: #F59E0B;"></span> Action corrective</div>
+          <div class="legend-item"><span class="legend-star" style="color: #10B981;">&#9733;</span> Résolution</div>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div #qualityTrendChart class="chart-area"></div>
+      </div>
+      <div class="chart-insight">
+        <span class="material-symbols-outlined">lightbulb</span>
+        <span>Les deux baisses significatives (8 F&eacute;v et 25 F&eacute;v) correspondent &agrave; des <strong>incidents r&eacute;frig&eacute;ration</strong>. Dans les deux cas, la courbe de qualit&eacute; est revenue au-dessus du seuil de 85% dans les <strong>48 &agrave; 72 heures</strong> suivant l&apos;intervention. Le rythme de r&eacute;cup&eacute;ration s&apos;acc&eacute;l&egrave;re — le second incident a &eacute;t&eacute; r&eacute;solu 30% plus vite que le premier.</span>
+      </div>
+    </div>
+
+    <!-- ===== CHART 2 & 3: Side by Side ===== -->
+    <div class="charts-grid">
+      <!-- Chart 2: Hourly Demand Pattern -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <span class="material-symbols-outlined" style="color: var(--warning-500);">schedule</span>
+              <span>Sch&eacute;ma Horaire — Densit&eacute; Stock</span>
+            </div>
+            <div class="chart-card-subtitle">Densit&eacute; moyenne par heure — le &laquo; creux de 13h &raquo;</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <div #hourlyDemandChart class="chart-area" style="height: 300px;"></div>
+        </div>
+        <div class="chart-insight">
+          <span class="material-symbols-outlined">lightbulb</span>
+          <span>Le creux de <strong>13h00</strong> persiste sur 5 des 8 magasins. Le recalage des livraisons (08h &rarr; 11h) &agrave; <strong>Rabat</strong> a remont&eacute; la densit&eacute; de 68% &agrave; 84% au pic. Ce changement est en cours de d&eacute;ploiement sur 2 autres magasins.</span>
+        </div>
+      </div>
+
+      <!-- Chart 3: Stock Density Rabat Before/After -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <span class="material-symbols-outlined" style="color: var(--info-500);">inventory_2</span>
+              <span>Densit&eacute; Stock — Rabat (Avant / Apr&egrave;s)</span>
+            </div>
+            <div class="chart-card-subtitle">Impact du recalage livraison sur la densit&eacute; &agrave; 13h</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <div #stockDensityChart class="chart-area" style="height: 300px;"></div>
+        </div>
+        <div class="chart-insight">
+          <span class="material-symbols-outlined">lightbulb</span>
+          <span>Apr&egrave;s le changement de planning (fl&egrave;che verte), la <strong>densit&eacute; &agrave; 13h ne descend plus sous 78%</strong>. Avant, elle passait r&eacute;guli&egrave;rement sous 65%. La ligne en pointill&eacute; montre la trajectoire projet&eacute;e sans intervention.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CHART 4: Cross-Store Spoilage Comparison (full-width) ===== -->
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <div>
+          <div class="chart-card-title">
+            <span class="material-symbols-outlined" style="color: var(--error-500);">compare_arrows</span>
+            <span>Taux de Pertes — Comparaison Inter-Magasins</span>
+          </div>
+          <div class="chart-card-subtitle">&Eacute;volution du taux de pertes par magasin sur 4 semaines — identifie les patterns divergents</div>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div #crossStoreChart class="chart-area"></div>
+      </div>
+      <div class="chart-insight">
+        <span class="material-symbols-outlined">lightbulb</span>
+        <span><strong>Agadir Founty</strong> montre la trajectoire d&apos;am&eacute;lioration la plus nette (6.2% &rarr; 2.1%), confirmant l&apos;impact du roulement 4h. <strong>Casa Plage</strong> a un pic temporaire (incident frigo) suivi d&apos;un retour rapide. <strong>F&egrave;s</strong> reste stable — pas de probl&egrave;me majeur mais pas d&apos;am&eacute;lioration non plus.</span>
+      </div>
+    </div>
+
+    <!-- ===== Cross-Store Comparison Table ===== -->
+    <div class="comparison-card">
+      <div class="comparison-header">
+        <h3>
+          <span class="material-symbols-outlined">leaderboard</span>
+          <span>Trajectoire par Magasin — F&eacute;vrier 2026</span>
+        </h3>
+      </div>
+      <div class="table-wrapper">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th style="text-align: left;">Magasin</th>
+              <th>Qualit&eacute; (Sem. 5)</th>
+              <th>Qualit&eacute; (Sem. 8)</th>
+              <th>&Delta; Qualit&eacute;</th>
+              <th>Densit&eacute; (Sem. 5)</th>
+              <th>Densit&eacute; (Sem. 8)</th>
+              <th>&Delta; Densit&eacute;</th>
+              <th>Facteur Cl&eacute;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let store of comparisonStores()" [class.store-highlight]="store.highlight">
+              <td>{{ store.name }}</td>
+              <td>{{ store.qualityStart }}%</td>
+              <td>{{ store.qualityEnd }}%</td>
+              <td><span class="trend-badge" [ngClass]="getTrendClass(store.qualityDelta ?? 0)">{{ (store.qualityDelta ?? 0) > 0 ? '+' : '' }}{{ store.qualityDelta }}</span></td>
+              <td>{{ store.densityStart }}%</td>
+              <td>{{ store.densityEnd }}%</td>
+              <td><span class="trend-badge" [ngClass]="getTrendClass(store.densityDelta ?? 0)">{{ (store.densityDelta ?? 0) > 0 ? '+' : '' }}{{ store.densityDelta }}</span></td>
+              <td class="key-factor">{{ store.keyFactor }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== Forecast Section ===== -->
+    <div class="forecast-card">
+      <div class="forecast-header">
+        <div>
+          <div class="chart-card-title">
+            <span class="material-symbols-outlined" style="color: #8B5CF6;">auto_awesome</span>
+            <span>Pr&eacute;visions Mars 2026</span>
+          </div>
+          <div class="chart-card-subtitle">Projections bas&eacute;es sur les tendances des 4 derni&egrave;res semaines</div>
+        </div>
+      </div>
+      <div class="forecast-body">
+        <div class="forecast-grid">
+          <div *ngFor="let item of forecastItems()" class="forecast-item">
+            <div class="forecast-period">{{ item.label }}</div>
+            <div class="forecast-value" [ngClass]="item.colorClass">{{ item.value }}</div>
+            <div class="forecast-detail">{{ item.detail }}</div>
+          </div>
+        </div>
+        <div class="forecast-caveat">
+          Ces projections extrapolent les tendances observ&eacute;es sur 4 semaines en supposant la continuit&eacute; des am&eacute;liorations en cours. Elles ne tiennent pas compte des effets saisonniers (hausse de trafic au Ramadan) ni des incidents impr&eacute;visibles (pannes, m&eacute;t&eacute;o). Elles sont indicatives, pas prescriptives.
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Step Navigation -->
+    <div class="next-step-banner">
+      <div class="next-step-content">
+        <span class="material-symbols-outlined">description</span>
+        <div>
+          <h3>Étape Suivante : Rapports d'Impact Business</h3>
+          <p>Découvrir les interventions déclenchées, les coûts évités et les histoires de succès mesurées</p>
+        </div>
+      </div>
+      <a class="btn-next-step" routerLink="/business-reports">
+        Voir Rapports d'Affaires
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </a>
+    </div>
+
+  </ng-container>
+</div>

@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - AI Search</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-700);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--neutral-200);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: width 300ms ease, transform 300ms ease;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .sidebar-header {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--neutral-900);
+            white-space: nowrap;
+            transition: opacity 300ms ease;
+        }
+
+        .sidebar.collapsed .logo-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 1.5rem 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0.75rem;
+            color: var(--neutral-600);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 150ms ease;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--neutral-100);
+            color: var(--primary-500);
+        }
+
+        .nav-item.active {
+            background: #E6F3FF;
+            color: var(--primary-500);
+            font-weight: 600;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            right: -0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--primary-500);
+            border-radius: 3px 0 0 3px;
+        }
+
+        .nav-text {
+            white-space: nowrap;
+            transition: opacity 300ms ease;
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            right: -16px;
+            top: 4rem;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 150ms ease;
+            z-index: 1001;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-50);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle .material-symbols-outlined {
+            transition: transform 300ms ease;
+            font-size: 20px;
+            color: var(--neutral-600);
+        }
+
+        .sidebar.collapsed .sidebar-toggle .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: margin-left 300ms ease;
+        }
+
+        .sidebar.collapsed + .main-content {
+            margin-left: 72px;
+        }
+
+        /* Topbar */
+        .topbar {
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--neutral-50);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            min-width: 300px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 0.875rem;
+            color: var(--neutral-700);
+            width: 100%;
+        }
+
+        .search-bar input::placeholder {
+            color: var(--neutral-500);
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .icon-button {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--neutral-600);
+            transition: all 150ms ease;
+            position: relative;
+        }
+
+        .icon-button:hover {
+            background: var(--neutral-100);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            background: var(--error-500);
+            color: white;
+            font-size: 0.625rem;
+            font-weight: 600;
+            padding: 0.125rem 0.375rem;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Footer */
+        .footer {
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            padding: 1rem 2rem;
+            margin-top: auto;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            color: var(--neutral-600);
+            text-decoration: none;
+            font-size: 0.875rem;
+            transition: color 150ms ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary-500);
+        }
+
+        /* Page Content */
+
+        .search-page {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero Search Bar */
+        .hero-search {
+            background: linear-gradient(135deg, var(--primary-500) 0%, #0063B1 100%);
+            padding: 4rem 2rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-input-large {
+            width: 100%;
+            padding: 1.25rem 4rem 1.25rem 3.5rem;
+            font-size: 1.125rem;
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .search-input-large:focus {
+            outline: none;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-icon-large {
+            position: absolute;
+            left: 1.25rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--neutral-400);
+            font-size: 28px;
+        }
+
+        .search-button {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .search-button:hover {
+            background: #0063B1;
+        }
+
+        /* Suggested Queries */
+        .suggestions {
+            max-width: 800px;
+            margin: 1.5rem auto 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+        }
+
+        .suggestion-chip {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 150ms ease;
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 280px 1fr 380px;
+            gap: 2rem;
+        }
+
+        /* Filters Sidebar */
+        .filters-sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            color: var(--neutral-500);
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            cursor: pointer;
+        }
+
+        .filter-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .filter-option label {
+            flex: 1;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .filter-count {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        .date-range {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .date-input {
+            padding: 0.5rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+
+        .slider-container {
+            margin-top: 1rem;
+        }
+
+        .slider {
+            width: 100%;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+            margin-top: 0.5rem;
+        }
+
+        .clear-filters {
+            width: 100%;
+            background: var(--neutral-100);
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        /* Results Section */
+        .results-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--neutral-200);
+        }
+
+        .results-meta {
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+        }
+
+        .results-count {
+            font-weight: 600;
+            color: var(--neutral-900);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .view-btn {
+            background: none;
+            border: 1px solid var(--neutral-300);
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--neutral-600);
+        }
+
+        .view-btn.active {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .result-card {
+            background: var(--neutral-50);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 200ms ease;
+            border: 2px solid transparent;
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-500);
+        }
+
+        .result-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #CBD5E1 0%, #94A3B8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .result-content {
+            padding: 1rem;
+        }
+
+        .result-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-badges {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-fresh { background: #D1FAE5; color: #047857; }
+        .badge-rotten { background: #FEE2E2; color: #991B1B; }
+        .badge-good { background: #DBEAFE; color: #1E40AF; }
+
+        .result-meta {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* AI Analyst Panel */
+        .ai-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary-500), #0063B1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .ai-title {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .ai-subtitle {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+        }
+
+        .ai-questions {
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-question-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--neutral-500);
+            margin-bottom: 0.75rem;
+        }
+
+        .question-chip {
+            background: var(--neutral-100);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 150ms ease;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .question-chip:hover {
+            background: var(--neutral-200);
+            transform: translateX(4px);
+        }
+
+        .ai-chat {
+            background: var(--neutral-50);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+        }
+
+        .chat-message:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-user {
+            background: var(--primary-500);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 12px 12px 4px 12px;
+            margin-left: 2rem;
+        }
+
+        .message-ai {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 12px 12px 12px 4px;
+            margin-right: 2rem;
+            border: 1px solid var(--neutral-200);
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+            margin-top: 0.5rem;
+        }
+
+        .ai-input-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .ai-send-btn {
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .page-btn {
+            background: white;
+            border: 1px solid var(--neutral-300);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .page-btn.active {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+        .page-btn:hover:not(.active) {
+            background: var(--neutral-100);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-sidebar, .ai-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-search {
+                padding: 2rem 1rem;
+            }
+
+            .hero-title {
+                font-size: 1.75rem;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+            
+            .sidebar.collapsed {
+                transform: translateX(0);
+                width: 100%;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .sidebar.collapsed + .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-section">
+                    <span style="font-size: 1.75rem;">🍎</span>
+                    <span class="logo-text">FruitMaster</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="01-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="02-upload.html" class="nav-item">
+                    <span class="material-symbols-outlined">cloud_upload</span>
+                    <span class="nav-text">Upload Video</span>
+                </a>
+                <a href="03-processing-queue.html" class="nav-item">
+                    <span class="material-symbols-outlined">list_alt</span>
+                    <span class="nav-text">Processing Queue</span>
+                </a>
+                <a href="04-video-player.html" class="nav-item">
+                    <span class="material-symbols-outlined">smart_display</span>
+                    <span class="nav-text">Video Gallery</span>
+                </a>
+                <a href="05-analytics.html" class="nav-item">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+                <a href="06-ai-search.html" class="nav-item active">
+                    <span class="material-symbols-outlined">search</span>
+                    <span class="nav-text">AI Search</span>
+                </a>
+                <a href="07-alerts.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="nav-text">Alerts</span>
+                </a>
+                <a href="08-settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+            
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="search-bar">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="text" placeholder="Quick search... (Ctrl+K)">
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Search Page -->
+            <div class="search-page">
+        <!-- Hero Search Section -->
+        <div class="hero-search">
+            <h1 class="hero-title">🔍 AI-Powered Search</h1>
+            <p class="hero-subtitle">Ask questions in natural language about your fruit quality data</p>
+            
+            <div class="search-box">
+                <span class="material-symbols-outlined search-icon-large">search</span>
+                <input 
+                    type="text" 
+                    class="search-input-large" 
+                    placeholder="Try: 'Show me all rotten bananas from last week'"
+                    id="mainSearch"
+                >
+                <button class="search-button" onclick="performSearch()">Search</button>
+            </div>
+
+            <div class="suggestions">
+                <div class="suggestion-chip" onclick="fillSearch('Show me all rotten fruits from today')">
+                    All rotten fruits today
+                </div>
+                <div class="suggestion-chip" onclick="fillSearch('What is the freshness trend for apples this week?')">
+                    Apple freshness trend
+                </div>
+                <div class="suggestion-chip" onclick="fillSearch('When was the shelf last restocked?')">
+                    Shelf restocking status
+                </div>
+                <div class="suggestion-chip" onclick="fillSearch('Find high-confidence defects above 95%')">
+                    High-confidence defects
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Filters Sidebar -->
+            <aside class="filters-sidebar">
+                <div class="filter-section">
+                    <div class="filter-title">Fruit Type</div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="apple" checked>
+                        <label for="apple">
+                            <span>🍎 Apple</span>
+                            <span class="filter-count">437</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="banana" checked>
+                        <label for="banana">
+                            <span>🍌 Banana</span>
+                            <span class="filter-count">349</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="orange">
+                        <label for="orange">
+                            <span>🍊 Orange</span>
+                            <span class="filter-count">224</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="grapes">
+                        <label for="grapes">
+                            <span>🍇 Grapes</span>
+                            <span class="filter-count">150</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-title">Quality State</div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="fresh" checked>
+                        <label for="fresh">
+                            <span>Fresh</span>
+                            <span class="filter-count">812</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="good">
+                        <label for="good">
+                            <span>Good</span>
+                            <span class="filter-count">275</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="rotten" checked>
+                        <label for="rotten">
+                            <span>Rotten</span>
+                            <span class="filter-count">98</span>
+                        </label>
+                    </div>
+                    <div class="filter-option">
+                        <input type="checkbox" id="moldy">
+                        <label for="moldy">
+                            <span>Moldy</span>
+                            <span class="filter-count">62</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-title">Date Range</div>
+                    <div class="date-range">
+                        <input type="date" class="date-input" value="2026-02-19">
+                        <input type="date" class="date-input" value="2026-02-26">
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <div class="filter-title">Confidence Threshold</div>
+                    <div class="slider-container">
+                        <input type="range" class="slider" min="0" max="100" value="85" id="confidenceSlider" oninput="updateSliderValue()">
+                        <div class="slider-value" id="sliderValue">≥ 85%</div>
+                    </div>
+                </div>
+
+                <button class="clear-filters">Clear All Filters</button>
+            </aside>
+
+            <!-- Results Section -->
+            <main class="results-section">
+                <div class="results-header">
+                    <div>
+                        <div class="results-meta">
+                            Found <span class="results-count">62 results</span> for "rotten bananas"
+                        </div>
+                    </div>
+                    <div class="view-toggle">
+                        <button class="view-btn active" title="Grid View">
+                            <span class="material-symbols-outlined">grid_view</span>
+                        </button>
+                        <button class="view-btn" title="List View">
+                            <span class="material-symbols-outlined">view_list</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-card">
+                        <div class="result-image">🍌</div>
+                        <div class="result-content">
+                            <div class="result-title">Banana #2701</div>
+                            <div class="result-badges">
+                                <span class="badge badge-rotten">Rotten</span>
+                            </div>
+                            <div class="result-meta">
+                                <span>Conf: 89.7%</span>
+                                <span>Feb 23, 14:32</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-image">🍌</div>
+                        <div class="result-content">
+                            <div class="result-title">Banana #1856</div>
+                            <div class="result-badges">
+                                <span class="badge badge-rotten">Rotten</span>
+                            </div>
+                            <div class="result-meta">
+                                <span>Conf: 92.3%</span>
+                                <span>Feb 22, 11:15</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-image">🍌</div>
+                        <div class="result-content">
+                            <div class="result-title">Banana #3214</div>
+                            <div class="result-badges">
+                                <span class="badge badge-rotten">Rotten</span>
+                            </div>
+                            <div class="result-meta">
+                                <span>Conf: 87.8%</span>
+                                <span>Feb 21, 16:45</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-image">🍌</div>
+                        <div class="result-content">
+                            <div class="result-title">Banana #945</div>
+                            <div class="result-badges">
+                                <span class="badge badge-rotten">Rotten</span>
+                            </div>
+                            <div class="result-meta">
+                                <span>Conf: 94.1%</span>
+                                <span>Feb 20, 09:22</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-image">🍌</div>
+                        <div class="result-content">
+                            <div class="result-title">Banana #2103</div>
+                            <div class="result-badges">
+                                <span class="badge badge-rotten">Rotten</span>
+                            </div>
+                            <div class="result-meta">
+                                <span>Conf: 88.9%</span>
+                                <span>Feb 20, 13:18</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <div class="result-image">🍌</div>
+                        <div class="result-content">
+                            <div class="result-title">Banana #778</div>
+                            <div class="result-badges">
+                                <span class="badge badge-rotten">Rotten</span>
+                            </div>
+                            <div class="result-meta">
+                                <span>Conf: 91.5%</span>
+                                <span>Feb 19, 15:30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pagination">
+                    <button class="page-btn">← Previous</button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                    <button class="page-btn">4</button>
+                    <button class="page-btn">Next →</button>
+                </div>
+            </main>
+
+            <!-- AI Analyst Panel -->
+            <aside class="ai-panel">
+                <div class="ai-header">
+                    <div class="ai-avatar">
+                        <span class="material-symbols-outlined">psychology</span>
+                    </div>
+                    <div>
+                        <div class="ai-title">AI Analyst</div>
+                        <div class="ai-subtitle">GPT-4o Powered</div>
+                    </div>
+                </div>
+
+                <div class="ai-questions">
+                    <div class="ai-question-label">Suggested Questions</div>
+                    <div class="question-chip" onclick="askAI(this)">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">lightbulb</span>
+                        What caused the banana quality drop?
+                    </div>
+                    <div class="question-chip" onclick="askAI(this)">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">trending_down</span>
+                        Should I change suppliers?
+                    </div>
+                    <div class="question-chip" onclick="askAI(this)">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
+                        What's the best restocking time?
+                    </div>
+                </div>
+
+                <div class="ai-chat" id="aiChat">
+                    <div class="chat-message">
+                        <div class="message-ai">
+                            Hi! I'm your AI analyst. Ask me anything about your fruit quality data, and I'll provide insights and recommendations.
+                        </div>
+                        <div class="message-time">Just now</div>
+                    </div>
+                </div>
+
+                <div class="ai-input-container">
+                    <input type="text" class="ai-input" placeholder="Ask AI analyst..." id="aiInput">
+                    <button class="ai-send-btn" onclick="sendAIMessage()">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">send</span>
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        function fillSearch(query) {
+            document.getElementById('mainSearch').value = query;
+            performSearch();
+        }
+
+        function performSearch() {
+            const query = document.getElementById('mainSearch').value;
+            console.log('Searching for:', query);
+            alert(`Performing AI search for: "${query}"\n\nThis would query Azure AI Search with natural language processing.`);
+        }
+
+        function updateSliderValue() {
+            const slider = document.getElementById('confidenceSlider');
+            document.getElementById('sliderValue').textContent = `≥ ${slider.value}%`;
+        }
+
+        function askAI(element) {
+            const question = element.textContent.trim();
+            document.getElementById('aiInput').value = question;
+            sendAIMessage();
+        }
+
+        function sendAIMessage() {
+            const input = document.getElementById('aiInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+
+            const chatDiv = document.getElementById('aiChat');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message';
+            userMsg.innerHTML = `
+                <div class="message-user">${question}</div>
+                <div class="message-time">Just now</div>
+            `;
+            chatDiv.appendChild(userMsg);
+
+            // Simulate AI response
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = 'chat-message';
+                aiMsg.innerHTML = `
+                    <div class="message-ai">
+                        Based on your data, the banana quality drop correlates with:
+                        <br><br>
+                        1. <strong>Temperature fluctuations</strong> in storage (detected 42% increase in afternoon defects)
+                        <br>
+                        2. <strong>Supplier batch issues</strong> from Feb 20-23
+                        <br>
+                        3. <strong>Restocking delays</strong> causing longer shelf time
+                        <br><br>
+                        <strong>Recommendation:</strong> Review cold chain management and consider switching to twice-daily restocking.
+                    </div>
+                    <div class="message-time">Just now</div>
+                `;
+                chatDiv.appendChild(aiMsg);
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            }, 1000);
+
+            input.value = '';
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        // Enter key to send
+        document.getElementById('aiInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendAIMessage();
+            }
+        });
+
+        // Main search enter key
+        document.getElementById('mainSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        console.log('AI Search interface loaded with natural language query support!');
+    </script>
+
+            </div>
+            <!-- End Search Page -->
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div style="display: flex; align-items: center; gap: 2rem;">
+                    <span style="color: var(--neutral-600);">&copy; 2026 FruitMaster AI</span>
+                    <div class="footer-links">
+                        <a href="#">Documentation</a>
+                        <a href="#">API Status</a>
+                        <a href="#">Support</a>
+                        <a href="#">Privacy Policy</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        
+        // Restore sidebar state from localStorage
+        const sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+        if (sidebarCollapsed) {
+            sidebar.classList.add('collapsed');
+        }
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+        
+        // Search shortcut (Ctrl+K)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('.search-bar input').focus();
+            }
+        });
+        
+        // Highlight active page in navigation
+        const currentPage = window.location.pathname.split('/').pop();
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('href') === currentPage) {
+                item.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

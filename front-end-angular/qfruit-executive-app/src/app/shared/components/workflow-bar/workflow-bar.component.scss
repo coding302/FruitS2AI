@@ -1,0 +1,177 @@
+/* ═══════════════════════════════════════════════════════════════════
+   WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+   Ported 1:1 from HTML prototype executive-dashboard.html
+   ═══════════════════════════════════════════════════════════════════ */
+
+.workflow-bar {
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1rem 2rem 0.625rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.workflow-track {
+  display: flex;
+  align-items: flex-start;
+  min-width: 680px;
+}
+
+/* ── Individual Node ── */
+.wf-node {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  text-decoration: none;
+  color: var(--text-tertiary);
+  transition: color 0.2s ease;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text-primary);
+
+    .wf-circle {
+      border-color: var(--text-secondary);
+      transform: scale(1.08);
+    }
+  }
+}
+
+/* ── Wires between nodes ── */
+.wf-node:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 50%;
+  height: 3px;
+  background: var(--border-color);
+  border-radius: 2px;
+  z-index: 0;
+}
+
+.wf-node:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  right: 0;
+  height: 3px;
+  background: var(--border-color);
+  border-radius: 2px;
+  z-index: 0;
+}
+
+/* ── Circle / Node hub ── */
+.wf-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  border: 2.5px solid var(--border-color);
+  z-index: 1;
+  position: relative;
+  transition: all 0.25s ease;
+
+  .material-symbols-outlined {
+    font-size: 15px;
+    color: var(--text-tertiary);
+    transition: color 0.2s;
+  }
+}
+
+/* ── Label ── */
+.wf-label {
+  margin-top: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+/* ═══ STATE: Done (completed steps) ═══ */
+.wf-node.done {
+  &::before,
+  &::after {
+    background: #10B981;
+  }
+
+  .wf-circle {
+    background: #10B981;
+    border-color: #10B981;
+
+    .material-symbols-outlined {
+      color: white;
+    }
+  }
+
+  .wf-label {
+    color: var(--text-secondary);
+  }
+}
+
+/* ═══ STATE: Active (current step) ═══ */
+.wf-node.active {
+  &::before {
+    background: linear-gradient(90deg, #10B981, #F59E0B);
+  }
+
+  .wf-circle {
+    background: #F59E0B;
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12);
+    animation: wf-pulse 2.5s ease-in-out infinite;
+
+    .material-symbols-outlined {
+      color: white;
+      font-weight: 600;
+    }
+  }
+
+  .wf-label {
+    color: #F59E0B;
+    font-weight: 700;
+  }
+}
+
+/* Pulse animation on active node */
+@keyframes wf-pulse {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+  50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); }
+}
+
+/* ═══ Responsive ═══ */
+@media (max-width: 768px) {
+  .workflow-bar {
+    padding: 0.75rem 1rem 0.5rem;
+  }
+
+  .workflow-track {
+    min-width: 500px;
+  }
+
+  .wf-label {
+    display: none;
+  }
+
+  .wf-circle {
+    width: 28px;
+    height: 28px;
+
+    .material-symbols-outlined {
+      font-size: 13px;
+    }
+  }
+
+  .wf-node:not(:first-child)::before { top: 13px; height: 2px; }
+  .wf-node:not(:last-child)::after   { top: 13px; height: 2px; }
+}

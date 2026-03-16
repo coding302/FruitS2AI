@@ -1,0 +1,31 @@
+<!-- Theme Toggle Button (fixed bottom-right, matches HTML prototypes) -->
+<button class="theme-toggle" (click)="toggleTheme()" aria-label="Toggle theme">
+  <span class="theme-icon">{{ themeService.theme() === 'dark' ? '☀️' : '🌙' }}</span>
+</button>
+
+<!-- Dev Scenario Switcher — only in MSW/dev mode, positioned above theme toggle -->
+<app-dev-scenario-switcher *ngIf="isMSW"></app-dev-scenario-switcher>
+
+<!-- Sidebar: position:fixed, outside the content flow -->
+<app-sidebar></app-sidebar>
+
+<!-- Content wrapper: offset by sidebar width via margin-left -->
+<div
+  class="content-wrapper"
+  [class.sidebar-collapsed]="layoutService.sidebarCollapsed() && layoutService.isDesktop()"
+  [class.mobile-sidebar-open]="layoutService.mobileSidebarOpen()">
+
+  <!-- Topbar -->
+  <app-topbar></app-topbar>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Footer -->
+  <app-footer></app-footer>
+</div>
+
+<!-- Global Toast Notifications -->
+<app-toast></app-toast>

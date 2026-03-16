@@ -1,0 +1,236 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="8" [doneSteps]="[1, 2, 3, 4, 5, 6, 7]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<div class="page-content">
+  <div *ngIf="service.practicesLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des bonnes pratiques...</p>
+  </div>
+
+  <div *ngIf="service.practicesError()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.practicesError() }}</p>
+    <button class="btn-primary" (click)="service.loadBestPractices()">R&eacute;essayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.practicesLoading() && !service.practicesError()">
+
+    <!-- Summary Row -->
+    <div class="summary-row">
+      <div *ngFor="let card of summaryCards()" class="summary-card" [ngClass]="card.color">
+        <div class="summary-label">{{ card.label }}</div>
+        <div class="summary-value">{{ card.value }}</div>
+        <div class="summary-detail">{{ card.detail }}</div>
+      </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="section-header">
+      <span class="material-symbols-outlined" style="color: #3B82F6;">psychology</span>
+      <span>Comment &ccedil;a fonctionne</span>
+    </div>
+    <p class="section-subtitle">
+      Le syst&egrave;me corr&egrave;le en continu les changements visuels capt&eacute;s par les cam&eacute;ras
+      (qualit&eacute;, densit&eacute;, temp&eacute;rature) avec les actions enregistr&eacute;es (alertes trait&eacute;es,
+      livraisons ajust&eacute;es, processus modifi&eacute;s). Quand un m&ecirc;me sch&eacute;ma
+      action&rarr;am&eacute;lioration se r&eacute;p&egrave;te dans un magasin, il est signal&eacute; comme pratique
+      candidate. Quand il fonctionne sur &ge;2 magasins pendant &ge;4 semaines, il est &laquo;&nbsp;valid&eacute;&nbsp;&raquo;.
+    </p>
+
+    <!-- Validated Practices -->
+    <div class="section-header" style="margin-top: 1rem;">
+      <span class="material-symbols-outlined" style="color: #10B981;">verified</span>
+      <span>Pratiques Valid&eacute;es</span>
+    </div>
+    <p class="section-subtitle">
+      Impact confirm&eacute; de mani&egrave;re reproductible &mdash; pr&ecirc;tes pour d&eacute;ploiement r&eacute;seau.
+    </p>
+
+    <div class="practices-grid">
+      <div *ngFor="let p of service.validatedPractices()" class="practice-card">
+        <!-- Header -->
+        <div class="practice-header">
+          <div class="practice-title-group">
+            <div class="practice-icon-wrap" [ngClass]="getPracticeIconBgCls(p)">
+              <span class="material-symbols-outlined">{{ getPracticeIcon(p) }}</span>
+            </div>
+            <div>
+              <div class="practice-title">{{ p.title }}</div>
+              <div class="practice-origin">
+                <span class="material-symbols-outlined">{{ getPracticeOriginIcon(p) }}</span>
+                <span>{{ getPracticeOriginText(p) }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="practice-status validated">&#10003; Valid&eacute;e</div>
+        </div>
+        <!-- Body -->
+        <div class="practice-body">
+          <!-- Before/After -->
+          <div class="ba-split">
+            <div class="ba-panel ba-before">
+              <div class="ba-label">
+                <span class="material-symbols-outlined">visibility_off</span>
+                <span>{{ p.before?.label }}</span>
+              </div>
+              <div *ngFor="let m of p.before?.metrics" class="ba-metric">
+                <span class="ba-metric-name">{{ m.label }}</span>
+                <span class="ba-metric-val">{{ m.value }}</span>
+              </div>
+            </div>
+            <div class="ba-panel ba-after">
+              <div class="ba-label">
+                <span class="material-symbols-outlined">visibility</span>
+                <span>{{ p.after?.label }}</span>
+              </div>
+              <div *ngFor="let m of p.after?.metrics" class="ba-metric">
+                <span class="ba-metric-name">{{ m.label }}</span>
+                <span class="ba-metric-val">{{ m.value }}</span>
+              </div>
+            </div>
+          </div>
+          <!-- Evidence -->
+          <div class="practice-evidence" [innerHTML]="p.evidence"></div>
+          <!-- Correlations -->
+          <div class="correlation-grid">
+            <div *ngFor="let c of p.correlationDetails" class="correlation-chip">
+              <span class="material-symbols-outlined">{{ c.icon }}</span>
+              <span class="corr-label">{{ c.label }}</span>
+              <span class="corr-value" [innerHTML]="c.value"></span>
+            </div>
+          </div>
+        </div>
+        <!-- Adoption Tracker -->
+        <div class="adoption-tracker">
+          <div class="adoption-title">Adoption r&eacute;seau</div>
+          <div class="adoption-stores">
+            <div *ngFor="let s of p.adoption" class="adoption-store" [ngClass]="getAdoptionCls(s)">
+              <span class="material-symbols-outlined">{{ getAdoptionIcon(s) }}</span>
+              <span>{{ s.store }}</span>
+              <span *ngIf="s.delta" class="adoption-delta">{{ s.delta }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Piloting Practices -->
+    <div class="section-header" style="margin-top: 0.5rem;">
+      <span class="material-symbols-outlined" style="color: #3B82F6;">science</span>
+      <span>En Phase Pilote</span>
+    </div>
+    <p class="section-subtitle">
+      Corr&eacute;lations prometteuses identifi&eacute;es par le syst&egrave;me &mdash; en observation sur un nombre limit&eacute; de magasins.
+    </p>
+
+    <div class="practices-grid">
+      <div *ngFor="let p of service.pilotPractices()" class="practice-card">
+        <!-- Header -->
+        <div class="practice-header">
+          <div class="practice-title-group">
+            <div class="practice-icon-wrap" [ngClass]="getPracticeIconBgCls(p)">
+              <span class="material-symbols-outlined">{{ getPracticeIcon(p) }}</span>
+            </div>
+            <div>
+              <div class="practice-title">{{ p.title }}</div>
+              <div class="practice-origin">
+                <span class="material-symbols-outlined">{{ getPracticeOriginIcon(p) }}</span>
+                <span>{{ getPracticeOriginText(p) }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="practice-status piloting">&#9678; Pilote</div>
+        </div>
+        <!-- Body (no before/after for pilots) -->
+        <div class="practice-body">
+          <div class="practice-evidence" [innerHTML]="p.evidence"></div>
+          <div class="correlation-grid">
+            <div *ngFor="let c of p.correlationDetails" class="correlation-chip">
+              <span class="material-symbols-outlined">{{ c.icon }}</span>
+              <span class="corr-label">{{ c.label }}</span>
+              <span class="corr-value" [innerHTML]="c.value"></span>
+            </div>
+          </div>
+        </div>
+        <!-- Adoption Tracker -->
+        <div class="adoption-tracker">
+          <div class="adoption-title">Adoption r&eacute;seau</div>
+          <div class="adoption-stores">
+            <div *ngFor="let s of p.adoption" class="adoption-store" [ngClass]="getAdoptionCls(s)">
+              <span class="material-symbols-outlined">{{ getAdoptionIcon(s) }}</span>
+              <span>{{ s.store }}</span>
+              <span *ngIf="s.delta" class="adoption-delta">{{ s.delta }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <span class="material-symbols-outlined" style="color: #10B981;">stacked_bar_chart</span>
+              <span>Impact par Pratique &mdash; Densit&eacute; Avant/Apr&egrave;s</span>
+            </div>
+            <div class="chart-card-subtitle">Variation densit&eacute; moyenne par magasin adoptant</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <div #practiceImpactChart class="chart-area"></div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">
+              <span class="material-symbols-outlined" style="color: #8B5CF6;">grid_on</span>
+              <span>Matrice de Corr&eacute;lation &mdash; Actions &amp; R&eacute;sultats</span>
+            </div>
+            <div class="chart-card-subtitle">Force du lien action &rarr; am&eacute;lioration visuelle (0 = aucun, 1 = fort)</div>
+          </div>
+        </div>
+        <div class="chart-container">
+          <div #correlationChart class="chart-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Methodology -->
+    <div class="methodology-note">
+      <h4>
+        <span class="material-symbols-outlined" style="color: #94A3B8;">info</span>
+        <span>Limites &amp; transparence</span>
+      </h4>
+      <p>
+        Les corr&eacute;lations sont bas&eacute;es sur 8 &agrave; 10 semaines de donn&eacute;es pour les pratiques valid&eacute;es,
+        et 2 &agrave; 4 semaines pour les pilotes. Corr&eacute;lation ne signifie pas causalit&eacute; &mdash; d&apos;autres
+        facteurs (saisonnalit&eacute;, mix produit, fr&eacute;quentation) peuvent contribuer. Les estimations financi&egrave;res
+        sont des fourchettes conservatrices bas&eacute;es sur les volumes moyens et les prix grossiste. Le syst&egrave;me signale
+        les pratiques candidates mais la d&eacute;cision de d&eacute;ploiement reste humaine. Nous recommandons un recul minimum
+        de 6 semaines avant d&apos;&eacute;tendre une pratique pilote &agrave; tout le r&eacute;seau.
+      </p>
+    </div>
+
+    <!-- Return to Dashboard -->
+    <div class="next-step-banner complete">
+      <div class="next-step-content">
+        <span class="material-symbols-outlined">check_circle</span>
+        <div>
+          <h3>Parcours Complet : Détecter → Diagnostiquer → Agir → Mesurer → Propager</h3>
+          <p>Le cycle est bouclé — les leçons apprises alimentent la détection proactive du réseau</p>
+        </div>
+      </div>
+      <a class="btn-next-step" routerLink="/executive-dashboard">
+        Retour au Tableau de Bord
+        <span class="material-symbols-outlined">home</span>
+      </a>
+    </div>
+
+  </ng-container>
+</div>

@@ -1,0 +1,15 @@
+<div class="workflow-bar">
+  <div class="workflow-track">
+    <a *ngFor="let step of steps"
+       [routerLink]="step.route"
+       class="wf-node"
+       [class.done]="getState(step) === 'done'"
+       [class.active]="getState(step) === 'active'"
+       [title]="step.tooltip">
+      <div class="wf-circle">
+        <span class="material-symbols-outlined">{{ step.icon }}</span>
+      </div>
+      <span class="wf-label">{{ step.label }}</span>
+    </a>
+  </div>
+</div>

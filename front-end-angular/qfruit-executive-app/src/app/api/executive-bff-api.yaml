@@ -1,0 +1,740 @@
+openapi: 3.0.3
+info:
+  title: QFruit Executive BFF API
+  description: Backend for Frontend service aggregating data from Azure services for Executive Dashboard
+  version: 1.0.0
+  contact:
+    name: QFruit Development Team
+    email: dev@qfruit.com
+
+servers:
+  - url: https://api.qfruit.com/v1
+    description: Production
+  - url: https://api-staging.qfruit.com/v1
+    description: Staging
+  - url: http://localhost:5000/v1
+    description: Local Development
+
+tags:
+  - name: Executive
+    description: Executive dashboard endpoints
+  - name: Alerts
+    description: Critical alerts and issues
+  - name: Stores
+    description: Store performance and details
+  - name: Quality
+    description: Quality detection and analysis
+  - name: Suppliers
+    description: Supplier information and metrics
+
+paths:
+  # =============================================================================
+  # EXECUTIVE DASHBOARD
+  # =============================================================================
+  
+  /executive/stores/overview:
+    get:
+      tags: [Executive]
+      summary: Get stores overview for map display
+      description: Returns all stores with location, status, and key metrics for map visualization
+      operationId: getStoresOverview
+      parameters:
+        - name: language
+          in: query
+          schema:
+            type: string
+            enum: [fr, en]
+            default: fr
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stores:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StoreOverview'
+                  lastUpdated:
+                    type: string
+                    format: date-time
+
+  /executive/kpis:
+    get:
+      tags: [Executive]
+      summary: Get executive KPIs
+      description: Returns overall quality score, stores requiring attention, stock availability, and spoilage rate
+      operationId: getExecutiveKPIs
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutiveKPIs'
+
+  /executive/stores/status:
+    get:
+      tags: [Executive]
+      summary: Get detailed store status cards
+      description: Returns detailed status for all stores including issues, metrics, and actions
+      operationId: getStoresStatus
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [critical, warning, good, excellent, all]
+            default: all
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stores:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StoreStatusDetail'
+                  total:
+                    type: integer
+
+  # =============================================================================
+  # CRITICAL ALERTS
+  # =============================================================================
+  
+  /alerts/critical:
+    get:
+      tags: [Alerts]
+      summary: Get critical alerts
+      description: Returns all critical alerts requiring immediate attention
+      operationId: getCriticalAlerts
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CriticalAlert'
+                  count:
+                    type: integer
+
+  /alerts/{alertId}/actions:
+    post:
+      tags: [Alerts]
+      summary: Execute action on alert
+      description: Triggers an action workflow for a specific alert
+      operationId: executeAlertAction
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  enum: [acknowledge, resolve, escalate, assign]
+                assignee:
+                  type: string
+                notes:
+                  type: string
+      responses:
+        '200':
+          description: Action executed successfully
+        '404':
+          description: Alert not found
+
+  # =============================================================================
+  # STORE PERFORMANCE
+  # =============================================================================
+  
+  /stores/{storeId}/stock-analysis:
+    get:
+      tags: [Stores]
+      summary: Get stock density analysis for a store
+      description: Returns stock density trends, section-level breakdown, and historical data
+      operationId: getStockAnalysis
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [1h, 6h, 24h, 7d, 30d]
+            default: 24h
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAnalysis'
+
+  /stores/{storeId}/sections/{sectionId}:
+    get:
+      tags: [Stores]
+      summary: Get section-level details
+      description: Returns detailed information for a specific fruit section
+      operationId: getSectionDetails
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionDetail'
+
+  # =============================================================================
+  # QUALITY DETECTION
+  # =============================================================================
+  
+  /quality/{storeId}/spoilage-trends:
+    get:
+      tags: [Quality]
+      summary: Get spoilage rate trends
+      description: Returns spoilage rate trends over time with AI detection data
+      operationId: getSpoilageTrends
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [1h, 6h, 24h, 7d]
+            default: 24h
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpoilageTrends'
+
+  /quality/{storeId}/detections:
+    get:
+      tags: [Quality]
+      summary: Get AI detection results
+      description: Returns recent AI vision detection results with defect classifications
+      operationId: getQualityDetections
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detections:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QualityDetection'
+
+  /quality/{storeId}/recommendations:
+    get:
+      tags: [Quality]
+      summary: Get action recommendations
+      description: Returns AI-generated recommendations based on quality analysis
+      operationId: getQualityRecommendations
+      parameters:
+        - name: storeId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: sectionId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  recommendations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ActionRecommendation'
+
+  # =============================================================================
+  # SUPPLIERS
+  # =============================================================================
+  
+  /suppliers/{supplierId}/quality-metrics:
+    get:
+      tags: [Suppliers]
+      summary: Get supplier quality metrics
+      description: Returns quality performance metrics for a supplier
+      operationId: getSupplierQualityMetrics
+      parameters:
+        - name: supplierId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupplierQualityMetrics'
+
+# =============================================================================
+# COMPONENTS / SCHEMAS
+# =============================================================================
+
+components:
+  schemas:
+    StoreOverview:
+      type: object
+      properties:
+        storeId:
+          type: string
+          example: "rabat-cv"
+        name:
+          type: string
+          example: "Rabat - Centre Ville"
+        coordinates:
+          type: object
+          properties:
+            lat:
+              type: number
+              format: double
+            lng:
+              type: number
+              format: double
+        status:
+          type: string
+          enum: [critical, warning, good, excellent]
+        qualityScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        manager:
+          type: object
+          properties:
+            name:
+              type: string
+            code:
+              type: string
+        primaryIssue:
+          type: string
+          nullable: true
+        detailPage:
+          type: string
+          example: "store-drill-down.html"
+
+    ExecutiveKPIs:
+      type: object
+      properties:
+        overallQuality:
+          type: object
+          properties:
+            value:
+              type: number
+              format: double
+            trend:
+              type: string
+            trendValue:
+              type: number
+        storesRequiringAttention:
+          type: object
+          properties:
+            count:
+              type: integer
+            description:
+              type: string
+        stockAvailability:
+          type: object
+          properties:
+            percentage:
+              type: number
+            trend:
+              type: string
+        spoilageRate:
+          type: object
+          properties:
+            percentage:
+              type: number
+            trend:
+              type: string
+            trendValue:
+              type: number
+        lastUpdated:
+          type: string
+          format: date-time
+
+    StoreStatusDetail:
+      type: object
+      properties:
+        storeId:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [critical, warning, good, excellent]
+        manager:
+          type: object
+          properties:
+            name:
+              type: string
+            code:
+              type: string
+        section:
+          type: object
+          properties:
+            name:
+              type: string
+            icon:
+              type: string
+        metrics:
+          type: array
+          items:
+            type: object
+            properties:
+              label:
+                type: string
+              value:
+                type: string
+              icon:
+                type: string
+        description:
+          type: string
+        timeline:
+          type: string
+          nullable: true
+        actionRequired:
+          type: string
+          nullable: true
+
+    CriticalAlert:
+      type: object
+      properties:
+        alertId:
+          type: string
+        storeId:
+          type: string
+        storeName:
+          type: string
+        region:
+          type: string
+        alertType:
+          type: string
+          enum: [stock_shortage, quality_issue, temperature, equipment]
+        severity:
+          type: string
+          enum: [critical, high, medium]
+        section:
+          type: string
+        description:
+          type: string
+        financialImpact:
+          type: object
+          properties:
+            amount:
+              type: number
+            currency:
+              type: string
+              default: "MAD"
+        detectedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [active, acknowledged, resolved]
+        drillDownUrl:
+          type: string
+
+    StockAnalysis:
+      type: object
+      properties:
+        storeId:
+          type: string
+        storeName:
+          type: string
+        currentDensity:
+          type: number
+        densityTrend:
+          type: array
+          items:
+            type: object
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+              density:
+                type: number
+              threshold:
+                type: number
+        sectionBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              sectionId:
+                type: string
+              name:
+                type: string
+              density:
+                type: number
+              status:
+                type: string
+        supplyChainStatus:
+          type: object
+          properties:
+            nextDelivery:
+              type: string
+              format: date-time
+            supplier:
+              type: string
+            quantity:
+              type: number
+
+    SectionDetail:
+      type: object
+      properties:
+        sectionId:
+          type: string
+        name:
+          type: string
+        fruitType:
+          type: string
+        currentStock:
+          type: object
+          properties:
+            quantity:
+              type: number
+            unit:
+              type: string
+            density:
+              type: number
+        qualityMetrics:
+          type: object
+          properties:
+            distribution:
+              type: object
+              description: "Four-tier quality breakdown for visualization"
+              properties:
+                fresh:
+                  type: number
+                  description: "Percentage of fresh fruit"
+                  example: 70
+                good:
+                  type: number
+                  description: "Percentage of good quality fruit"
+                  example: 18
+                fair:
+                  type: number
+                  description: "Percentage of fair quality fruit"
+                  example: 8
+                poor:
+                  type: number
+                  description: "Percentage of poor/spoiled fruit"
+                  example: 4
+            spoilageRate:
+              type: number
+              description: "Overall spoilage rate percentage"
+            averageQualityScore:
+              type: number
+              description: "Average quality score (0-100)"
+
+    SpoilageTrends:
+      type: object
+      properties:
+        storeId:
+          type: string
+        sectionId:
+          type: string
+        currentRate:
+          type: number
+        threshold:
+          type: number
+        trend:
+          type: array
+          items:
+            type: object
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+              spoilageRate:
+                type: number
+              detectionCount:
+                type: integer
+        qualityDistribution:
+          type: object
+          properties:
+            fresh:
+              type: number
+            good:
+              type: number
+            fair:
+              type: number
+            poor:
+              type: number
+
+    QualityDetection:
+      type: object
+      properties:
+        detectionId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        imageUrl:
+          type: string
+        classification:
+          type: string
+          enum: [fresh, good, fair, poor, spoiled]
+        confidenceScore:
+          type: number
+        defectType:
+          type: string
+          nullable: true
+        location:
+          type: object
+          properties:
+            section:
+              type: string
+            shelf:
+              type: string
+
+    ActionRecommendation:
+      type: object
+      properties:
+        recommendationId:
+          type: string
+        priority:
+          type: string
+          enum: [urgent, high, medium, low]
+        action:
+          type: string
+        description:
+          type: string
+        timeline:
+          type: string
+        impact:
+          type: string
+        estimatedCost:
+          type: number
+          nullable: true
+
+    SupplierQualityMetrics:
+      type: object
+      properties:
+        supplierId:
+          type: string
+        name:
+          type: string
+        qualityScore:
+          type: number
+        reliability:
+          type: number
+        coldChainIncidents:
+          type: integer
+        deliveries:
+          type: object
+          properties:
+            total:
+              type: integer
+            onTime:
+              type: integer
+            delayed:
+              type: integer
+        recentIssues:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date-time
+              issue:
+                type: string
+              severity:
+                type: string
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    AzureAD:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          scopes:
+            api://qfruit/executive.read: Read executive data
+            api://qfruit/alerts.write: Write alert actions
+
+security:
+  - BearerAuth: []
+  - AzureAD: []

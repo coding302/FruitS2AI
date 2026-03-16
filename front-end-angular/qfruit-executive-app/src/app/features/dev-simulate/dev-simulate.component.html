@@ -1,0 +1,167 @@
+<div class="dev-simulate-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <span class="dev-badge">DEV ONLY</span>
+      <div>
+        <h1 class="page-title">
+          <span class="material-symbols-outlined">videocam</span>
+          Simulateur de Scan IA
+        </h1>
+        <p class="page-subtitle">Uploadez une vidéo pour illustrer un scan de vision par ordinateur en situation réelle.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Banner -->
+  <div class="info-banner">
+    <span class="material-symbols-outlined">info</span>
+    <div>
+      <strong>Mode illustration uniquement.</strong>
+      Les transitions d'état (crisis → triggered → resolved) se déclenchent via le bouton DEV flottant en bas à droite de l'écran.
+    </div>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="content-grid">
+
+    <!-- Left Column: Store Selector + Scenario Info -->
+    <div class="left-col">
+
+      <!-- Store Selector -->
+      <div class="card">
+        <div class="card-header">
+          <span class="material-symbols-outlined">store</span>
+          <h2>Sélection du Magasin</h2>
+        </div>
+        <div class="store-options">
+          <label
+            *ngFor="let store of stores"
+            class="store-option"
+            [class.selected]="selectedStoreId() === store.id"
+            [class.placeholder]="store.isPlaceholder">
+            <input
+              type="radio"
+              name="store"
+              [value]="store.id"
+              [ngModel]="selectedStoreId()"
+              (ngModelChange)="selectedStoreId.set($event)">
+            <div class="store-option-content">
+              <span class="store-emoji">{{ store.emoji }}</span>
+              <div>
+                <div class="store-name">{{ store.label }}</div>
+                <div class="store-scenario-tag" [class.placeholder-tag]="store.isPlaceholder">
+                  {{ store.scenario }}
+                  <span *ngIf="store.isPlaceholder" class="placeholder-label">placeholder</span>
+                </div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Scenario Context Card -->
+      <div class="card scenario-card" [class.scenario-placeholder]="selectedStore().isPlaceholder">
+        <div class="card-header">
+          <span class="material-symbols-outlined">smart_toy</span>
+          <h2>Scénario : {{ selectedStore().emoji }} {{ selectedStore().scenario }}</h2>
+        </div>
+        <p class="scenario-desc">{{ selectedStore().scenarioDescription }}</p>
+
+        <div class="state-row" *ngIf="!selectedStore().isPlaceholder">
+          <span class="state-label">État actuel :</span>
+          <span class="state-badge" [class]="'state-' + currentScenario()">
+            <span class="material-symbols-outlined state-icon">
+              {{ currentScenario() === 'crisis' ? 'warning' : currentScenario() === 'triggered' ? 'bolt' : 'check_circle' }}
+            </span>
+            {{ currentScenario() === 'crisis' ? 'Crise active' : currentScenario() === 'triggered' ? 'Action déclenchée' : 'Résolu' }}
+          </span>
+        </div>
+
+        <div class="state-row" *ngIf="selectedStore().isPlaceholder">
+          <span class="state-label">État actuel :</span>
+          <span class="state-badge state-placeholder">
+            <span class="material-symbols-outlined state-icon">build</span>
+            À définir
+          </span>
+        </div>
+
+        <div class="scenario-steps" *ngIf="!selectedStore().isPlaceholder">
+          <div class="step" [class.step-active]="currentScenario() === 'crisis'">
+            <span class="material-symbols-outlined">warning</span>
+            <span>crisis — Alerte critique visible</span>
+          </div>
+          <div class="step" [class.step-active]="currentScenario() === 'triggered'">
+            <span class="material-symbols-outlined">bolt</span>
+            <span>triggered — Action en cours</span>
+          </div>
+          <div class="step" [class.step-active]="currentScenario() === 'resolved'">
+            <span class="material-symbols-outlined">check_circle</span>
+            <span>resolved — Problème résolu</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Video Upload -->
+    <div class="right-col">
+      <div class="card">
+        <div class="card-header">
+          <span class="material-symbols-outlined">upload_file</span>
+          <h2>Vidéo de Démonstration</h2>
+        </div>
+
+        <!-- Upload Zone (shown when no file) -->
+        <div
+          *ngIf="!videoObjectUrl()"
+          class="upload-zone"
+          [class.dragging]="isDragging()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave()"
+          (drop)="onDrop($event)">
+          <span class="material-symbols-outlined upload-icon">video_file</span>
+          <p class="upload-primary">Glissez une vidéo ici</p>
+          <p class="upload-secondary">ou</p>
+          <label class="btn-upload">
+            <span class="material-symbols-outlined">folder_open</span>
+            Parcourir les fichiers
+            <input
+              type="file"
+              accept="video/*"
+              hidden
+              (change)="onFileSelected($event)">
+          </label>
+          <p class="upload-hint">Formats acceptés : MP4, MOV, WebM</p>
+        </div>
+
+        <!-- Video Preview (shown when file loaded) -->
+        <div *ngIf="videoObjectUrl()" class="video-preview">
+          <div class="video-header">
+            <div class="file-info">
+              <span class="material-symbols-outlined">movie</span>
+              <span class="file-name">{{ uploadedFile()?.name }}</span>
+            </div>
+            <button class="btn-clear" (click)="clearVideo()" title="Retirer la vidéo">
+              <span class="material-symbols-outlined">close</span>
+            </button>
+          </div>
+          <video
+            class="video-player"
+            [src]="videoObjectUrl()"
+            controls
+            preload="metadata">
+            Votre navigateur ne supporte pas la lecture vidéo.
+          </video>
+          <div class="video-note">
+            <span class="material-symbols-outlined">info</span>
+            Lecture locale uniquement — aucune donnée envoyée au serveur dans cette démo.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

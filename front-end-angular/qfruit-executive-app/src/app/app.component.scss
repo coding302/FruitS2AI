@@ -1,0 +1,4 @@
+// Ensure app-root behaves as a block element
+:host {
+  display: block;
+}

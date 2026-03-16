@@ -1,0 +1,328 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="3" [doneSteps]="[1, 2]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<!-- Page Content -->
+<div class="page-content">
+  <!-- Loading -->
+  <div *ngIf="service.loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement de l&apos;analyse qualité...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="service.error()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.error() }}</p>
+    <button class="btn btn-primary" (click)="service.loadAllForStore(storeId())">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.loading() && !service.error()">
+    <!-- Critical Alert Banner — shown during crisis (currentRate > threshold) -->
+    <div class="critical-alert" *ngIf="!isResolved() && service.spoilageTrends()">
+      <div class="alert-content">
+        <span class="material-symbols-outlined">coronavirus</span>
+        <div>
+          <h3>🍓 Section Fraises - Taux de Pourriture Critique Détecté</h3>
+          <p>
+            Le système de vision IA a détecté un taux de défauts de
+            <strong>{{ service.spoilageTrends()?.currentRate }}%</strong> dans la section fraises,
+            dépassant le seuil d&apos;alerte de
+            <strong>{{ service.spoilageTrends()?.threshold }}%</strong>.
+            Action immédiate requise pour éviter la propagation et les pertes supplémentaires.
+          </p>
+        </div>
+      </div>
+      <div class="alert-actions">
+        <!-- Action button — replaced by spinner badge once triggered -->
+        <button *ngIf="!isTriggered()"
+                class="btn-alert-primary"
+                (click)="onUrgentAction()">
+          🚨 Action Urgente Requise
+        </button>
+        <div *ngIf="isTriggered()" class="action-en-cours-badge">
+          <span class="spinner"></span>
+          <span>Action en cours — Scan IA en attente</span>
+        </div>
+        <button class="btn-alert-secondary" (click)="onContactManager()">📞 Contacter Responsable Qualité</button>
+      </div>
+    </div>
+
+    <!-- Resolved Success Banner — shown after corrective action -->
+    <div class="resolved-alert" *ngIf="isResolved() && service.spoilageTrends()">
+      <div class="resolved-content">
+        <span class="material-symbols-outlined">verified</span>
+        <div>
+          <h3>✅ Section Fraises — Qualité Rétablie</h3>
+          <p>
+            Taux de défauts redescendu à <strong>{{ service.spoilageTrends()?.currentRate }}%</strong>,
+            sous le seuil d&apos;alerte de <strong>{{ service.spoilageTrends()?.threshold }}%</strong>.
+            Réfrigération réparée, stock assaini, score qualité en rétablissement continu.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+      <!-- Left Column - Charts & Timeline -->
+      <div>
+        <!-- Defect Rate Trend Chart -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🍓 Section Fraises - Évolution Taux de Défauts</h3>
+            <p class="card-subtitle">{{ defectChartSubtitle() }}</p>
+          </div>
+          <div class="chart-container" #defectTrendChart></div>
+        </div>
+
+        <!-- Quality Distribution Chart -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Analyse Distribution Qualité</h3>
+            <p class="card-subtitle">État actuel de l&apos;inventaire section fraises</p>
+          </div>
+          <div class="chart-container" #qualityPieChart></div>
+        </div>
+
+        <!-- Timeline of Events -->
+        <div class="card full-width-card">
+          <div class="card-header">
+            <h3 class="card-title">Chronologie des Événements</h3>
+            <p class="card-subtitle">{{ timelineSubtitle() }}</p>
+          </div>
+          <div class="timeline">
+            <div *ngFor="let event of service.timeline()"
+                 class="timeline-item" [class.critical]="event.critical">
+              <div class="timeline-time">{{ event.time }}</div>
+              <div class="timeline-content">
+                <h4>{{ event.title }}</h4>
+                <p>{{ event.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <!-- Key Metrics -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Indicateurs Clés</h3>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box" [class]="defectRateStatus()">
+              <div class="metric-label">Taux Défauts</div>
+              <div class="metric-value">{{ service.spoilageTrends()?.currentRate ?? '—' }}%</div>
+              <div class="metric-change" [class]="isResolved() ? 'up' : 'down'">
+                <span class="material-symbols-outlined">{{ defectTrendIcon() }}</span>
+                <span>{{ defectRateChangeLabel() }}</span>
+              </div>
+            </div>
+            <div class="metric-box" [class]="criticalCountStatus()">
+              <div class="metric-label">{{ isResolved() ? 'Scans Positifs' : 'Détections Critiques' }}</div>
+              <div class="metric-value">{{ isResolved() ? positiveScansCount() : service.criticalDetectionsCount() }}</div>
+              <div class="metric-change" [class]="isResolved() ? 'up' : 'down'">
+                <span class="material-symbols-outlined">{{ isResolved() ? 'check_circle' : 'warning' }}</span>
+                <span>{{ isResolved() ? 'Fresh / Bon' : 'Poor / Spoilé' }}</span>
+              </div>
+            </div>
+            <div class="metric-box warning">
+              <div class="metric-label">Confiance Moy. IA</div>
+              <div class="metric-value">{{ service.averageConfidenceScore() }}%</div>
+              <div class="metric-change">
+                <span class="material-symbols-outlined">psychology</span>
+                <span>Précision modèle</span>
+              </div>
+            </div>
+            <div class="metric-box warning">
+              <div class="metric-label">Total Analysé</div>
+              <div class="metric-value">{{ service.detectionSummary()?.totalAnalyzed ?? '—' }}</div>
+              <div class="metric-change">
+                <span class="material-symbols-outlined">analytics</span>
+                <span>Dernières 24h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Contacts -->
+        <div class="card" *ngIf="service.contacts().length > 0">
+          <div class="card-header">
+            <h3 class="card-title">Contacts Clés</h3>
+          </div>
+          <div class="people-grid">
+            <div *ngFor="let person of service.contacts()" class="person-card">
+              <div class="person-avatar" [style.background]="person.avatarBg">{{ person.initials }}</div>
+              <div class="person-info">
+                <div class="person-name">{{ person.name }}</div>
+                <div class="person-role">{{ person.role }}</div>
+                <span class="person-code">{{ person.code }}</span>
+              </div>
+              <div class="person-actions">
+                <button class="icon-btn" (click)="onContactPerson(person.name ?? '', 'call')"><span class="material-symbols-outlined">call</span></button>
+                <button class="icon-btn" (click)="onContactPerson(person.name ?? '', 'mail')"><span class="material-symbols-outlined">mail</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Evidence from AI -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="material-symbols-outlined">photo_camera</span>
+              <span>Détections IA - Preuves Visuelles</span>
+            </h3>
+            <p class="card-subtitle">Images analysées par vision par ordinateur montrant les défauts détectés</p>
+          </div>
+          <div class="evidence-grid">
+            <div *ngFor="let ev of service.evidenceCards()" class="evidence-card">
+              <div class="evidence-image-container">
+                <!-- Fallback placeholder (always visible behind image) -->
+                <div class="evidence-placeholder">
+                  <span class="material-symbols-outlined">image_search</span>
+                  <span>{{ ev.classification }}</span>
+                </div>
+                <!-- Real image — covers placeholder when it loads -->
+                <img *ngIf="ev.imageUrl"
+                     class="evidence-image"
+                     [src]="ev.imageUrl"
+                     [alt]="ev.title">
+                <!-- Severity badge -->
+                <div class="evidence-badge" [class]="ev.severity">
+                  <span class="material-symbols-outlined">{{ ev.badgeIcon }}</span>
+                  <span>{{ ev.badgeText }}</span>
+                </div>
+              </div>
+              <div class="evidence-info">
+                <div class="evidence-timestamp">
+                  <span class="material-symbols-outlined">schedule</span>
+                  {{ ev.timestamp }}
+                </div>
+                <div class="evidence-title">{{ ev.title }}</div>
+                <div class="evidence-description">{{ ev.description }}</div>
+                <!-- 3-column metrics: Classe / Défauts / Confiance -->
+                <div class="evidence-metrics">
+                  <div class="evidence-metric">
+                    <div class="evidence-metric-label">Classe</div>
+                    <div class="evidence-metric-value" [class]="ev.severity">{{ ev.classification }}</div>
+                  </div>
+                  <div class="evidence-metric">
+                    <div class="evidence-metric-label">Défauts</div>
+                    <div class="evidence-metric-value" [class]="ev.severity">{{ ev.defectLabel }}</div>
+                  </div>
+                  <div class="evidence-metric">
+                    <div class="evidence-metric-label">Confiance</div>
+                    <div class="evidence-metric-value" [class]="ev.severity">{{ ev.confidence }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detection Summary from BFF -->
+          <div class="detection-summary" *ngIf="service.detectionSummary() as summary">
+            <div class="summary-header">
+              <span class="material-symbols-outlined">analytics</span>
+              <strong>Résumé Analyse IA - Dernières 24h</strong>
+            </div>
+            <div class="summary-stats">
+              <div><span>Total Analysé:</span> <strong>{{ summary.totalAnalyzed | number }} unités</strong></div>
+              <div><span>Frais:</span> <strong class="success">{{ summary.fresh | number }} ({{ summary.freshPct }}%)</strong></div>
+              <div><span>Moyen:</span> <strong class="warning">{{ summary.fair | number }} ({{ summary.fairPct }}%)</strong></div>
+              <div><span>Mauvais:</span> <strong class="critical">{{ summary.poor | number }} ({{ summary.poorPct }}%)</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supplier Information -->
+        <div class="card" *ngIf="service.supplierMetrics() as supplier">
+          <div class="card-header">
+            <h3 class="card-title">Fournisseur</h3>
+          </div>
+          <div class="supplier-info">
+            <div class="provider-status">
+              <strong>Fournisseur Principal:</strong> {{ supplier.name }}<br>
+              <span *ngIf="supplier.coldChainIncidents && supplier.coldChainIncidents > 0">
+                ⚠️ {{ supplier.coldChainIncidents }} incident(s) chaîne du froid ce mois
+              </span>
+            </div>
+            <div class="supplier-stats">
+              <div class="supplier-stat-row">
+                <span>Fiabilité:</span>
+                <span class="stat-value">{{ supplier.reliability }}%</span>
+              </div>
+              <div class="supplier-stat-row">
+                <span>Incidents chaîne froid (30j):</span>
+                <span class="stat-value critical">{{ supplier.coldChainIncidents }}</span>
+              </div>
+              <div class="supplier-stat-row">
+                <span>Score qualité moyen:</span>
+                <span class="stat-value warning">{{ supplier.qualityScore }}%</span>
+              </div>
+              <div class="supplier-stat-row" *ngIf="supplier.deliveries">
+                <span>Livraisons à temps:</span>
+                <span class="stat-value">{{ supplier.deliveries.onTime }} / {{ supplier.deliveries.total }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommended Actions -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Actions Recommandées</h3>
+          </div>
+          <div class="actions-list">
+            <div *ngFor="let rec of service.recommendations()"
+                 class="action-item" [class]="actionPriorityClass(rec.priority)"
+                 (click)="onExecuteRecommendation(rec.action ?? '')" style="cursor: pointer;">
+              <div class="action-header">
+                <div class="action-title">
+                  <span class="material-symbols-outlined"
+                        [style.color]="actionIconColor(rec.priority)">task_alt</span>
+                  <span>{{ rec.action }}</span>
+                </div>
+                <span class="priority-badge" [class]="rec.priority">{{ priorityLabel(rec.priority) }}</span>
+              </div>
+              <p class="action-description">{{ rec.description }}</p>
+              <div class="action-meta">
+                <div class="action-meta-item" *ngIf="rec.timeline">
+                  <span class="material-symbols-outlined">schedule</span>
+                  <span>{{ rec.timeline }}</span>
+                </div>
+                <div class="action-meta-item" *ngIf="rec.impact">
+                  <span class="material-symbols-outlined">flag</span>
+                  <span>{{ rec.impact }}</span>
+                </div>
+                <div class="action-meta-item" *ngIf="rec.estimatedCost">
+                  <span class="material-symbols-outlined">payments</span>
+                  <span>{{ rec.estimatedCost | number }} MAD</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Step Navigation -->
+    <div class="next-step-banner">
+      <div class="next-step-content">
+        <span class="material-symbols-outlined">trending_up</span>
+        <div>
+          <h3>Étape Suivante : Mesurer l'Impact & Prédire</h3>
+          <p>Voir comment ces actions ont impacté les tendances et visualiser les prévisions réseau</p>
+        </div>
+      </div>
+      <button class="btn-next-step" (click)="goToTrends()">
+        Voir Tendances & Prévisions
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+  </ng-container>
+</div>

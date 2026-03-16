@@ -1,0 +1,193 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="0" [doneSteps]="[1]"></app-workflow-bar>
+
+<!-- Regional Overview -->
+<div class="page-container">
+  <!-- Loading -->
+  <div *ngIf="service.loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des données régionales...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="service.error()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.error() }}</p>
+    <button class="btn-primary" (click)="service.loadAll()">Réessayer</button>
+  </div>
+
+  <!-- Content -->
+  <ng-container *ngIf="!service.loading() && !service.error()">
+
+    <!-- Identity Banner -->
+    <div class="page-banner">
+      <div class="banner-content">
+        <div class="banner-left">
+          <h2>🗺️ Performance Régionale</h2>
+          <p>Vue consolidée des {{ service.regions().length }} régions opérationnelles Marjane au Maroc</p>
+        </div>
+        <div class="banner-stats" *ngIf="service.kpis() as kpis">
+          <div class="banner-stat">
+            <div class="banner-stat-value">{{ service.regions().length }}</div>
+            <div class="banner-stat-label">Régions</div>
+          </div>
+          <div class="banner-stat">
+            <div class="banner-stat-value">{{ getTotalStores() }}</div>
+            <div class="banner-stat-label">Magasins</div>
+          </div>
+          <div class="banner-stat">
+            <div class="banner-stat-value">{{ kpis.avgQuality?.value }}%</div>
+            <div class="banner-stat-label">Qualité Moy.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Region KPI Strip -->
+    <div class="region-kpis" *ngIf="service.kpis() as kpis">
+      <div class="region-kpi teal">
+        <div class="region-kpi-header">
+          <span class="region-kpi-label">Score Qualité Moyen</span>
+          <div class="region-kpi-icon teal"><span class="material-symbols-outlined">verified</span></div>
+        </div>
+        <div class="region-kpi-value">{{ kpis.avgQuality?.value }}%</div>
+        <span class="region-kpi-trend" [class.up]="kpis.avgQuality?.trend === 'up'" [class.down]="kpis.avgQuality?.trend === 'down'">
+          {{ kpis.avgQuality?.trend === 'up' ? '↑' : '↓' }} {{ getKpiTrendText(kpis.avgQuality?.trendValue) }} vs mois dernier
+        </span>
+      </div>
+      <div class="region-kpi green">
+        <div class="region-kpi-header">
+          <span class="region-kpi-label">Stock Moyen</span>
+          <div class="region-kpi-icon green"><span class="material-symbols-outlined">inventory_2</span></div>
+        </div>
+        <div class="region-kpi-value">{{ kpis.avgStock?.value }}%</div>
+        <span class="region-kpi-trend" [class.up]="kpis.avgStock?.trend === 'up'" [class.down]="kpis.avgStock?.trend === 'down'">
+          {{ kpis.avgStock?.trend === 'up' ? '↑' : '↓' }} {{ getKpiTrendText(kpis.avgStock?.trendValue) }} vs mois dernier
+        </span>
+      </div>
+      <div class="region-kpi amber">
+        <div class="region-kpi-header">
+          <span class="region-kpi-label">Alertes Ouvertes</span>
+          <div class="region-kpi-icon amber"><span class="material-symbols-outlined">warning</span></div>
+        </div>
+        <div class="region-kpi-value">{{ kpis.openAlerts?.count }}</div>
+        <span class="region-kpi-trend" [class.up]="kpis.openAlerts?.trend === 'up'" [class.down]="kpis.openAlerts?.trend === 'down'">
+          {{ kpis.openAlerts?.trend === 'down' ? '↓' : '↑' }} {{ getKpiTrendText(kpis.openAlerts?.trendValue) }} vs semaine dernière
+        </span>
+      </div>
+      <div class="region-kpi red">
+        <div class="region-kpi-header">
+          <span class="region-kpi-label">Taux Détérioration</span>
+          <div class="region-kpi-icon red"><span class="material-symbols-outlined">compost</span></div>
+        </div>
+        <div class="region-kpi-value">{{ kpis.spoilageRate?.value }}%</div>
+        <span class="region-kpi-trend" [class.up]="kpis.spoilageRate?.trend === 'up'" [class.down]="kpis.spoilageRate?.trend === 'down'">
+          {{ kpis.spoilageRate?.trend === 'down' ? '↓' : '↑' }} {{ getKpiTrendText(kpis.spoilageRate?.trendValue) }} vs mois dernier
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Content Grid: Region Cards + Side Panel -->
+    <div class="content-grid">
+      <!-- Region Cards (2-col grid) -->
+      <div class="region-cards">
+        <div *ngFor="let region of service.regions()" class="region-card" routerLink="/store-drill-down/{{ region.regionId }}">
+          <div class="region-card-header">
+            <span class="region-name">{{ getRegionEmoji(region.name) }} {{ region.name }}</span>
+            <span class="region-badge" [class]="region.status || ''">{{ getStatusLabel(region.status) }}</span>
+          </div>
+          <div class="region-metrics">
+            <div class="region-metric">
+              <div class="region-metric-value">{{ region.metrics?.quality }}%</div>
+              <div class="region-metric-label">Qualité</div>
+            </div>
+            <div class="region-metric">
+              <div class="region-metric-value">{{ region.metrics?.stock }}%</div>
+              <div class="region-metric-label">Stock</div>
+            </div>
+            <div class="region-metric">
+              <div class="region-metric-value">{{ region.metrics?.spoilage }}%</div>
+              <div class="region-metric-label">Détérioration</div>
+            </div>
+          </div>
+          <div class="region-stores">
+            <span class="material-symbols-outlined">store</span>
+            <span class="region-stores-count">{{ region.storeCount }}</span> magasins
+            <span class="region-view-link">Voir détails →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side Panel -->
+      <div class="side-panel">
+        <!-- Radar Comparison Chart -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Comparaison Régionale</div>
+              <div class="chart-card-subtitle">5 axes de performance</div>
+            </div>
+          </div>
+          <div #radarChart class="chart-container"></div>
+        </div>
+
+        <!-- Regional Ranking -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-card-title">Classement Régions</div>
+              <div class="chart-card-subtitle">Par score qualité global</div>
+            </div>
+          </div>
+          <div class="ranking-list">
+            <div *ngFor="let rank of service.rankings(); let i = index" class="ranking-item">
+              <div class="ranking-position" [class]="getRankClass(rank.rank || i + 1)">{{ rank.rank || i + 1 }}</div>
+              <div class="ranking-info">
+                <div class="ranking-name">{{ rank.name }}</div>
+                <div class="ranking-detail">{{ rank.storeCount }} magasins · {{ rank.spoilage }}% détérioration</div>
+              </div>
+              <div class="ranking-score" [class]="getScoreClass(rank.qualityScore)">{{ rank.qualityScore }}%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Grid: Trend + Alerts -->
+    <div class="bottom-grid">
+      <!-- Regional Trend Chart -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Évolution Qualité par Région</div>
+            <div class="chart-card-subtitle">Derniers 6 mois</div>
+          </div>
+        </div>
+        <div #trendChart class="chart-container"></div>
+      </div>
+
+      <!-- Regional Alerts -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="chart-card-title">Alertes Régionales Récentes</div>
+            <div class="chart-card-subtitle">Dernières 24 heures</div>
+          </div>
+        </div>
+        <div class="alert-feed">
+          <div *ngFor="let alert of service.alerts()" class="alert-item">
+            <div class="alert-icon-wrap" [class]="alert.severity || 'info'">
+              <span class="material-symbols-outlined">{{ getAlertIcon(alert.severity) }}</span>
+            </div>
+            <div class="alert-text">
+              <div class="alert-text-title">{{ alert.title }}</div>
+              <div class="alert-text-detail">{{ alert.detail }}</div>
+            </div>
+            <span class="alert-time">{{ alert.timeAgo }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

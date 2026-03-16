@@ -1,0 +1,322 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="3" [doneSteps]="[1, 2]"></app-workflow-bar>
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<!-- Page Content -->
+<div class="page-content">
+  <!-- Loading -->
+  <div *ngIf="service.loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement de l&apos;analyse stock...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="service.error()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.error() }}</p>
+    <button class="btn btn-primary" (click)="service.loadStoreDrillDown(storeId())">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.loading() && !service.error()">
+
+    <!-- Critical Alert Banner — shown during crisis (currentDensity < threshold) -->
+    <div class="critical-alert" *ngIf="!isRestocked()">
+      <div class="alert-content">
+        <span class="material-symbols-outlined">inventory_2</span>
+        <div>
+          <h3>🍌 Section Bananes - Stock Critique Détecté</h3>
+          <p>
+            Le système de vision IA a détecté un niveau de stock de
+            <strong>{{ service.currentDensity() }}%</strong> dans la section bananes,
+            sous le seuil d&apos;alerte de <strong>65%</strong>.
+            Action immédiate requise pour éviter la rupture totale avant les heures de pointe.
+          </p>
+        </div>
+      </div>
+      <div class="alert-actions">
+        <!-- Action button — replaced by spinner badge once triggered -->
+        <button *ngIf="!isRestockTriggered()"
+                class="btn-alert-primary"
+                (click)="onRestockAction()">
+          🚨 Réapprovisionner d&apos;Urgence
+        </button>
+        <div *ngIf="isRestockTriggered()" class="action-en-cours-badge">
+          <span class="spinner"></span>
+          <span>Réapprovisionnement en cours — livraison en attente</span>
+        </div>
+        <button class="btn-alert-secondary" (click)="onContactSection()">📞 Contacter Responsable Section</button>
+      </div>
+    </div>
+
+    <!-- Restocked Success Banner — shown after restock action completes -->
+    <div class="restocked-alert" *ngIf="isRestocked()">
+      <div class="resolved-content">
+        <span class="material-symbols-outlined">verified</span>
+        <div>
+          <h3>✅ Section Bananes — Stock Rétabli</h3>
+          <p>
+            Densité remontée à <strong>85%</strong>, au-dessus du seuil d&apos;alerte de <strong>65%</strong>.
+            Réapprovisionnement AgriSOUK (#P567) : 250 kg bananes livrés. Rayon pleinement opérationnel.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="content-grid">
+      <!-- Left Column — Charts & Timeline -->
+      <div>
+        <!-- Stock Density Trend Chart -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🍌 Section Bananes - Tendance Densité Stock</h3>
+            <p class="card-subtitle">{{ stockChartSubtitle() }}</p>
+          </div>
+          <div class="chart-container" #stockTrendChart></div>
+        </div>
+
+        <!-- Quality Distribution Chart -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Analyse Distribution Qualité</h3>
+            <p class="card-subtitle">État actuel de l&apos;inventaire section bananes</p>
+          </div>
+          <div class="chart-container" #qualityDistChart></div>
+        </div>
+
+        <!-- Timeline of Events -->
+        <div class="card full-width-card">
+          <div class="card-header">
+            <h3 class="card-title">Chronologie des Événements</h3>
+            <p class="card-subtitle">{{ timelineSubtitle() }}</p>
+          </div>
+          <div class="timeline">
+            <div *ngFor="let event of service.timeline()"
+                 class="timeline-item" [class.critical]="event.critical">
+              <div class="timeline-time">{{ event.time }}</div>
+              <div class="timeline-content">
+                <h4>{{ event.title }}</h4>
+                <p>{{ event.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <!-- Key Metrics -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Indicateurs Clés</h3>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-box" [class]="densityStatus()">
+              <div class="metric-label">Stock Actuel</div>
+              <div class="metric-value">{{ service.currentDensity() }}%</div>
+              <div class="metric-change" [class]="isRestocked() ? 'up' : 'down'">
+                <span class="material-symbols-outlined">{{ densityTrendIcon() }}</span>
+                <span>{{ densityChangeLabel() }}</span>
+              </div>
+            </div>
+            <div class="metric-box" [class]="isRestocked() ? 'success' : 'warning'">
+              <div class="metric-label">{{ isRestocked() ? 'Autonomie Estimée' : 'Avant Rupture' }}</div>
+              <div class="metric-value">{{ isRestocked() ? service.estimatedAutonomy() : service.timeToStockout() }}</div>
+              <div class="metric-change">
+                <span class="material-symbols-outlined">{{ isRestocked() ? 'check_circle' : 'timer' }}</span>
+                <span>{{ isRestocked() ? 'Stock suffisant' : 'Rush du soir' }}</span>
+              </div>
+            </div>
+            <div class="metric-box warning">
+              <div class="metric-label">Dernier Réappro</div>
+              <div class="metric-value">{{ service.lastRestockDisplay() }}</div>
+              <div class="metric-change">
+                <span class="material-symbols-outlined">local_shipping</span>
+                <span>{{ service.lastRestockSupplier() }}</span>
+              </div>
+            </div>
+            <div class="metric-box" [class]="isRestocked() ? 'success' : 'critical'">
+              <div class="metric-label">Sections Critiques</div>
+              <div class="metric-value">{{ isRestocked() ? 0 : service.getSectionsBelowThreshold().length }}</div>
+              <div class="metric-change">
+                <span class="material-symbols-outlined">{{ isRestocked() ? 'check_circle' : 'warning' }}</span>
+                <span>{{ isRestocked() ? 'Normalisé' : 'Sous seuil 65%' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Key Contacts -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Contacts Clés</h3>
+          </div>
+          <div class="people-grid">
+            <div *ngFor="let person of service.contacts()" class="person-card">
+              <div class="person-avatar" [style.background]="person.avatarBg">{{ person.initials }}</div>
+              <div class="person-info">
+                <div class="person-name">{{ person.name }}</div>
+                <div class="person-role">{{ person.role }}</div>
+                <span class="person-code">{{ person.code }}</span>
+              </div>
+              <div class="person-actions">
+                <button class="icon-btn" (click)="onContactPerson(person.name, 'call')">
+                  <span class="material-symbols-outlined">call</span>
+                </button>
+                <button class="icon-btn" (click)="onContactPerson(person.name, 'mail')">
+                  <span class="material-symbols-outlined">mail</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Evidence from AI — stock density captures -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="material-symbols-outlined">photo_camera</span>
+              <span>Détections IA - Preuves Visuelles Stock</span>
+            </h3>
+            <p class="card-subtitle">Évolution de l&apos;état du rayon sur 8h — détecté par vision par ordinateur (06:30 → 14:23)</p>
+          </div>
+          <div class="evidence-grid">
+            <div *ngFor="let ev of service.evidenceCards()" class="evidence-card">
+              <div class="evidence-image-container">
+                <div class="evidence-placeholder">
+                  <span class="material-symbols-outlined">image_search</span>
+                  <span>{{ ev.badgeText }}</span>
+                </div>
+                <img *ngIf="ev.imageUrl"
+                     class="evidence-image"
+                     [src]="ev.imageUrl"
+                     [alt]="ev.title">
+                <div class="evidence-badge" [class]="ev.severity">
+                  <span class="material-symbols-outlined">{{ ev.badgeIcon }}</span>
+                  <span>{{ ev.badgeText }}</span>
+                </div>
+              </div>
+              <div class="evidence-info">
+                <div class="evidence-timestamp">
+                  <span class="material-symbols-outlined">schedule</span>
+                  {{ ev.timestamp }}
+                </div>
+                <div class="evidence-title">{{ ev.title }}</div>
+                <div class="evidence-description">{{ ev.description }}</div>
+                <!-- 3-column metrics -->
+                <div class="evidence-metrics">
+                  <div class="evidence-metric">
+                    <div class="evidence-metric-label">{{ ev.metric1.label }}</div>
+                    <div class="evidence-metric-value" [class]="ev.severity">{{ ev.metric1.value }}</div>
+                  </div>
+                  <div class="evidence-metric">
+                    <div class="evidence-metric-label">{{ ev.metric2.label }}</div>
+                    <div class="evidence-metric-value" [class]="ev.severity">{{ ev.metric2.value }}</div>
+                  </div>
+                  <div class="evidence-metric">
+                    <div class="evidence-metric-label">{{ ev.metric3.label }}</div>
+                    <div class="evidence-metric-value" [class]="ev.severity">{{ ev.metric3.value }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Supply Chain Status -->
+        <div class="card" *ngIf="service.stockAnalysis()?.supplyChainStatus as supply">
+          <div class="card-header">
+            <h3 class="card-title">Informations Fournisseur</h3>
+          </div>
+          <div class="supplier-info">
+            <!-- Name row + call button -->
+            <div class="supplier-header">
+              <div>
+                <div class="supplier-name">{{ supply.supplier }}</div>
+                <div class="supplier-role">Fournisseur Principal Bananes</div>
+                <span class="person-code">{{ isRestocked() ? supply.alternateSupplierCode : supply.supplierCode }}</span>
+              </div>
+              <button class="icon-btn">
+                <span class="material-symbols-outlined">call</span>
+              </button>
+            </div>
+            <!-- Delivery status block -->
+            <div class="provider-status" [class.success-status]="isRestocked()">
+              <span class="material-symbols-outlined">local_shipping</span>
+              <div class="provider-status-text">
+                <strong>Statut Livraison:</strong>
+                {{ isRestocked() ? 'Livraison effectuée' : 'Retard de 4 heures' }}<br>
+                <span *ngIf="!isRestocked()">{{ supply.delayReason }} &bull; ETA: {{ supply.delayEtaMinutes }} min</span>
+                <span *ngIf="isRestocked()">{{ supply.alternateSupplierName }} ({{ supply.alternateSupplierCode }}) &bull; {{ supply.alternateSupplierQuantityKg }} kg livrés</span>
+              </div>
+            </div>
+            <!-- Stats box -->
+            <div class="supplier-stats">
+              <div class="supplier-stat-row">
+                <span>Score Fiabilité:</span>
+                <span class="stat-value">{{ supply.reliabilityScore }}%</span>
+              </div>
+              <div class="supplier-stat-row">
+                <span>Livraisons en Retard (30j):</span>
+                <span class="stat-value warning">{{ supply.lateDeliveriesLast30d }} fois</span>
+              </div>
+              <div class="supplier-stat-row">
+                <span>Score Qualité:</span>
+                <span class="stat-value success">{{ supply.qualityScore }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommended Actions -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Actions Recommandées</h3>
+          </div>
+          <div class="actions-list">
+            <div *ngFor="let action of service.recommendations()"
+                 class="action-item" [class]="actionPriorityClass(action.priority)"
+                 (click)="onExecuteAction(action.title)" style="cursor: pointer;">
+              <div class="action-header">
+                <div class="action-title">
+                  <span class="material-symbols-outlined"
+                        [style.color]="actionIconColor(action.priority)">{{ action.icon }}</span>
+                  <span>{{ action.title }}</span>
+                </div>
+                <span class="priority-badge" [class]="action.priority">{{ priorityLabel(action.priority) }}</span>
+              </div>
+              <p class="action-description">{{ action.description }}</p>
+              <div class="action-meta">
+                <div class="action-meta-item">
+                  <span class="material-symbols-outlined">schedule</span>
+                  <span>{{ action.timeline }}</span>
+                </div>
+                <div class="action-meta-item">
+                  <span class="material-symbols-outlined">flag</span>
+                  <span>{{ action.impact }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Step Navigation -->
+    <div class="next-step-banner">
+      <div class="next-step-content">
+        <span class="material-symbols-outlined">trending_up</span>
+        <div>
+          <h3>Étape Suivante : Mesurer l&apos;Impact &amp; Prédire</h3>
+          <p>Voir comment ces actions ont impacté les tendances et visualiser les prévisions réseau</p>
+        </div>
+      </div>
+      <button class="btn-next-step" (click)="goToTrends()">
+        Voir Tendances &amp; Prévisions
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+  </ng-container>
+</div>
+

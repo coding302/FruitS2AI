@@ -1,0 +1,475 @@
+/**
+ * Shared Component Styles
+ * Pre-built component classes extracted from prototypes
+ * Usage: Apply classes directly to elements
+ */
+
+@import './variables';
+@import './mixins';
+
+// ============================================================================
+// CARD COMPONENTS
+// ============================================================================
+
+/**
+ * KPI Card - Dashboard metric cards
+ * Matches HTML template design exactly
+ */
+.kpi-card {
+  background: var(--card-bg);
+  padding: 1.5rem;
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--border-color);
+  backdrop-filter: blur(8px);
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 140px;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    border-color: rgba(148, 163, 184, 0.4);
+  }
+  
+  // Status color classes (colored left border)
+  &.success {
+    border-left-color: $success-500;
+  }
+  
+  &.warning {
+    border-left-color: $warning-500;
+  }
+  
+  &.error {
+    border-left-color: $error-500;
+  }
+  
+  .kpi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    
+    .kpi-label {
+      font-size: 0.875rem; // 14px
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    
+    .kpi-icon {
+      font-size: 24px;
+      color: var(--neutral-400);
+    }
+  }
+  
+  .kpi-value {
+    font-size: 2rem; // 32px
+    font-weight: 700;
+    color: var(--neutral-900);
+    margin-bottom: 0.5rem;
+    line-height: 1;
+  }
+  
+  .kpi-trend {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem; // 14px
+    
+    &.up {
+      color: $success-500;
+    }
+    
+    &.down {
+      color: $error-500;
+    }
+  }
+  
+  .kpi-description {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+}
+
+/**
+ * Store Card - Store status cards
+ */
+.store-card {
+  @include card-interactive;
+  padding: $spacing-xl;
+  
+  .store-header {
+    @include flex-between;
+    margin-bottom: $spacing-lg;
+    
+    .store-name {
+      font-weight: $font-semibold;
+      color: $text-primary;
+      font-size: $text-lg;
+    }
+    
+    .store-status-badge {
+      padding: $spacing-xs $spacing-md;
+      border-radius: $radius-full;
+      font-size: $text-xs;
+      font-weight: $font-bold;
+      text-transform: uppercase;
+    }
+  }
+  
+  .store-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: $spacing-lg;
+    
+    .metric {
+      .metric-label {
+        color: $text-tertiary;
+        font-size: $text-sm;
+        margin-bottom: $spacing-xs;
+      }
+      
+      .metric-value {
+        font-weight: $font-semibold;
+        color: $text-primary;
+        font-size: $text-lg;
+      }
+    }
+  }
+}
+
+/**
+ * Alert Card - Critical issue cards
+ */
+.alert-card {
+  @include card-padded;
+  border-left: 4px solid;
+  
+  &.severity-critical {
+    border-left-color: $status-critical;
+  }
+  
+  &.severity-warning {
+    border-left-color: $status-warning;
+  }
+  
+  .alert-header {
+    @include flex-between;
+    margin-bottom: $spacing-lg;
+    
+    .alert-title {
+      font-weight: $font-semibold;
+      color: $text-primary;
+      font-size: $text-lg;
+    }
+    
+    .alert-badge {
+      padding: $spacing-xs $spacing-md;
+      border-radius: $radius-full;
+      font-size: $text-xs;
+      font-weight: $font-bold;
+      text-transform: uppercase;
+    }
+  }
+  
+  .alert-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: $spacing-lg;
+    margin-top: $spacing-lg;
+    
+    .meta-item {
+      .meta-label {
+        color: $text-tertiary;
+        font-size: $text-sm;
+        margin-bottom: $spacing-xs;
+      }
+      
+      .meta-value {
+        font-weight: $font-semibold;
+        color: $text-primary;
+      }
+    }
+  }
+  
+  .alert-actions {
+    display: flex;
+    gap: $spacing-md;
+    margin-top: $spacing-xl;
+  }
+}
+
+// ============================================================================
+// NAVIGATION COMPONENTS
+// ============================================================================
+
+/**
+ * Sidebar Navigation
+ */
+.sidebar {
+  width: $sidebar-width;
+  background: $sidebar-gradient;
+  position: fixed;
+  left: 0;
+  top: 0;
+  height: 100vh;
+  z-index: $z-sidebar;
+  box-shadow: $sidebar-shadow;
+  backdrop-filter: blur(20px);
+  @include flex-column($gap: 0);
+  
+  .sidebar-header {
+    padding: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .logo-section {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    padding: $spacing-xl;
+    
+    .logo-icon {
+      font-size: $text-3xl;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+    }
+    
+    .logo-text {
+      color: white;
+      font-weight: $font-bold;
+      font-size: $text-xl;
+    }
+  }
+  
+  .nav-menu {
+    flex: 1;
+    padding: $spacing-3xl 0;
+    overflow-y: auto;
+    @include custom-scrollbar;
+  }
+  
+  .nav-section-title {
+    @include section-title;
+    color: rgba(255, 255, 255, 0.6);
+    padding: 0 $spacing-xl;
+  }
+  
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    padding: $spacing-md $spacing-xl;
+    margin: $spacing-xs $spacing-md;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    border-radius: $radius-md;
+    transition: all $transition-fast;
+    font-weight: $font-medium;
+    cursor: pointer;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+    }
+    
+    &.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-weight: $font-semibold;
+    }
+  }
+}
+
+/**
+ * Topbar
+ */
+.topbar {
+  height: $topbar-height;
+  background: $topbar-gradient;
+  border-bottom: 2px solid $border-color;
+  @include flex-between;
+  padding: 0 $spacing-3xl;
+  position: sticky;
+  top: 0;
+  z-index: $z-topbar;
+  box-shadow: $topbar-shadow;
+  backdrop-filter: blur(8px);
+}
+
+// ============================================================================
+// BUTTON COMPONENTS
+// ============================================================================
+
+/**
+ * Icon Button (from prototypes)
+ */
+.icon-button {
+  @include button-base;
+  
+  &.has-badge {
+    position: relative;
+    
+    .notification-badge {
+      @include notification-badge;
+    }
+  }
+}
+
+/**
+ * Primary Button
+ */
+.btn-primary {
+  @include button-primary;
+}
+
+/**
+ * Secondary Button
+ */
+.btn-secondary {
+  padding: $spacing-md $spacing-xl;
+  border-radius: $radius-md;
+  background: transparent;
+  color: $text-primary;
+  font-weight: $font-semibold;
+  border: 1px solid $border-color;
+  cursor: pointer;
+  transition: all $transition-fast;
+  
+  &:hover {
+    background: $bg-tertiary;
+    border-color: $neutral-300;
+  }
+}
+
+// ============================================================================
+// BADGE COMPONENTS
+// ============================================================================
+
+/**
+ * Status Badge
+ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-xs $spacing-md;
+  border-radius: $radius-full;
+  font-size: $text-sm;
+  font-weight: $font-semibold;
+  
+  &.badge-critical {
+    @include badge-base($status-critical);
+  }
+  
+  &.badge-warning {
+    @include badge-base($status-warning);
+  }
+  
+  &.badge-good {
+    @include badge-base($status-good);
+  }
+  
+  &.badge-excellent {
+    @include badge-base($status-excellent);
+  }
+}
+
+// ============================================================================
+// FORM COMPONENTS
+// ============================================================================
+
+/**
+ * Search Input (AI search from prototype)
+ */
+.ai-search-container {
+  position: relative;
+  width: 100%;
+  
+  .ai-search {
+    width: 100%;
+    padding: $spacing-md $spacing-lg $spacing-md 44px;
+    border: 1.5px solid $neutral-300;
+    border-radius: $radius-lg;
+    font-size: $text-base;
+    color: $neutral-900;
+    background: $neutral-50;
+    transition: all $transition-base;
+    
+    &:focus {
+      outline: none;
+      border-color: $primary-500;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.1);
+    }
+    
+    &::placeholder {
+      color: $neutral-500;
+    }
+  }
+  
+  .search-icon {
+    position: absolute;
+    left: $spacing-lg;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $primary-500;
+    font-size: 20px;
+    pointer-events: none;
+  }
+  
+  .ai-badge {
+    position: absolute;
+    right: $spacing-lg;
+    top: 50%;
+    transform: translateY(-50%);
+    background: $ai-gradient;
+    color: white;
+    font-size: $text-xs;
+    font-weight: $font-bold;
+    padding: $spacing-xs $spacing-sm;
+    border-radius: $radius-sm;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: $ai-badge-shadow;
+  }
+}
+
+// ============================================================================
+// LAYOUT COMPONENTS
+// ============================================================================
+
+/**
+ * Main Content Area
+ */
+.main-content {
+  flex: 1;
+  // margin-left: $sidebar-width;
+  @include flex-column($gap: 0);
+  min-height: 100vh;
+}
+
+/**
+ * Content Container (with padding)
+ */
+.content-container {
+  flex: 1;
+  padding: $spacing-3xl;
+  background: $bg-secondary;
+}
+
+/**
+ * Section with title
+ */
+.section {
+  margin-bottom: $spacing-3xl;
+  
+  .section-header {
+    @include flex-between;
+    margin-bottom: $spacing-2xl;
+    
+    .section-title {
+      @include page-heading;
+    }
+  }
+}

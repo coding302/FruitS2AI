@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Dashboard (Widget-Based)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Colors */
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+            
+            /* Spacing */
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-700);
+            line-height: 1.5;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--neutral-200);
+            padding: var(--space-6) 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 300ms ease, width 300ms ease;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .sidebar.collapsed .logo h1 {
+            font-size: 2rem;
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .logo h1 span:not(.emoji) {
+            display: none;
+        }
+
+        .sidebar.collapsed .nav-link span:not(.material-symbols-outlined) {
+            display: none;
+        }
+
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: var(--space-3);
+        }
+
+        .logo {
+            padding: 0 var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary-500);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            transition: all 300ms ease;
+        }
+
+        .logo h1 .emoji {
+            display: inline-block;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: var(--space-6);
+            right: -16px;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border: 1px solid var(--neutral-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 200ms ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-50);
+            box-shadow: var(--shadow-md);
+        }
+
+        .sidebar-toggle .material-symbols-outlined {
+            font-size: 20px;
+            color: var(--neutral-600);
+            transition: transform 300ms ease;
+        }
+
+        .sidebar.collapsed .sidebar-toggle .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: var(--space-2);
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) var(--space-6);
+            color: var(--neutral-600);
+            text-decoration: none;
+            transition: all 150ms ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: var(--neutral-50);
+            color: var(--primary-500);
+        }
+
+        .nav-link.active {
+            background: #E6F3FF;
+            color: var(--primary-500);
+            border-right: 3px solid var(--primary-500);
+        }
+
+        /* Top Bar */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 260px;
+            right: 0;
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            z-index: 90;
+            transition: left 300ms ease;
+        }
+
+        .sidebar.collapsed ~ .main-content .topbar {
+            left: 72px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--space-3) var(--space-4);
+            border: 1px solid var(--neutral-300);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .icon-button {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: var(--space-2);
+            border-radius: 50%;
+            color: var(--neutral-600);
+            transition: all 150ms ease;
+        }
+
+        .icon-button:hover {
+            background: var(--neutral-100);
+            color: var(--primary-500);
+        }
+
+        .badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--error-500);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 999px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: var(--space-8);
+            padding-bottom: 80px;
+            width: calc(100% - 260px);
+            transition: margin-left 300ms ease, width 300ms ease;
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 72px;
+            width: calc(100% - 72px);
+        }
+
+        .page-header {
+            margin-bottom: var(--space-6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            padding: var(--space-3) var(--space-6);
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            transition: all 150ms ease;
+        }
+
+        .btn-primary:hover {
+            background: #0063B1;
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--neutral-700);
+            border: 1px solid var(--neutral-300);
+            padding: var(--space-3) var(--space-6);
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            transition: all 150ms ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        /* Widget Grid */
+        .dashboard-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-6);
+            padding: var(--space-4);
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .layout-buttons {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .widgets-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: var(--space-6);
+            min-height: 600px;
+        }
+
+        /* Widget Cards */
+        .widget {
+            background: white;
+            border-radius: 12px;
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            transition: all 200ms ease;
+            position: relative;
+            cursor: move;
+        }
+
+        .widget:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .widget.dragging {
+            opacity: 0.5;
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Widget Sizes */
+        .widget-kpi { grid-column: span 3; }
+        .widget-chart { grid-column: span 6; min-height: 350px; }
+        .widget-chart-large { grid-column: span 8; min-height: 400px; }
+        .widget-list { grid-column: span 4; min-height: 400px; }
+        .widget-table { grid-column: span 12; min-height: 500px; }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .widget-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--neutral-900);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: var(--neutral-400);
+            padding: var(--space-2);
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .widget-menu {
+            position: relative;
+        }
+
+        /* KPI Card Styles */
+        .kpi-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--space-3);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .kpi-label {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            font-weight: 500;
+        }
+
+        .kpi-trend {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .trend-up {
+            background: #D1FAE5;
+            color: #047857;
+        }
+
+        .trend-down {
+            background: #FEE2E2;
+            color: #991B1B;
+        }
+
+        /* Chart Placeholder */
+        .chart-placeholder {
+            background: var(--neutral-50);
+            border: 2px dashed var(--neutral-300);
+            border-radius: 8px;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--neutral-400);
+            font-size: 0.875rem;
+        }
+
+        /* Recent Activity List */
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex;
+            gap: var(--space-3);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: var(--neutral-900);
+            margin-bottom: 4px;
+        }
+
+        .activity-meta {
+            font-size: 0.75rem;
+            color: var(--neutral-500);
+        }
+
+        /* Quality Badge */
+        .quality-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .quality-fresh { background: #D1FAE5; color: #047857; }
+        .quality-rotten { background: #FEE2E2; color: #991B1B; }
+        .quality-moldy { background: #FEE2E2; color: #7F1D1D; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-8);
+            grid-column: span 12;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            color: var(--neutral-300);
+            margin-bottom: var(--space-4);
+        }
+
+        .empty-state-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: var(--space-2);
+        }
+
+        .empty-state-description {
+            color: var(--neutral-500);
+            margin-bottom: var(--space-6);
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 260px;
+            right: 0;
+            height: 56px;
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-6);
+            z-index: 90;
+            transition: left 300ms ease;
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+        }
+
+        .sidebar.collapsed ~ .main-content .footer {
+            left: 72px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: var(--space-6);
+        }
+
+        .footer-link {
+            color: var(--neutral-600);
+            text-decoration: none;
+            transition: color 150ms ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-500);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 280px;
+            width: 100%;
+        }
+
+        .chart-container canvas {
+            max-height: 280px;
+        }
+
+        .heatmap-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            padding: var(--space-4);
+        }
+
+        .heatmap-cell {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+            transition: all 200ms ease;
+            cursor: pointer;
+        }
+
+        .heatmap-cell:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        .heatmap-cell .zone-label {
+            margin-top: 4px;
+            font-size: 0.625rem;
+            opacity: 0.8;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .widget-kpi { grid-column: span 6; }
+            .widget-chart { grid-column: span 12; }
+            .widget-chart-large { grid-column: span 12; }
+            .widget-list { grid-column: span 12; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-260px);
+            }
+
+            .sidebar.collapsed {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .topbar {
+                left: 0;
+            }
+
+            .footer {
+                left: 0;
+            }
+
+            .widget-kpi { grid-column: span 12; }
+            .sidebar-toggle { display: block; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <button class="sidebar-toggle" id="sidebarToggle" title="Toggle Sidebar">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div class="logo">
+                <h1><span class="emoji">🍎</span> <span>FruitMaster</span></h1>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <span class="material-symbols-outlined">dashboard</span>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="02-upload.html" class="nav-link">
+                            <span class="material-symbols-outlined">upload_file</span>
+                            Upload Video
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="03-processing-queue.html" class="nav-link">
+                            <span class="material-symbols-outlined">sync</span>
+                            Processing Queue
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="04-video-player.html" class="nav-link">
+                            <span class="material-symbols-outlined">play_circle</span>
+                            Video Gallery
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="05-analytics.html" class="nav-link">
+                            <span class="material-symbols-outlined">analytics</span>
+                            Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="06-ai-search.html" class="nav-link">
+                            <span class="material-symbols-outlined">search</span>
+                            AI Search
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="07-alerts.html" class="nav-link">
+                            <span class="material-symbols-outlined">notifications</span>
+                            Alerts
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="08-settings.html" class="nav-link">
+                            <span class="material-symbols-outlined">settings</span>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search... (Ctrl+K)">
+                </div>
+                
+                <div class="topbar-actions">
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="badge">3</span>
+                    </button>
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-header">
+                <h1 class="page-title">Dashboard</h1>
+                <button class="btn-primary">
+                    <span class="material-symbols-outlined">upload_file</span>
+                    Upload Video
+                </button>
+            </div>
+
+            <!-- Dashboard Controls -->
+            <div class="dashboard-controls">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <span style="font-weight: 500; color: var(--neutral-600);">Customize Layout:</span>
+                    <button class="icon-button" title="Edit Mode" onclick="alert('Enable drag-and-drop editing')">
+                        <span class="material-symbols-outlined">edit</span>
+                    </button>
+                    <button class="icon-button" title="Reset Layout">
+                        <span class="material-symbols-outlined">restart_alt</span>
+                    </button>
+                </div>
+                
+                <div class="layout-buttons">
+                    <button class="btn-secondary" onclick="alert('Save custom layout')">
+                        <span class="material-symbols-outlined">save</span>
+                        Save Layout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Widgets Grid (Drag-and-Drop) -->
+            <div class="widgets-grid" id="widgetsGrid">
+                <!-- KPI Widgets -->
+                <div class="widget widget-kpi" draggable="true">
+                    <div class="widget-header">
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: #E6F3FF; color: var(--primary-500);">
+                            <span class="material-symbols-outlined" style="font-size: 28px;">inventory_2</span>
+                        </div>
+                        <div class="kpi-value">1,247</div>
+                        <div class="kpi-label">Analyzed Units</div>
+                        <div class="kpi-trend trend-up">
+                            <span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span>
+                            12% from yesterday
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widget widget-kpi" draggable="true">
+                    <div class="widget-header">
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: #D1FAE5; color: var(--success-500);">
+                            <span class="material-symbols-outlined" style="font-size: 28px;">check_circle</span>
+                        </div>
+                        <div class="kpi-value">87.3%</div>
+                        <div class="kpi-label">Freshness Yield</div>
+                        <div class="kpi-trend trend-up">
+                            <span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span>
+                            3.2% improvement
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widget widget-kpi" draggable="true">
+                    <div class="widget-header">
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: #FEE2E2; color: var(--error-500);">
+                            <span class="material-symbols-outlined" style="font-size: 28px;">warning</span>
+                        </div>
+                        <div class="kpi-value">8</div>
+                        <div class="kpi-label">Critical Alerts</div>
+                        <div class="kpi-trend trend-down">
+                            <span class="material-symbols-outlined" style="font-size: 14px;">trending_down</span>
+                            5 resolved today
+                        </div>
+                    </div>
+                </div>
+
+                <div class="widget widget-kpi" draggable="true">
+                    <div class="widget-header">
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="kpi-content">
+                        <div class="kpi-icon" style="background: #E6F3FF; color: var(--primary-500);">
+                            <span class="material-symbols-outlined" style="font-size: 28px;">psychology</span>
+                        </div>
+                        <div class="kpi-value">94.8%</div>
+                        <div class="kpi-label">AI Confidence</div>
+                        <div class="kpi-trend trend-up">
+                            <span class="material-symbols-outlined" style="font-size: 14px;">trending_up</span>
+                            High precision
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="widget widget-chart" draggable="true">
+                    <div class="widget-header">
+                        <div class="widget-title">
+                            <span class="material-symbols-outlined">donut_small</span>
+                            Quality Distribution
+                        </div>
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="qualityDonutChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="widget widget-chart" draggable="true">
+                    <div class="widget-header">
+                        <div class="widget-title">
+                            <span class="material-symbols-outlined">show_chart</span>
+                            Quality Trend (7 Days)
+                        </div>
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="qualityTrendChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="widget widget-list" draggable="true">
+                    <div class="widget-header">
+                        <div class="widget-title">
+                            <span class="material-symbols-outlined">history</span>
+                            Recent Activity
+                        </div>
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <ul class="activity-list">
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #D1FAE5; color: var(--success-500);">
+                                <span class="material-symbols-outlined">upload</span>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">Video uploaded: store_camera_1.mp4</div>
+                                <div class="activity-meta">2 minutes ago • Processing...</div>
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #FEE2E2; color: var(--error-500);">
+                                <span class="material-symbols-outlined">warning</span>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">
+                                    Critical defect detected
+                                    <span class="quality-badge quality-rotten">Rotten</span>
+                                </div>
+                                <div class="activity-meta">15 minutes ago • Banana aisle</div>
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #E6F3FF; color: var(--primary-500);">
+                                <span class="material-symbols-outlined">check_circle</span>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">Processing completed: morning_inspection.mp4</div>
+                                <div class="activity-meta">1 hour ago • 1,247 fruits analyzed</div>
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-icon" style="background: #FEF3C7; color: var(--warning-500);">
+                                <span class="material-symbols-outlined">inventory_2</span>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">Low shelf stock detected</div>
+                                <div class="activity-meta">3 hours ago • Apple section</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Fruit Type Distribution -->
+                <div class="widget widget-chart-large" draggable="true">
+                    <div class="widget-header">
+                        <div class="widget-title">
+                            <span class="material-symbols-outlined">bar_chart</span>
+                            Fruit Type Analysis
+                        </div>
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="fruitTypeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Shelf Status -->
+                <div class="widget widget-list" draggable="true">
+                    <div class="widget-header">
+                        <div class="widget-title">
+                            <span class="material-symbols-outlined">shelves</span>
+                            Shelf Status
+                        </div>
+                        <span class="drag-handle material-symbols-outlined">drag_indicator</span>
+                    </div>
+                    <div class="heatmap-grid" id="shelfHeatmap">
+                        <!-- Heatmap cells will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div>
+                    © 2026 FruitMaster AI. All rights reserved.
+                </div>
+                <div class="footer-links">
+                    <a href="#" class="footer-link">Documentation</a>
+                    <a href="#" class="footer-link">API Status</a>
+                    <a href="#" class="footer-link">Support</a>
+                    <a href="#" class="footer-link">Privacy Policy</a>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        // Restore sidebar state
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+        }
+
+        // Chart.js - Quality Distribution Donut Chart
+        const donutCtx = document.getElementById('qualityDonutChart').getContext('2d');
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Fresh', 'Good', 'Rotten', 'Moldy'],
+                datasets: [{
+                    data: [812, 274, 100, 61],
+                    backgroundColor: [
+                        '#10B981',
+                        '#60A5FA',
+                        '#F59E0B',
+                        '#EF4444'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: { size: 12, family: 'Inter' }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} units (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart.js - Quality Trend Line Chart
+        const lineCtx = document.getElementById('qualityTrendChart').getContext('2d');
+        new Chart(lineCtx, {
+            type: 'line',
+            data: {
+                labels: ['Feb 19', 'Feb 20', 'Feb 21', 'Feb 22', 'Feb 23', 'Feb 24', 'Feb 25', 'Feb 26'],
+                datasets: [{
+                    label: 'Fresh',
+                    data: [62, 64, 63, 66, 65, 67, 65, 68],
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Good',
+                    data: [24, 23, 25, 22, 24, 21, 23, 22],
+                    borderColor: '#60A5FA',
+                    backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Rotten',
+                    data: [8, 7, 7, 8, 7, 8, 8, 6],
+                    borderColor: '#F59E0B',
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Moldy',
+                    data: [6, 6, 5, 4, 4, 4, 4, 4],
+                    borderColor: '#EF4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: { size: 12, family: 'Inter' },
+                            usePointStyle: true
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Chart.js - Fruit Type Horizontal Bar Chart
+        const barCtx = document.getElementById('fruitTypeChart').getContext('2d');
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Apple', 'Banana', 'Orange', 'Grapes', 'Pear', 'Lemon'],
+                datasets: [{
+                    label: 'Analyzed Units',
+                    data: [436, 349, 187, 142, 89, 44],
+                    backgroundColor: [
+                        '#EF4444',
+                        '#F59E0B',
+                        '#F97316',
+                        '#A855F7',
+                        '#10B981',
+                        '#FBBF24'
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.parsed.x} units`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Shelf Status Heatmap
+        const heatmapContainer = document.getElementById('shelfHeatmap');
+        const shelfData = [
+            { zone: 'A1', occupancy: 92, status: 'high' },
+            { zone: 'A2', occupancy: 78, status: 'medium' },
+            { zone: 'A3', occupancy: 65, status: 'medium' },
+            { zone: 'A4', occupancy: 45, status: 'low' },
+            { zone: 'A5', occupancy: 88, status: 'high' },
+            { zone: 'B1', occupancy: 71, status: 'medium' },
+            { zone: 'B2', occupancy: 95, status: 'high' },
+            { zone: 'B3', occupancy: 38, status: 'low' },
+            { zone: 'B4', occupancy: 82, status: 'high' },
+            { zone: 'B5', occupancy: 56, status: 'medium' },
+            { zone: 'C1', occupancy: 91, status: 'high' },
+            { zone: 'C2', occupancy: 67, status: 'medium' },
+            { zone: 'C3', occupancy: 74, status: 'medium' },
+            { zone: 'C4', occupancy: 29, status: 'low' },
+            { zone: 'C5', occupancy: 85, status: 'high' }
+        ];
+
+        shelfData.forEach(shelf => {
+            const cell = document.createElement('div');
+            cell.className = 'heatmap-cell';
+            
+            // Color based on occupancy
+            let bgColor, textColor;
+            if (shelf.occupancy >= 80) {
+                bgColor = '#10B981';
+                textColor = 'white';
+            } else if (shelf.occupancy >= 60) {
+                bgColor = '#60A5FA';
+                textColor = 'white';
+            } else if (shelf.occupancy >= 40) {
+                bgColor = '#F59E0B';
+                textColor: 'white';
+            } else {
+                bgColor = '#EF4444';
+                textColor = 'white';
+            }
+            
+            cell.style.backgroundColor = bgColor;
+            cell.style.color = textColor;
+            cell.innerHTML = `
+                <span>${shelf.occupancy}%</span>
+                <span class="zone-label">${shelf.zone}</span>
+            `;
+            cell.title = `Zone ${shelf.zone}: ${shelf.occupancy}% occupied`;
+            
+            heatmapContainer.appendChild(cell);
+        });
+
+        // Simple drag-and-drop demonstration
+        const widgetsGrid = document.getElementById('widgetsGrid');
+        const widgets = document.querySelectorAll('.widget');
+        
+        let draggedWidget = null;
+
+        widgets.forEach(widget => {
+            widget.addEventListener('dragstart', function(e) {
+                draggedWidget = this;
+                this.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            widget.addEventListener('dragend', function() {
+                this.classList.remove('dragging');
+            });
+
+            widget.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                const afterElement = getDragAfterElement(widgetsGrid, e.clientY);
+                if (afterElement == null) {
+                    widgetsGrid.appendChild(draggedWidget);
+                } else {
+                    widgetsGrid.insertBefore(draggedWidget, afterElement);
+                }
+            });
+        });
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.widget:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // Keyboard shortcut for search
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('.search-input').focus();
+            }
+        });
+
+        console.log('Dashboard mockup loaded. Drag widgets to reorder!');
+    </script>
+</body>
+</html>

@@ -1,0 +1,1128 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster Executive - Performance Managers</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary-500: #475569;
+            --primary-600: #334155;
+            --accent-red: #DC2626;
+            --accent-red-light: #EF4444;
+            --success-500: #10B981;
+            --success-600: #059669;
+            --warning-500: #F59E0B;
+            --warning-600: #D97706;
+            --error-500: #EF4444;
+            --error-600: #DC2626;
+            --info-500: #3B82F6;
+            --info-600: #2563EB;
+        }
+
+        body[data-theme="light"] {
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F8FAFC;
+            --bg-tertiary: #F1F5F9;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-tertiary: #94A3B8;
+            --border-color: #E2E8F0;
+            --card-bg: #FFFFFF;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+            --sidebar-bg: linear-gradient(165deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(255, 255, 255, 0.95);
+            --topbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            --footer-bg: #0F172A;
+            --neutral-400: #94A3B8;
+        }
+
+        body[data-theme="dark"] {
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-tertiary: #334155;
+            --text-primary: #F1F5F9;
+            --text-secondary: #94A3B8;
+            --text-tertiary: #64748B;
+            --border-color: #334155;
+            --card-bg: #1E293B;
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --sidebar-bg: linear-gradient(165deg, #020617 0%, #0F172A 50%, #1E293B 100%);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --topbar-bg: rgba(30, 41, 59, 0.95);
+            --topbar-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            --footer-bg: #020617;
+            --neutral-400: #64748B;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-secondary); color: var(--text-primary);
+            margin: 0; overflow-x: hidden; transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: 260px; background: var(--sidebar-bg);
+            display: flex; flex-direction: column;
+            position: fixed; left: 0; top: 0; height: 100vh; z-index: 1000; overflow-y: auto;
+        }
+        .sidebar-header { padding: 0; }
+        .client-banner {
+            background: linear-gradient(135deg, rgba(233, 78, 27, 0.12) 0%, rgba(233, 78, 27, 0.05) 100%);
+            padding: 1rem 1.25rem; border-bottom: 1px solid rgba(233, 78, 27, 0.15);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .marjane-logo { height: 50px; width: auto; }
+        .logo-section {
+            display: flex; align-items: center; gap: 0.75rem; padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .logo-icon { font-size: 1.75rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; color: white; }
+        .logo-subtitle { font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); margin-top: 0.125rem; }
+        .nav-menu { flex: 1; padding: 1rem 0; }
+        .nav-section-title {
+            font-size: 0.6875rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1px; color: rgba(255, 255, 255, 0.35);
+            padding: 0.75rem 1.25rem 0.5rem; margin-top: 0.5rem;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 1.25rem;
+            color: var(--sidebar-text); text-decoration: none; font-size: 0.875rem; font-weight: 500;
+            transition: all 150ms ease; border-left: 3px solid transparent;
+        }
+        .nav-item:hover { background: var(--sidebar-hover); color: white; }
+        .nav-item.active { background: rgba(255, 255, 255, 0.1); color: white; border-left-color: #F59E0B; font-weight: 600; }
+        .nav-item .material-symbols-outlined { font-size: 1.25rem; opacity: 0.7; }
+        .nav-item.active .material-symbols-outlined { opacity: 1; }
+
+        /* ==================== MAIN ==================== */
+        .main-content { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-height: 100vh; }
+
+        /* ==================== TOPBAR ==================== */
+        .topbar {
+            height: 70px; background: var(--topbar-bg); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 2rem; position: sticky; top: 0; z-index: 999; box-shadow: var(--topbar-shadow);
+        }
+        .page-title-section h1 {
+            font-size: 1.25rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .page-title-section p { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 0.125rem; }
+        .topbar-center { flex: 1; display: flex; justify-content: center; max-width: 600px; margin: 0 2rem; }
+        .ai-search-container { position: relative; width: 100%; }
+        .search-icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); font-size: 1.25rem; color: var(--text-secondary); }
+        .ai-search {
+            width: 100%; padding: 0.625rem 4rem 0.625rem 2.5rem;
+            border: 1px solid var(--border-color); border-radius: 10px;
+            background: var(--bg-tertiary); color: var(--text-primary);
+            font-size: 0.875rem; outline: none; transition: all 200ms ease;
+        }
+        .ai-search:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(71, 85, 105, 0.15); }
+        .ai-badge {
+            position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            color: white; font-size: 0.6875rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 6px;
+        }
+        .topbar-actions { display: flex; align-items: center; gap: 1rem; }
+        .header-icons { display: flex; align-items: center; gap: 0.5rem; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 10px;
+            border: 1px solid var(--border-color); background: var(--bg-primary);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; color: var(--text-secondary); transition: all 150ms ease; position: relative;
+        }
+        .icon-btn:hover { border-color: var(--primary-500); color: var(--primary-500); background: var(--bg-tertiary); }
+        .badge-notif {
+            position: absolute; top: -4px; right: -4px;
+            background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
+            color: white; font-size: 0.625rem; font-weight: 700;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--bg-primary);
+        }
+        .language-selector { display: flex; align-items: center; gap: 0.25rem; background: var(--bg-tertiary); border-radius: 8px; padding: 0.25rem; }
+        .lang-option {
+            display: flex; align-items: center; gap: 0.25rem; padding: 0.375rem 0.625rem;
+            border: none; background: transparent; color: var(--text-secondary);
+            font-size: 0.8125rem; font-weight: 600; cursor: pointer; border-radius: 6px; transition: all 150ms ease;
+        }
+        .lang-option.active { background: var(--bg-primary); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
+        .user-profile { display: flex; align-items: center; gap: 0.75rem; padding-left: 1rem; border-left: 1px solid var(--border-color); }
+        .user-avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 0.875rem;
+        }
+        .user-name { font-weight: 600; color: var(--text-primary); font-size: 0.875rem; }
+        .user-role { font-size: 0.75rem; color: var(--text-secondary); }
+
+        /* ==================== BREADCRUMB ==================== */
+        .breadcrumb {
+            display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem;
+            color: var(--text-secondary); padding: 0.875rem 2rem;
+            background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color);
+        }
+        .breadcrumb a { color: var(--info-500); text-decoration: none; font-weight: 500; transition: color 150ms ease; }
+        .breadcrumb a:hover { color: var(--info-600); text-decoration: underline; }
+        .breadcrumb-separator { color: var(--neutral-400); font-size: 0.75rem; }
+        .breadcrumb-current { color: var(--text-primary); font-weight: 600; }
+
+        /* ==================== PAGE CONTENT ==================== */
+        .page-content { padding: 2rem; flex: 1; }
+
+        .section-header {
+            font-size: 1.125rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;
+        }
+        .section-subtitle { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6; }
+
+        /* Summary Cards Row */
+        .summary-row {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem; margin-bottom: 2.5rem;
+        }
+        .summary-card {
+            background: var(--card-bg); border-radius: 12px; padding: 1.25rem;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            border-left: 4px solid var(--border-color);
+        }
+        .summary-card.green { border-left-color: var(--success-500); }
+        .summary-card.blue { border-left-color: var(--info-500); }
+        .summary-card.amber { border-left-color: var(--warning-500); }
+        .summary-card.purple { border-left-color: #8B5CF6; }
+        .summary-label { font-size: 0.8125rem; color: var(--text-secondary); font-weight: 500; margin-bottom: 0.5rem; }
+        .summary-value { font-size: 1.75rem; font-weight: 700; color: var(--text-primary); }
+        .summary-detail { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.375rem; }
+
+        /* ==================== MANAGER CARDS ==================== */
+        .managers-grid { display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem; }
+
+        .manager-card {
+            background: var(--card-bg); border-radius: 14px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .manager-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);
+        }
+        .manager-info { display: flex; align-items: center; gap: 1rem; }
+        .manager-avatar {
+            width: 48px; height: 48px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem; color: white;
+        }
+        .manager-name { font-size: 1rem; font-weight: 700; color: var(--text-primary); }
+        .manager-store { font-size: 0.8125rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.375rem; margin-top: 0.25rem; }
+        .manager-store .material-symbols-outlined { font-size: 0.875rem; }
+        .manager-rank {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.5rem 1rem; border-radius: 10px;
+            font-size: 0.875rem; font-weight: 700;
+        }
+        .rank-gold { background: rgba(245, 158, 11, 0.1); color: #D97706; }
+        .rank-silver { background: rgba(148, 163, 184, 0.15); color: #64748B; }
+        .rank-bronze { background: rgba(180, 83, 9, 0.1); color: #B45309; }
+        .rank-default { background: var(--bg-tertiary); color: var(--text-secondary); }
+
+        .manager-body { padding: 1.5rem; }
+
+        /* KPI grid inside manager card */
+        .manager-kpis {
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            gap: 1rem; margin-bottom: 1.25rem;
+        }
+        .mgr-kpi {
+            text-align: center; padding: 0.875rem; background: var(--bg-secondary);
+            border-radius: 10px;
+        }
+        .mgr-kpi-label { font-size: 0.6875rem; color: var(--text-tertiary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.375rem; }
+        .mgr-kpi-value { font-size: 1.25rem; font-weight: 700; }
+        .mgr-kpi-value.excellent { color: var(--success-500); }
+        .mgr-kpi-value.good { color: var(--info-500); }
+        .mgr-kpi-value.average { color: var(--warning-500); }
+        .mgr-kpi-value.poor { color: var(--error-500); }
+        .mgr-kpi-change { font-size: 0.6875rem; margin-top: 0.25rem; }
+        .mgr-kpi-change.up { color: var(--success-500); }
+        .mgr-kpi-change.down { color: var(--error-500); }
+        .mgr-kpi-change.flat { color: var(--text-tertiary); }
+
+        /* Evidence narrative inside manager card */
+        .manager-evidence {
+            font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.7;
+            padding: 1rem 1.25rem; background: var(--bg-secondary);
+            border-radius: 10px; border-left: 3px solid var(--info-500);
+        }
+        .manager-evidence strong { color: var(--text-primary); font-weight: 600; }
+        .manager-evidence .positive { color: var(--success-600); font-weight: 600; }
+
+        /* Badges row */
+        .manager-badges {
+            display: flex; gap: 0.5rem; flex-wrap: wrap;
+            padding: 1rem 1.5rem; border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+        .mgr-badge {
+            display: inline-flex; align-items: center; gap: 0.375rem;
+            padding: 0.375rem 0.75rem; border-radius: 999px;
+            font-size: 0.6875rem; font-weight: 600;
+        }
+        .mgr-badge .material-symbols-outlined { font-size: 0.875rem; }
+        .mgr-badge.achievement { background: rgba(16, 185, 129, 0.1); color: var(--success-500); }
+        .mgr-badge.practice { background: rgba(59, 130, 246, 0.1); color: var(--info-500); }
+        .mgr-badge.attention { background: rgba(245, 158, 11, 0.1); color: var(--warning-500); }
+
+        /* ==================== RESPONSE TIME CHART ==================== */
+        .chart-card {
+            background: var(--card-bg); border-radius: 14px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            overflow: hidden; margin-bottom: 2rem;
+        }
+        .chart-card-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-color);
+        }
+        .chart-card-title {
+            font-size: 1rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .chart-card-subtitle { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem; }
+        .chart-container { padding: 1rem 1.5rem 1.5rem; }
+        .chart-area { width: 100%; height: 350px; }
+        .chart-insight {
+            display: flex; align-items: flex-start; gap: 0.625rem;
+            padding: 1rem 1.5rem; background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .chart-insight .material-symbols-outlined { font-size: 1.125rem; color: var(--info-500); flex-shrink: 0; margin-top: 0.125rem; }
+        .chart-insight strong { color: var(--text-primary); }
+
+        /* ==================== METHODOLOGY NOTE ==================== */
+        .methodology-note {
+            background: var(--card-bg); border-radius: 12px;
+            box-shadow: var(--card-shadow); border: 1px solid var(--border-color);
+            padding: 1.25rem 1.5rem; margin-bottom: 2rem;
+        }
+        .methodology-note h4 {
+            font-size: 0.875rem; font-weight: 700; color: var(--text-primary);
+            display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;
+        }
+        .methodology-note p {
+            font-size: 0.75rem; color: var(--text-tertiary); line-height: 1.7;
+        }
+        .methodology-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+        .methodology-item {
+            padding: 0.75rem; background: var(--bg-tertiary); border-radius: 8px;
+            font-size: 0.75rem; text-align: center;
+        }
+        .methodology-item-label { color: var(--text-tertiary); margin-bottom: 0.25rem; }
+        .methodology-item-value { color: var(--text-primary); font-weight: 700; }
+
+        /* ==================== THEME TOGGLE ==================== */
+        .theme-toggle {
+            position: fixed; right: 2rem; bottom: 2rem;
+            width: 56px; height: 56px; border-radius: 50%;
+            background: var(--card-bg); border: 2px solid var(--border-color);
+            box-shadow: var(--card-shadow), 0 4px 16px rgba(0, 0, 0, 0.15);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1001; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-toggle:hover { transform: scale(1.1) rotate(15deg); }
+        .theme-icon { font-size: 1.5rem; }
+        body[data-theme="light"] .theme-icon.sun { display: block; }
+        body[data-theme="light"] .theme-icon.moon { display: none; }
+        body[data-theme="dark"] .theme-icon.sun { display: none; }
+        body[data-theme="dark"] .theme-icon.moon { display: block; }
+
+        /* ==================== FOOTER ==================== */
+        .footer {
+            background: var(--footer-bg); border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem 2rem; margin-top: auto;
+        }
+        .footer-content { display: flex; justify-content: space-between; align-items: center; }
+        .footer-text { color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; }
+        .footer-branding { display: flex; align-items: center; gap: 0.5rem; color: rgba(255, 255, 255, 0.6); font-size: 0.8125rem; margin-top: 0.25rem; }
+        .footer-branding strong { background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; }
+        .footer-links { display: flex; gap: 2rem; }
+        .footer-links a { color: rgba(255, 255, 255, 0.7); text-decoration: none; font-size: 0.875rem; transition: color 150ms ease; }
+        .footer-links a:hover { color: white; }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           WORKFLOW PIPELINE — Wired Steps (Executive Decision Pipeline)
+           ═══════════════════════════════════════════════════════════════════════ */
+        .workflow-bar { background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 1rem 2rem 0.625rem; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+        .workflow-bar::-webkit-scrollbar { display: none; }
+        .workflow-track { display: flex; align-items: flex-start; min-width: 680px; }
+        .wf-node { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; text-decoration: none; color: var(--text-tertiary); transition: color 0.2s ease; cursor: pointer; }
+        .wf-node:hover { color: var(--text-primary); }
+        .wf-node:hover .wf-circle { border-color: var(--text-secondary); transform: scale(1.08); }
+        .wf-node:not(:first-child)::before { content: ''; position: absolute; top: 15px; left: 0; right: 50%; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-node:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: 50%; right: 0; height: 3px; background: var(--border-color); border-radius: 2px; z-index: 0; }
+        .wf-circle { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-primary); border: 2.5px solid var(--border-color); z-index: 1; position: relative; transition: all 0.25s ease; }
+        .wf-circle .material-symbols-outlined { font-size: 15px; color: var(--text-tertiary); transition: color 0.2s; }
+        .wf-label { margin-top: 0.3rem; font-size: 0.6875rem; font-weight: 500; text-align: center; white-space: nowrap; line-height: 1.2; }
+        .wf-node.done::before, .wf-node.done::after { background: #10B981; }
+        .wf-node.done .wf-circle { background: #10B981; border-color: #10B981; }
+        .wf-node.done .wf-circle .material-symbols-outlined { color: white; }
+        .wf-node.done .wf-label { color: var(--text-secondary); }
+        .wf-node.active::before { background: linear-gradient(90deg, #10B981, #F59E0B); }
+        .wf-node.active .wf-circle { background: #F59E0B; border-color: #F59E0B; box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); }
+        .wf-node.active .wf-circle .material-symbols-outlined { color: white; font-weight: 600; }
+        .wf-node.active .wf-label { color: #F59E0B; font-weight: 700; }
+        @keyframes wf-pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18), 0 0 12px rgba(245, 158, 11, 0.12); } 50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0.10), 0 0 20px rgba(245, 158, 11, 0.08); } }
+        .wf-node.active .wf-circle { animation: wf-pulse 2.5s ease-in-out infinite; }
+        @media (max-width: 768px) { .workflow-bar { padding: 0.75rem 1rem 0.5rem; } .workflow-track { min-width: 500px; } .wf-label { display: none; } .wf-circle { width: 28px; height: 28px; } .wf-circle .material-symbols-outlined { font-size: 13px; } .wf-node:not(:first-child)::before { top: 13px; height: 2px; } .wf-node:not(:last-child)::after { top: 13px; height: 2px; } }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 1400px) { .summary-row { grid-template-columns: repeat(2, 1fr); } .manager-kpis { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-260px); } .main-content { margin-left: 0; }
+            .summary-row { grid-template-columns: 1fr; }
+            .manager-kpis { grid-template-columns: repeat(2, 1fr); }
+            .methodology-items { grid-template-columns: 1fr; }
+            .theme-toggle { right: 1rem; bottom: 1rem; width: 48px; height: 48px; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+    </button>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="client-banner">
+                    <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                        <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                        <text x="100" y="105" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                        <text x="145" y="118" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="#E94E1B" text-anchor="end">market</text>
+                    </svg>
+                </div>
+                <div class="logo-section">
+                    <span class="logo-icon">🍎</span>
+                    <div>
+                        <div class="logo-text">FruitMaster</div>
+                        <div class="logo-subtitle">Executive Suite</div>
+                    </div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-section-title" data-i18n="nav.overview">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span data-i18n="nav.dashboard">Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span data-i18n="nav.regional">Vue Régionale</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.operations">Opérations</div>
+                <a href="store-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">store</span>
+                    <span data-i18n="nav.stores">Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span data-i18n="nav.critical">Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span data-i18n="nav.alerts_mgmt">Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item active">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span data-i18n="nav.managers">Performance Managers</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.insights">Analyses</div>
+                <a href="business-reports.html" class="nav-item">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span data-i18n="nav.reports">Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span data-i18n="nav.trends">Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span data-i18n="nav.practices">Bonnes Pratiques</span>
+                </a>
+                <div class="nav-section-title" data-i18n="nav.system">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span data-i18n="nav.settings">Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1>
+                        <span class="material-symbols-outlined" style="color: #8B5CF6;">groups</span>
+                        <span data-i18n="page.title">Performance Managers</span>
+                    </h1>
+                    <p data-i18n="page.subtitle">Réactivité, adoption IA & impact mesurable par manager</p>
+                </div>
+                <div class="topbar-center">
+                    <div class="ai-search-container">
+                        <span class="material-symbols-outlined search-icon">search</span>
+                        <input type="text" class="ai-search" placeholder="Rechercher manager, magasin..." data-i18n-placeholder="search.placeholder">
+                        <span class="ai-badge">AI</span>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <div class="header-icons">
+                        <button class="icon-btn">
+                            <span class="material-symbols-outlined">notifications</span>
+                            <span class="badge-notif">8</span>
+                        </button>
+                        <button class="icon-btn">
+                            <span class="material-symbols-outlined">download</span>
+                        </button>
+                    </div>
+                    <div class="language-selector">
+                        <button class="lang-option active" data-lang="fr" onclick="switchLanguage('fr')">🇲🇦 FR</button>
+                        <button class="lang-option" data-lang="en" onclick="switchLanguage('en')">🇬🇧 EN</button>
+                    </div>
+                    <div class="user-profile">
+                        <div class="user-avatar">SB</div>
+                        <div>
+                            <div class="user-name">Sofiane B.</div>
+                            <div class="user-role" data-i18n="user.role">Directeur des Opérations</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Workflow Pipeline — Wired Steps -->
+            <div class="workflow-bar">
+                <div class="workflow-track">
+                    <a href="executive-dashboard.html" class="wf-node done" title="Vue d'ensemble temps réel">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">visibility</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.detect">Détecter</span>
+                    </a>
+                    <a href="critical-issues.html" class="wf-node done" title="Trier les alertes par priorité">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">filter_list</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.triage">Trier</span>
+                    </a>
+                    <a href="quality-drill-down.html" class="wf-node done" title="Analyser les causes racines">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">troubleshoot</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.diagnose">Diagnostiquer</span>
+                    </a>
+                    <a href="alert-management.html" class="wf-node done" title="Exécuter les actions correctives">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">bolt</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.act">Agir</span>
+                    </a>
+                    <a href="business-reports.html" class="wf-node done" title="Mesurer l'impact des interventions">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">assessment</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.measure">Mesurer</span>
+                    </a>
+                    <a href="trends-forecast.html" class="wf-node done" title="Anticiper les tendances futures">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">trending_up</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.predict">Prédire</span>
+                    </a>
+                    <a href="manager-performance.html" class="wf-node active" title="Évaluer la performance des managers">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">groups</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.accountable">Responsabiliser</span>
+                    </a>
+                    <a href="best-practices.html" class="wf-node" title="Diffuser les pratiques gagnantes">
+                        <div class="wf-circle">
+                            <span class="material-symbols-outlined">share</span>
+                        </div>
+                        <span class="wf-label" data-i18n="wf.propagate">Propager</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <a href="executive-dashboard.html" data-i18n="breadcrumb.dashboard">Tableau de Bord</a>
+                <span class="breadcrumb-separator">›</span>
+                <span class="breadcrumb-current" data-i18n="breadcrumb.current">Performance Managers</span>
+            </div>
+
+            <div class="page-content">
+
+                <!-- Summary Cards -->
+                <div class="summary-row">
+                    <div class="summary-card green">
+                        <div class="summary-label" data-i18n="sum.avg_response">Temps de Réponse Moyen</div>
+                        <div class="summary-value">47 min</div>
+                        <div class="summary-detail" data-i18n="sum.avg_response.detail">↓ 12 min vs janvier — réseau complet</div>
+                    </div>
+                    <div class="summary-card blue">
+                        <div class="summary-label" data-i18n="sum.proactive">Ratio Proactif / Réactif</div>
+                        <div class="summary-value">62 / 38%</div>
+                        <div class="summary-detail" data-i18n="sum.proactive.detail">Actions avant alerte critique vs après</div>
+                    </div>
+                    <div class="summary-card amber">
+                        <div class="summary-label" data-i18n="sum.adoption">Adoption Processus IA</div>
+                        <div class="summary-value">4 / 8</div>
+                        <div class="summary-detail" data-i18n="sum.adoption.detail">Managers utilisant activement les données caméra</div>
+                    </div>
+                    <div class="summary-card purple">
+                        <div class="summary-label" data-i18n="sum.best_practice">Bonnes Pratiques Partagées</div>
+                        <div class="summary-value">2</div>
+                        <div class="summary-detail" data-i18n="sum.best_practice.detail">Roulement 4h (Agadir) + Livraison 11h (Rabat)</div>
+                    </div>
+                </div>
+
+                <!-- Section Header -->
+                <div class="section-header">
+                    <span class="material-symbols-outlined" style="color: #8B5CF6;">person_search</span>
+                    <span data-i18n="managers.title">Classement par Impact — Février 2026</span>
+                </div>
+                <p class="section-subtitle" data-i18n="managers.subtitle">
+                    Chaque fiche combine des métriques objectives (temps de réponse, taux de résolution, évolution qualité/stock) avec le contexte opérationnel. Le classement valorise l'amélioration et l'initiative, pas uniquement le score absolu.
+                </p>
+
+                <div class="managers-grid">
+
+                    <!-- ===== MANAGER 1: Rachid Amine — Agadir ===== -->
+                    <div class="manager-card">
+                        <div class="manager-header">
+                            <div class="manager-info">
+                                <div class="manager-avatar" style="background: linear-gradient(135deg, #10B981, #059669);">RA</div>
+                                <div>
+                                    <div class="manager-name">Rachid Amine</div>
+                                    <div class="manager-store">
+                                        <span class="material-symbols-outlined">store</span>
+                                        Agadir Founty — #M4521
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="manager-rank rank-gold">
+                                <span class="material-symbols-outlined" style="font-size: 1.125rem;">emoji_events</span>
+                                #1
+                            </div>
+                        </div>
+                        <div class="manager-body">
+                            <div class="manager-kpis">
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.response">Réponse moy.</div>
+                                    <div class="mgr-kpi-value excellent">22 min</div>
+                                    <div class="mgr-kpi-change up">↓ 46 min vs déc.</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.quality">Qualité magasin</div>
+                                    <div class="mgr-kpi-value excellent">91.8%</div>
+                                    <div class="mgr-kpi-change up">+8.6 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.density">Densité moy.</div>
+                                    <div class="mgr-kpi-value excellent">96%</div>
+                                    <div class="mgr-kpi-change up">+15 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.empty_alerts">Alertes vides</div>
+                                    <div class="mgr-kpi-value excellent">0</div>
+                                    <div class="mgr-kpi-change up">était 2.3/sem.</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.proactive">Ratio proactif</div>
+                                    <div class="mgr-kpi-value excellent">91%</div>
+                                    <div class="mgr-kpi-change up">+34 pts</div>
+                                </div>
+                            </div>
+                            <div class="manager-evidence" data-i18n="m1.evidence">
+                                Rachid a introduit un <strong>roulement de réapprovisionnement toutes les 4 heures</strong> guidé par les lectures de densité IA. L'équipe intervient dès que la densité passe sous 85%, avant que le rayon ne paraisse vide aux clients. En 6 semaines, les alertes rayons vides sont tombées à <strong class="positive">zéro</strong> et la densité a grimpé de 81% à 96%. Le processus a été documenté et <strong class="positive">partagé avec 3 autres magasins</strong> lors de la réunion régionale du 20 février. C'est le premier cas de « bonnes pratiques issues de l'IA » diffusées dans le réseau.
+                            </div>
+                        </div>
+                        <div class="manager-badges">
+                            <span class="mgr-badge achievement"><span class="material-symbols-outlined">star</span> Meilleure progression réseau</span>
+                            <span class="mgr-badge practice"><span class="material-symbols-outlined">share</span> Processus adopté par 3 magasins</span>
+                            <span class="mgr-badge achievement"><span class="material-symbols-outlined">verified</span> 0 rupture en 6 semaines</span>
+                        </div>
+                    </div>
+
+                    <!-- ===== MANAGER 2: Fatima Zahra El Idrissi — Rabat ===== -->
+                    <div class="manager-card">
+                        <div class="manager-header">
+                            <div class="manager-info">
+                                <div class="manager-avatar" style="background: linear-gradient(135deg, #3B82F6, #2563EB);">FZ</div>
+                                <div>
+                                    <div class="manager-name">Fatima Zahra El Idrissi</div>
+                                    <div class="manager-store">
+                                        <span class="material-symbols-outlined">store</span>
+                                        Rabat Centre Ville — #M2287
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="manager-rank rank-silver">
+                                <span class="material-symbols-outlined" style="font-size: 1.125rem;">workspace_premium</span>
+                                #2
+                            </div>
+                        </div>
+                        <div class="manager-body">
+                            <div class="manager-kpis">
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.response">Réponse moy.</div>
+                                    <div class="mgr-kpi-value good">34 min</div>
+                                    <div class="mgr-kpi-change up">↓ 18 min vs déc.</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.quality">Qualité magasin</div>
+                                    <div class="mgr-kpi-value good">89.4%</div>
+                                    <div class="mgr-kpi-change up">+4.3 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.density">Densité moy.</div>
+                                    <div class="mgr-kpi-value good">84%</div>
+                                    <div class="mgr-kpi-change up">+12 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.empty_alerts">Alertes vides</div>
+                                    <div class="mgr-kpi-value good">0.5/sem.</div>
+                                    <div class="mgr-kpi-change up">était 3.1/sem.</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.proactive">Ratio proactif</div>
+                                    <div class="mgr-kpi-value good">78%</div>
+                                    <div class="mgr-kpi-change up">+22 pts</div>
+                                </div>
+                            </div>
+                            <div class="manager-evidence" data-i18n="m2.evidence">
+                                Fatima Zahra a identifié le <strong>problème récurrent de rupture bananes à 13h</strong> en utilisant les alertes prédictives. Après 3 incidents en janvier, elle a pris l'initiative de contacter directement le fournisseur et de négocier un <strong class="positive">recalage permanent de la livraison de 08h à 11h</strong>. Résultat : la densité à 13h est passée de 68% à 84% et les alertes vides hebdomadaires ont chuté de 3.1 à 0.5. Elle a aussi partagé les données IA avec l'équipe achats pour renforcer la position de négociation avec AgriMaroc.
+                            </div>
+                        </div>
+                        <div class="manager-badges">
+                            <span class="mgr-badge achievement"><span class="material-symbols-outlined">local_shipping</span> Planning livraison optimisé</span>
+                            <span class="mgr-badge practice"><span class="material-symbols-outlined">handshake</span> Collaboration achats-terrain</span>
+                        </div>
+                    </div>
+
+                    <!-- ===== MANAGER 3: Youssef Benali — Casa Blanca Plage ===== -->
+                    <div class="manager-card">
+                        <div class="manager-header">
+                            <div class="manager-info">
+                                <div class="manager-avatar" style="background: linear-gradient(135deg, #F59E0B, #D97706);">YB</div>
+                                <div>
+                                    <div class="manager-name">Youssef Benali</div>
+                                    <div class="manager-store">
+                                        <span class="material-symbols-outlined">store</span>
+                                        Casa Blanca Plage — #M1135
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="manager-rank rank-bronze">
+                                <span class="material-symbols-outlined" style="font-size: 1.125rem;">military_tech</span>
+                                #3
+                            </div>
+                        </div>
+                        <div class="manager-body">
+                            <div class="manager-kpis">
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.response">Réponse moy.</div>
+                                    <div class="mgr-kpi-value good">41 min</div>
+                                    <div class="mgr-kpi-change up">↓ 15 min vs déc.</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.quality">Qualité magasin</div>
+                                    <div class="mgr-kpi-value good">88.2%</div>
+                                    <div class="mgr-kpi-change flat">+0.7 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.density">Densité moy.</div>
+                                    <div class="mgr-kpi-value good">85%</div>
+                                    <div class="mgr-kpi-change up">+2 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.empty_alerts">Alertes vides</div>
+                                    <div class="mgr-kpi-value good">0.8/sem.</div>
+                                    <div class="mgr-kpi-change flat">stable</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.proactive">Ratio proactif</div>
+                                    <div class="mgr-kpi-value good">65%</div>
+                                    <div class="mgr-kpi-change up">+12 pts</div>
+                                </div>
+                            </div>
+                            <div class="manager-evidence" data-i18n="m3.evidence">
+                                Youssef a géré efficacement l'<strong>incident réfrigération du 25 février</strong> — technicien dépêché en 90 minutes, compresseur réparé en 3h, défaut rate revenu de 18.2% à 4.1% en 48h. Son score qualité stagne (+0.7 pts) car l'incident a impacté la moyenne mensuelle, mais sa <strong class="positive">gestion de crise a été exemplaire</strong>. Il a depuis mis en place une vérification quotidienne des températures frigo à l'ouverture — une mesure préventive qui n'existait pas avant.
+                            </div>
+                        </div>
+                        <div class="manager-badges">
+                            <span class="mgr-badge achievement"><span class="material-symbols-outlined">emergency</span> Gestion de crise rapide</span>
+                            <span class="mgr-badge practice"><span class="material-symbols-outlined">thermostat</span> Contrôle temp. quotidien instauré</span>
+                        </div>
+                    </div>
+
+                    <!-- ===== MANAGER 4: Nadia Chraibi — Marrakech ===== -->
+                    <div class="manager-card">
+                        <div class="manager-header">
+                            <div class="manager-info">
+                                <div class="manager-avatar" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">NC</div>
+                                <div>
+                                    <div class="manager-name">Nadia Chraibi</div>
+                                    <div class="manager-store">
+                                        <span class="material-symbols-outlined">store</span>
+                                        Marrakech Guéliz — #M3390
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="manager-rank rank-default">
+                                <span class="material-symbols-outlined" style="font-size: 1.125rem;">looks_4</span>
+                                #4
+                            </div>
+                        </div>
+                        <div class="manager-body">
+                            <div class="manager-kpis">
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.response">Réponse moy.</div>
+                                    <div class="mgr-kpi-value average">58 min</div>
+                                    <div class="mgr-kpi-change up">↓ 8 min vs déc.</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.quality">Qualité magasin</div>
+                                    <div class="mgr-kpi-value good">88.1%</div>
+                                    <div class="mgr-kpi-change up">+1.3 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.density">Densité moy.</div>
+                                    <div class="mgr-kpi-value average">82%</div>
+                                    <div class="mgr-kpi-change up">+2 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.empty_alerts">Alertes vides</div>
+                                    <div class="mgr-kpi-value average">1.4/sem.</div>
+                                    <div class="mgr-kpi-change flat">stable</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.proactive">Ratio proactif</div>
+                                    <div class="mgr-kpi-value average">52%</div>
+                                    <div class="mgr-kpi-change up">+8 pts</div>
+                                </div>
+                            </div>
+                            <div class="manager-evidence" data-i18n="m4.evidence">
+                                Nadia montre une amélioration progressive mais mesurée. Son magasin Marrakech Guéliz est stable — pas de crise majeure ni de progression notable. Le <strong>temps de réponse reste au-dessus de la moyenne réseau</strong> (58 min vs 47 min). Elle a commencé à adopter le roulement 4h d'Agadir en semaine 9 mais les résultats sont encore trop récents pour être évalués. Point positif : aucun incident froid en février, ce qui suggère une <strong class="positive">bonne maintenance préventive de base</strong>.
+                            </div>
+                        </div>
+                        <div class="manager-badges">
+                            <span class="mgr-badge attention"><span class="material-symbols-outlined">schedule</span> Temps de réponse à améliorer</span>
+                            <span class="mgr-badge practice"><span class="material-symbols-outlined">sync</span> Adoption roulement 4h en cours</span>
+                        </div>
+                    </div>
+
+                    <!-- ===== MANAGER 5: Karim Tazi — Fès ===== -->
+                    <div class="manager-card">
+                        <div class="manager-header">
+                            <div class="manager-info">
+                                <div class="manager-avatar" style="background: linear-gradient(135deg, #94A3B8, #64748B);">KT</div>
+                                <div>
+                                    <div class="manager-name">Karim Tazi</div>
+                                    <div class="manager-store">
+                                        <span class="material-symbols-outlined">store</span>
+                                        Fès Ville Nouvelle — #M5501
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="manager-rank rank-default">
+                                <span class="material-symbols-outlined" style="font-size: 1.125rem;">looks_5</span>
+                                #5
+                            </div>
+                        </div>
+                        <div class="manager-body">
+                            <div class="manager-kpis">
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.response">Réponse moy.</div>
+                                    <div class="mgr-kpi-value average">72 min</div>
+                                    <div class="mgr-kpi-change flat">↓ 3 min vs déc.</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.quality">Qualité magasin</div>
+                                    <div class="mgr-kpi-value average">85.6%</div>
+                                    <div class="mgr-kpi-change flat">+0.3 pts</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.density">Densité moy.</div>
+                                    <div class="mgr-kpi-value average">82%</div>
+                                    <div class="mgr-kpi-change flat">±0</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.empty_alerts">Alertes vides</div>
+                                    <div class="mgr-kpi-value average">1.8/sem.</div>
+                                    <div class="mgr-kpi-change flat">stable</div>
+                                </div>
+                                <div class="mgr-kpi">
+                                    <div class="mgr-kpi-label" data-i18n="kpi.proactive">Ratio proactif</div>
+                                    <div class="mgr-kpi-value poor">38%</div>
+                                    <div class="mgr-kpi-change flat">+2 pts</div>
+                                </div>
+                            </div>
+                            <div class="manager-evidence" data-i18n="m5.evidence">
+                                Karim affiche le <strong>temps de réponse le plus élevé du réseau</strong> (72 min) et la progression la plus faible sur tous les indicateurs. Son magasin Fès fonctionne sans problème majeur mais n'exploite pas les données IA pour améliorer ses opérations — les alertes sont traitées mais <strong>aucun changement de processus n'a été initié</strong>. La qualité et la densité sont stables mais en dessous du potentiel. C'est un candidat prioritaire pour un accompagnement dans l'adoption du roulement 4h et la formation aux outils prédictifs.
+                            </div>
+                        </div>
+                        <div class="manager-badges">
+                            <span class="mgr-badge attention"><span class="material-symbols-outlined">warning</span> Aucun changement processus</span>
+                            <span class="mgr-badge attention"><span class="material-symbols-outlined">school</span> Formation prioritaire recommandée</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Response Time Chart -->
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <div>
+                            <div class="chart-card-title">
+                                <span class="material-symbols-outlined" style="color: var(--info-500);">speed</span>
+                                <span data-i18n="chart.title">Temps de Réponse — Évolution par Manager</span>
+                            </div>
+                            <div class="chart-card-subtitle" data-i18n="chart.subtitle">Minutes entre alerte IA et première action — moyenne hebdomadaire</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <div id="responseTimeChart" class="chart-area"></div>
+                    </div>
+                    <div class="chart-insight">
+                        <span class="material-symbols-outlined">lightbulb</span>
+                        <span data-i18n="chart.insight"><strong>Rachid (Agadir)</strong> est passé de 68 min à 22 min en 8 semaines — la plus forte accélération. <strong>Fatima Zahra (Rabat)</strong> montre aussi une amélioration constante. <strong>Karim (Fès)</strong> reste au-dessus de 60 min sans tendance claire. La corrélation est nette : les managers qui adoptent les outils IA voient leur temps de réponse baisser mécaniquement.</span>
+                    </div>
+                </div>
+
+                <!-- Methodology Note -->
+                <div class="methodology-note">
+                    <h4>
+                        <span class="material-symbols-outlined" style="color: var(--text-tertiary);">info</span>
+                        <span data-i18n="methodology.title">Méthodologie de classement</span>
+                    </h4>
+                    <p data-i18n="methodology.body">
+                        Le classement pondère 5 critères mesurés par le système de vision IA. Il favorise l'amélioration (delta) plutôt que le niveau absolu, pour valoriser les managers qui progressent. Les poids sont transparents et révisables.
+                    </p>
+                    <div class="methodology-items">
+                        <div class="methodology-item">
+                            <div class="methodology-item-label" data-i18n="method.response">Temps de réponse</div>
+                            <div class="methodology-item-value">25%</div>
+                        </div>
+                        <div class="methodology-item">
+                            <div class="methodology-item-label" data-i18n="method.quality_delta">Δ Qualité magasin</div>
+                            <div class="methodology-item-value">25%</div>
+                        </div>
+                        <div class="methodology-item">
+                            <div class="methodology-item-label" data-i18n="method.density_delta">Δ Densité stock</div>
+                            <div class="methodology-item-value">20%</div>
+                        </div>
+                        <div class="methodology-item">
+                            <div class="methodology-item-label" data-i18n="method.proactive">Ratio proactif</div>
+                            <div class="methodology-item-value">20%</div>
+                        </div>
+                        <div class="methodology-item">
+                            <div class="methodology-item-label" data-i18n="method.practice">Bonnes pratiques</div>
+                            <div class="methodology-item-value">10%</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-content">
+                    <div>
+                        <div class="footer-text" data-i18n="footer.copyright">© 2026 FruitMaster AI - Executive Suite</div>
+                        <div class="footer-branding">
+                            <span data-i18n="footer.poweredby">Propulsé par</span>
+                            <strong>Azure AI Vision</strong>
+                        </div>
+                    </div>
+                    <div class="footer-links">
+                        <a href="#" data-i18n="footer.support">Support</a>
+                        <a href="#" data-i18n="footer.documentation">Documentation</a>
+                        <a href="#" data-i18n="footer.privacy">Confidentialité</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        /* ==================== i18n ==================== */
+        const translations = {
+            fr: {
+                'page.title': 'Performance Managers', 'page.subtitle': 'Réactivité, adoption IA & impact mesurable par manager',
+                'search.placeholder': 'Rechercher manager, magasin...', 'user.role': 'Directeur des Opérations',
+                'breadcrumb.dashboard': 'Tableau de Bord', 'breadcrumb.current': 'Performance Managers',
+                'nav.overview': 'Vue d\'ensemble', 'nav.dashboard': 'Tableau de Bord', 'nav.regional': 'Vue Régionale',
+                'nav.operations': 'Opérations', 'nav.stores': 'Performance Magasins', 'nav.critical': 'Alertes Critiques',
+                'nav.alerts_mgmt': 'Gestion des Alertes', 'nav.managers': 'Performance Managers',
+                'nav.insights': 'Analyses', 'nav.reports': 'Rapports d\'Affaires', 'nav.trends': 'Tendances & Prévisions', 'nav.practices': 'Bonnes Pratiques',
+                'nav.system': 'Système', 'nav.settings': 'Paramètres',
+                'sum.avg_response': 'Temps de Réponse Moyen', 'sum.proactive': 'Ratio Proactif / Réactif',
+                'sum.adoption': 'Adoption Processus IA', 'sum.best_practice': 'Bonnes Pratiques Partagées',
+                'managers.title': 'Classement par Impact — Février 2026',
+                'managers.subtitle': 'Chaque fiche combine des métriques objectives (temps de réponse, taux de résolution, évolution qualité/stock) avec le contexte opérationnel. Le classement valorise l\'amélioration et l\'initiative, pas uniquement le score absolu.',
+                'methodology.title': 'Méthodologie de classement',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite', 'footer.poweredby': 'Propulsé par',
+                'footer.support': 'Support', 'footer.documentation': 'Documentation', 'footer.privacy': 'Confidentialité',
+                'wf.detect': 'Détecter', 'wf.triage': 'Trier', 'wf.diagnose': 'Diagnostiquer', 'wf.act': 'Agir', 'wf.measure': 'Mesurer', 'wf.predict': 'Prédire', 'wf.accountable': 'Responsabiliser', 'wf.propagate': 'Propager'
+            },
+            en: {
+                'page.title': 'Manager Performance', 'page.subtitle': 'Responsiveness, AI adoption & measurable impact per manager',
+                'search.placeholder': 'Search manager, store...', 'user.role': 'Chief Operations Officer',
+                'breadcrumb.dashboard': 'Dashboard', 'breadcrumb.current': 'Manager Performance',
+                'nav.overview': 'Overview', 'nav.dashboard': 'Dashboard', 'nav.regional': 'Regional View',
+                'nav.operations': 'Operations', 'nav.stores': 'Store Performance', 'nav.critical': 'Critical Alerts',
+                'nav.alerts_mgmt': 'Alert Management', 'nav.managers': 'Manager Performance',
+                'nav.insights': 'Insights', 'nav.reports': 'Business Reports', 'nav.trends': 'Trends & Forecasts', 'nav.practices': 'Best Practices',
+                'nav.system': 'System', 'nav.settings': 'Settings',
+                'sum.avg_response': 'Average Response Time', 'sum.proactive': 'Proactive / Reactive Ratio',
+                'sum.adoption': 'AI Process Adoption', 'sum.best_practice': 'Best Practices Shared',
+                'managers.title': 'Impact Ranking — February 2026',
+                'managers.subtitle': 'Each card combines objective metrics (response time, resolution rate, quality/stock evolution) with operational context. Rankings reward improvement and initiative, not just absolute scores.',
+                'methodology.title': 'Ranking methodology',
+                'footer.copyright': '© 2026 FruitMaster AI - Executive Suite', 'footer.poweredby': 'Powered by',
+                'footer.support': 'Support', 'footer.documentation': 'Documentation', 'footer.privacy': 'Privacy',
+                'wf.detect': 'Detect', 'wf.triage': 'Triage', 'wf.diagnose': 'Diagnose', 'wf.act': 'Act', 'wf.measure': 'Measure', 'wf.predict': 'Predict', 'wf.accountable': 'Accountability', 'wf.propagate': 'Propagate'
+            }
+        };
+
+        function switchLanguage(lang) {
+            localStorage.setItem('preferredLanguage', lang);
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) el.textContent = translations[lang][key];
+            });
+            const search = document.querySelector('.ai-search');
+            if (search && translations[lang]['search.placeholder']) search.placeholder = translations[lang]['search.placeholder'];
+            document.querySelectorAll('.lang-option').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === lang);
+            });
+            initCharts(lang);
+        }
+
+        function detectLanguage() {
+            const saved = localStorage.getItem('preferredLanguage');
+            if (saved) return saved;
+            return (navigator.language || '').startsWith('fr') ? 'fr' : 'en';
+        }
+    </script>
+
+    <script>
+        /* ==================== CHARTS ==================== */
+        function getThemeColors() {
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            return {
+                bg: isDark ? '#1E293B' : '#FFFFFF',
+                text: isDark ? '#94A3B8' : '#334155',
+                textLight: isDark ? '#64748B' : '#94A3B8',
+                gridLine: isDark ? '#334155' : '#E2E8F0',
+                tooltipBg: isDark ? '#0F172A' : '#FFFFFF',
+                tooltipBorder: isDark ? '#334155' : '#E2E8F0'
+            };
+        }
+
+        function initCharts(lang) {
+            const t = getThemeColors();
+            const isFr = lang === 'fr';
+
+            const chartEl = document.getElementById('responseTimeChart');
+            if (!chartEl) return;
+            const chart = echarts.init(chartEl);
+
+            const weeks = isFr
+                ? ['Sem. 1 Jan', 'Sem. 2', 'Sem. 3', 'Sem. 4', 'Sem. 5 Fév', 'Sem. 6', 'Sem. 7', 'Sem. 8']
+                : ['Wk 1 Jan', 'Wk 2', 'Wk 3', 'Wk 4', 'Wk 5 Feb', 'Wk 6', 'Wk 7', 'Wk 8'];
+
+            const managers = [
+                { name: 'Rachid A. (Agadir)', data: [68, 62, 55, 45, 38, 32, 26, 22], color: '#10B981' },
+                { name: 'Fatima Z. (Rabat)', data: [52, 50, 48, 44, 42, 38, 36, 34], color: '#3B82F6' },
+                { name: 'Youssef B. (Casa)', data: [56, 54, 52, 50, 48, 46, 43, 41], color: '#F59E0B' },
+                { name: 'Nadia C. (Marrakech)', data: [66, 65, 64, 62, 62, 60, 59, 58], color: '#8B5CF6' },
+                { name: 'Karim T. (Fès)', data: [75, 74, 73, 74, 73, 72, 73, 72], color: '#94A3B8' }
+            ];
+
+            chart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: t.tooltipBg, borderColor: t.tooltipBorder,
+                    textStyle: { color: t.text, fontSize: 12 },
+                    formatter: function(params) {
+                        let tip = '<strong>' + params[0].axisValue + '</strong><br/>';
+                        params.forEach(p => {
+                            tip += p.marker + ' ' + p.seriesName + ': <strong>' + p.value + ' min</strong><br/>';
+                        });
+                        return tip;
+                    }
+                },
+                legend: {
+                    bottom: 0, textStyle: { color: t.textLight, fontSize: 11 },
+                    data: managers.map(m => m.name)
+                },
+                grid: { left: 50, right: 30, top: 20, bottom: 50 },
+                xAxis: {
+                    type: 'category', data: weeks, boundaryGap: false,
+                    axisLine: { lineStyle: { color: t.gridLine } },
+                    axisLabel: { color: t.textLight, fontSize: 10 }
+                },
+                yAxis: {
+                    type: 'value', min: 10, max: 80,
+                    axisLine: { show: false },
+                    axisLabel: { color: t.textLight, fontSize: 10, formatter: '{value} min' },
+                    splitLine: { lineStyle: { color: t.gridLine, type: 'dashed' } }
+                },
+                series: managers.map(m => ({
+                    name: m.name, type: 'line', data: m.data, smooth: true,
+                    lineStyle: { color: m.color, width: 2 },
+                    itemStyle: { color: m.color },
+                    symbol: 'circle', symbolSize: 5
+                }))
+            });
+            window.addEventListener('resize', () => chart.resize());
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const lang = detectLanguage();
+            switchLanguage(lang);
+        });
+    </script>
+
+    <script>
+        function toggleTheme() {
+            const body = document.body;
+            const newTheme = body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            initCharts(localStorage.getItem('preferredLanguage') || 'fr');
+        }
+        (function() {
+            document.body.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+        })();
+    </script>
+</body>
+</html>

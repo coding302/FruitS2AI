@@ -1,0 +1,84 @@
+<header class="topbar">
+  <!-- Main Row -->
+  <div class="topbar-main">
+    <!-- Left Section: Title (+ Hamburger on mobile) -->
+    <div class="topbar-left">
+      <!-- Mobile Hamburger -->
+      <button 
+        class="icon-button hamburger-btn mobile-only" 
+        (click)="toggleSidebar()"
+        [class.active]="layoutService.mobileSidebarOpen()">
+        <span class="material-symbols-outlined">
+          {{ layoutService.mobileSidebarOpen() ? 'close' : 'menu' }}
+        </span>
+      </button>
+      
+      <div class="page-title-section">
+        <h1 class="page-title">{{ pageTitle() }}</h1>
+        <p class="page-subtitle">{{ pageSubtitle() }}</p>
+      </div>
+    </div>
+
+    <!-- Center Section: AI Search Bar -->
+    <div class="topbar-center">
+      <div class="ai-search-container">
+        <span class="material-symbols-outlined search-icon">search</span>
+        <input 
+          type="text" 
+          class="ai-search"
+          [placeholder]="searchPlaceholder()" 
+          [(ngModel)]="searchQuery"
+          (keyup.enter)="onSearchSubmit()">
+        <span class="ai-badge">AI</span>
+      </div>
+    </div>
+
+    <!-- Right Section: Actions -->
+    <div class="topbar-actions">
+      <!-- Icon Badges -->
+      <div class="header-icons">
+        <!-- Notifications -->
+        <button class="icon-button" title="Notifications">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notification-badge" *ngIf="notificationCount > 0">{{ notificationCount }}</span>
+        </button>
+
+        <!-- Messages -->
+        <button class="icon-button" title="Messages">
+          <span class="material-symbols-outlined">mail</span>
+          <span class="notification-badge" *ngIf="mailCount > 0">{{ mailCount }}</span>
+        </button>
+
+        <!-- Tasks -->
+        <button class="icon-button" title="Tâches">
+          <span class="material-symbols-outlined">task_alt</span>
+        </button>
+      </div>
+
+      <!-- Language Selector -->
+      <div class="language-selector">
+        <button 
+          class="lang-option" 
+          [class.active]="currentLanguage === 'fr'"
+          (click)="switchLanguage('fr')">
+          <span>🇫🇷</span> FR
+        </button>
+        <button 
+          class="lang-option" 
+          [class.active]="currentLanguage === 'en'"
+          (click)="switchLanguage('en')">
+          <span>🇬🇧</span> EN
+        </button>
+      </div>
+
+      <!-- User Profile -->
+      <div class="user-profile">
+        <div class="user-avatar">KA</div>
+        <div class="user-info">
+          <div class="user-name">Karim Alami</div>
+          <div class="user-role">{{ i18n.translate('user.role', 'Directeur des Opérations') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

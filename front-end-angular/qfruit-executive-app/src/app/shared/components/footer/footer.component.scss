@@ -1,0 +1,80 @@
+// Footer Component Styles - Exact match of HTML template
+
+@import '../../../../styles/variables';
+@import '../../../../styles/mixins';
+
+.footer {
+  background: linear-gradient(135deg, 
+    rgba(15, 23, 42, 0.98) 0%,
+    rgba(30, 41, 59, 0.98) 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.5rem 2rem;
+  margin-top: auto;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: $text-sm;
+  transition: background 0.3s ease;
+
+  @include respond-to('md') {
+    padding: 1rem 1.5rem;
+  }
+}
+
+.footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  @include respond-to('md') {
+    // flex-direction: column; // Stack vertically on smaller screens
+    text-align: center;
+    gap: $spacing-md;
+  }
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.footer-text {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.875rem;
+}
+
+.footer-branding {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8125rem;
+
+  strong {
+    background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+  }
+}
+
+.footer-links {
+  display: flex;
+  gap: 2rem;
+
+  @include respond-to('md') {
+    gap: $spacing-lg;
+  }
+}
+
+.footer-link {
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color 150ms ease;
+
+  &:hover {
+    color: white;
+  }
+}

@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Upload vidéo & Détection IA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary-500: #0078D4;
+            --primary-600: #005EA6;
+            --primary-400: #2B8FE0;
+            --primary-glow: rgba(0, 120, 212, 0.18);
+            --success-500: #10B981;
+            --success-glow: rgba(16, 185, 129, 0.15);
+            --error-500: #EF4444;
+            --error-glow: rgba(239, 68, 68, 0.12);
+            --amber: #F59E0B;
+            --neutral-50: #EEF3FA;
+            --neutral-100: #E4ECF5;
+            --neutral-200: #D3DFEE;
+            --neutral-300: #B8C9DE;
+            --neutral-400: #8BA3BF;
+            --neutral-500: #5E7A96;
+            --neutral-600: #3D5570;
+            --neutral-700: #273D52;
+            --neutral-800: #162335;
+            --neutral-900: #0B1623;
+            --sidebar-bg: linear-gradient(168deg, #070E1C 0%, #0D1929 55%, #122034 100%);
+            --sidebar-text: rgba(210, 225, 245, 0.80);
+            --sidebar-hover: rgba(255, 255, 255, 0.06);
+            --topbar-bg: rgba(248, 251, 255, 0.95);
+            --border-color: #D3DFEE;
+            --card-shadow: 0 1px 4px rgba(11, 22, 35, 0.07), 0 4px 16px rgba(11, 22, 35, 0.04);
+            --card-shadow-hover: 0 4px 16px rgba(11, 22, 35, 0.11), 0 12px 32px rgba(11, 22, 35, 0.06);
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--neutral-50);
+            background-image:
+                radial-gradient(circle at 100% 0%, rgba(0,120,212,0.05) 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, rgba(16,185,129,0.03) 0%, transparent 50%),
+                radial-gradient(circle, rgba(0,80,160,0.035) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px;
+            color: var(--neutral-700);
+            min-height: 100vh;
+        }
+        .app-container { display: flex; min-height: 100vh; }
+
+        /* ── SIDEBAR ─────────────────────────────────────── */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            position: fixed;
+            left: 0; top: 0; height: 100vh;
+            z-index: 1000;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255,255,255,0.04);
+            box-shadow: 4px 0 24px rgba(0,0,0,0.35);
+        }
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='none'/%3E%3Cpath d='M0 30h60M30 0v60' stroke='rgba(255,255,255,0.015)' stroke-width='0.5'/%3E%3C/svg%3E") repeat;
+            pointer-events: none;
+        }
+        .client-banner {
+            background: linear-gradient(135deg, rgba(233, 78, 27, 0.14) 0%, rgba(233, 78, 27, 0.04) 100%);
+            padding: 1.1rem 1rem;
+            border-bottom: 1px solid rgba(233, 78, 27, 0.18);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .marjane-logo { height: 50px; width: auto; filter: drop-shadow(0 0 8px rgba(233,78,27,0.3)); }
+        .logo-section {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .logo-text { font-weight: 800; font-size: 1.125rem; color: white; letter-spacing: -0.3px; font-family: 'Syne', sans-serif; }
+        .logo-subtitle { font-size: 0.7rem; color: rgba(255, 255, 255, 0.42); margin-top: 0.15rem; letter-spacing: 0.6px; text-transform: uppercase; font-weight: 500; }
+        .nav-menu { padding: 1rem 0; }
+        .nav-section-title {
+            font-size: 0.625rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1.4px; color: rgba(255, 255, 255, 0.28);
+            padding: 0.875rem 1.25rem 0.4rem;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.6rem 1.25rem;
+            color: var(--sidebar-text); text-decoration: none;
+            font-size: 0.8375rem; font-weight: 500;
+            transition: all 160ms ease;
+            border-left: 2.5px solid transparent;
+            position: relative;
+        }
+        .nav-item:hover {
+            background: var(--sidebar-hover);
+            color: rgba(255,255,255,0.95);
+            padding-left: 1.5rem;
+        }
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(0,120,212,0.18) 0%, rgba(0,120,212,0.04) 100%);
+            color: white;
+            border-left-color: var(--amber);
+            font-weight: 600;
+        }
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            left: 0; top: 20%; bottom: 20%;
+            width: 2.5px;
+            background: var(--amber);
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 8px rgba(245,158,11,0.6);
+        }
+        .nav-item .material-symbols-outlined { font-size: 1.2rem; opacity: 0.65; transition: opacity 160ms; }
+        .nav-item:hover .material-symbols-outlined { opacity: 0.9; }
+        .nav-item.active .material-symbols-outlined { opacity: 1; color: var(--amber); }
+
+        /* ── MAIN CONTENT ────────────────────────────────── */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+        .topbar {
+            height: 68px;
+            background: var(--topbar-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            margin: -2rem -2rem 2rem -2rem;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 1px 0 var(--border-color), 0 2px 12px rgba(11,22,35,0.05);
+        }
+        .page-title-section h1 {
+            font-size: 1.375rem;
+            color: var(--neutral-900);
+            font-weight: 700;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: -0.4px;
+        }
+        .page-title-section p { font-size: 0.8125rem; color: var(--neutral-500); margin-top: 0.2rem; }
+
+        /* ── UPLOAD PAGE HEADER ──────────────────────────── */
+        .upload-page-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+        .upload-page-header .material-symbols-outlined {
+            font-size: 1.375rem;
+            color: var(--primary-500);
+            background: var(--primary-glow);
+            padding: 0.35rem;
+            border-radius: 8px;
+        }
+        .upload-page-header h2 {
+            font-size: 1.125rem;
+            color: var(--neutral-900);
+            font-weight: 700;
+            font-family: 'Syne', sans-serif;
+            letter-spacing: -0.3px;
+        }
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--neutral-600);
+            margin-bottom: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        /* ── STEPS ───────────────────────────────────────── */
+        .upload-steps {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.375rem;
+            font-size: 0.8rem;
+            color: var(--neutral-500);
+            flex-wrap: wrap;
+        }
+        .upload-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem 0.35rem 0.45rem;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #E0EEFF 0%, #EBF3FF 100%);
+            color: #2563EB;
+            font-weight: 600;
+            font-size: 0.8rem;
+            border: 1px solid rgba(37,99,235,0.15);
+            box-shadow: 0 1px 4px rgba(37,99,235,0.1);
+        }
+        .upload-step span.step-index {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 19px;
+            height: 19px;
+            border-radius: 999px;
+            background: #2563EB;
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+        .upload-step.muted {
+            background: rgba(0,0,0,0.03);
+            color: var(--neutral-500);
+            border-color: var(--neutral-200);
+            box-shadow: none;
+        }
+        .upload-step.muted span.step-index {
+            background: var(--neutral-300);
+            color: var(--neutral-600);
+        }
+
+        /* ── LAYOUT ──────────────────────────────────────── */
+        .upload-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.75rem;
+            max-width: 1200px;
+        }
+        @media (max-width: 900px) { .upload-layout { grid-template-columns: 1fr; } }
+
+        /* ── UPLOAD ZONE ─────────────────────────────────── */
+        .upload-zone {
+            background: white;
+            border: 2px dashed var(--neutral-300);
+            border-radius: 16px;
+            padding: 2.75rem 2rem;
+            text-align: center;
+            transition: all 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0,120,212,0.045) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 240ms ease;
+        }
+        .upload-zone:hover::before, .upload-zone.drag-over::before { opacity: 1; }
+        .upload-zone:hover, .upload-zone.drag-over {
+            border-color: var(--primary-500);
+            border-style: solid;
+            transform: translateY(-2px);
+            box-shadow: var(--card-shadow-hover), 0 0 0 4px var(--primary-glow);
+        }
+        .upload-zone .cloud-icon {
+            font-size: 52px;
+            color: var(--primary-500);
+            margin-bottom: 0.875rem;
+            display: block;
+            filter: drop-shadow(0 4px 12px rgba(0,120,212,0.25));
+            transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .upload-zone:hover .cloud-icon { transform: translateY(-4px) scale(1.08); }
+        .upload-zone .primary-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.3rem;
+            font-family: 'Syne', sans-serif;
+        }
+        .upload-zone .secondary-text { font-size: 0.875rem; color: var(--neutral-500); margin-bottom: 1.25rem; }
+        .upload-zone .formats-hint { font-size: 0.8rem; color: var(--neutral-400); margin-top: 0.5rem; }
+        .upload-zone .limit-hint { font-size: 0.8rem; color: var(--neutral-400); }
+        .btn-browse {
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+            color: white;
+            border: none;
+            padding: 0.55rem 1.25rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: 0 2px 8px rgba(0,120,212,0.35);
+            transition: all 180ms ease;
+        }
+        .btn-browse:hover {
+            background: linear-gradient(135deg, var(--primary-400) 0%, var(--primary-500) 100%);
+            box-shadow: 0 4px 16px rgba(0,120,212,0.45);
+            transform: translateY(-1px);
+        }
+        .formats-required { font-size: 0.8125rem; color: var(--error-500); margin-top: 0.875rem; font-weight: 500; }
+
+        /* ── INFO BOX ────────────────────────────────────── */
+        .info-box {
+            border: 1px solid rgba(0, 120, 212, 0.2);
+            border-radius: 12px;
+            padding: 1.1rem 1.25rem;
+            background: linear-gradient(135deg, rgba(0,120,212,0.06) 0%, rgba(0,120,212,0.02) 100%);
+            font-size: 0.8375rem;
+            color: var(--neutral-700);
+            line-height: 1.6;
+            box-shadow: var(--card-shadow);
+        }
+
+        /* ── METADATA ────────────────────────────────────── */
+        .metadata-section { margin-top: 2rem; }
+        .metadata-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--neutral-800);
+            margin-bottom: 1rem;
+            padding-bottom: 0.625rem;
+            border-bottom: 1.5px solid var(--neutral-200);
+        }
+        .metadata-title .required { color: var(--error-500); }
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.875rem;
+        }
+        @media (max-width: 600px) { .metadata-grid { grid-template-columns: 1fr; } }
+        .field-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--neutral-600);
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .field-select {
+            width: 100%;
+            padding: 0.6rem 0.85rem;
+            border: 1.5px solid var(--neutral-200);
+            border-radius: 10px;
+            font-size: 0.875rem;
+            color: var(--neutral-900);
+            background: white;
+            font-family: 'Outfit', sans-serif;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235E7A96' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2.25rem;
+            cursor: pointer;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+            box-shadow: 0 1px 3px rgba(11,22,35,0.05);
+        }
+        .field-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+            box-shadow: 0 0 0 3px var(--primary-glow), 0 1px 3px rgba(11,22,35,0.05);
+        }
+        .field-select:hover { border-color: var(--neutral-400); }
+
+        /* ── SUBMIT BUTTON ───────────────────────────────── */
+        .btn-submit {
+            margin-top: 1.75rem;
+            background: linear-gradient(135deg, #0088EE 0%, var(--primary-500) 50%, var(--primary-600) 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.75rem;
+            border-radius: 12px;
+            font-size: 0.9375rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: -0.2px;
+            box-shadow: 0 4px 16px rgba(0,120,212,0.4), 0 1px 4px rgba(0,0,0,0.1);
+            transition: all 200ms ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .btn-submit:hover:not(:disabled) {
+            box-shadow: 0 6px 24px rgba(0,120,212,0.5), 0 1px 4px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        .btn-submit:active:not(:disabled) { transform: translateY(0); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* ── FILE NAME DISPLAY ───────────────────────────── */
+        .file-name-display {
+            margin-top: 1rem;
+            padding: 0.5rem 0.875rem;
+            font-size: 0.8375rem;
+            color: #1D5FAA;
+            font-weight: 600;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #DDEEFF 0%, #EBF4FF 100%);
+            border: 1px solid rgba(0,120,212,0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            max-width: 100%;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0,120,212,0.12);
+        }
+        .file-name-display::before {
+            content: "✔";
+            font-size: 0.7rem;
+            background: var(--primary-500);
+            color: white;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ── MESSAGES ────────────────────────────────────── */
+        .message {
+            margin-top: 1rem;
+            padding: 0.75rem 1.1rem;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .message.success {
+            background: linear-gradient(135deg, rgba(16,185,129,0.1) 0%, rgba(16,185,129,0.05) 100%);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        .message.error {
+            background: linear-gradient(135deg, rgba(239,68,68,0.09) 0%, rgba(239,68,68,0.04) 100%);
+            color: #B91C1C;
+            border: 1px solid rgba(239, 68, 68, 0.22);
+        }
+        .message.info {
+            background: linear-gradient(135deg, rgba(0,120,212,0.08) 0%, rgba(0,120,212,0.03) 100%);
+            color: var(--primary-600);
+            border: 1px solid rgba(0, 120, 212, 0.2);
+        }
+
+        /* ── LIAISON BLOCK ───────────────────────────────── */
+        .liaison-block {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, rgba(0,120,212,0.07) 0%, rgba(0,120,212,0.02) 100%);
+            border: 1px solid rgba(0, 120, 212, 0.18);
+            border-radius: 14px;
+            display: none;
+            box-shadow: var(--card-shadow);
+        }
+        .liaison-block.visible { display: block; }
+        .liaison-title {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.625rem;
+            display: flex; align-items: center; gap: 0.5rem;
+            font-family: 'Syne', sans-serif;
+        }
+        .liaison-desc { font-size: 0.8375rem; color: var(--neutral-600); margin-bottom: 1rem; line-height: 1.55; }
+        .liaison-links { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+        .liaison-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.45rem 0.875rem;
+            background: white;
+            border: 1.5px solid var(--neutral-200);
+            border-radius: 10px;
+            color: var(--primary-600);
+            text-decoration: none;
+            font-size: 0.8375rem;
+            font-weight: 600;
+            transition: all 160ms ease;
+            box-shadow: 0 1px 3px rgba(11,22,35,0.06);
+        }
+        .liaison-link:hover {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,120,212,0.3);
+        }
+        .liaison-link .material-symbols-outlined { font-size: 1.05rem; }
+
+        /* ── VIDEO PANELS ────────────────────────────────── */
+        .video-panels {
+            display: grid;
+            margin-top: 1.5rem;
+            gap: 1rem;
+            grid-template-columns: 1fr 1fr;
+            max-width: 1200px;
+            align-items: stretch;
+        }
+        .video-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 280px;
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--neutral-400);
+            font-size: 0.9rem;
+            background: linear-gradient(160deg, #F5F8FF 0%, #EEF3FA 100%);
+            border-radius: 8px;
+        }
+        .video-placeholder .material-symbols-outlined { font-size: 48px; margin-bottom: 0.625rem; opacity: 0.5; }
+        .video-placeholder.hidden { display: none; }
+        .panel-body.video-wrap video.hidden { display: none; }
+        @media (max-width: 768px) { .video-panels { grid-template-columns: 1fr; } }
+
+        .panel-box {
+            background: white;
+            border: 1px solid var(--neutral-200);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 200ms ease;
+        }
+        .panel-box:hover { box-shadow: var(--card-shadow-hover); }
+        .panel-title {
+            font-size: 0.8125rem;
+            font-weight: 700;
+            color: var(--neutral-800);
+            padding: 0.75rem 1rem;
+            background: linear-gradient(180deg, #FAFCFF 0%, #F4F7FD 100%);
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex; align-items: center; gap: 0.5rem;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .panel-title .material-symbols-outlined {
+            font-size: 1.2rem;
+            color: var(--primary-500);
+            background: var(--primary-glow);
+            padding: 0.2rem;
+            border-radius: 6px;
+        }
+        .panel-title.output .material-symbols-outlined {
+            color: var(--success-500);
+            background: var(--success-glow);
+        }
+        .panel-body {
+            padding: 1rem;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+        }
+        .panel-body.video-wrap {
+            padding: 0;
+            min-height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0A0F18;
+        }
+        .panel-body video { width: 100%; min-height: 280px; max-height: 400px; display: block; object-fit: contain; background: #000; }
+        .panel-body .output-video { width: 100%; min-height: 260px; max-height: 380px; display: block; object-fit: contain; border-radius: 8px; background: #000; }
+        .output-video-wrap { margin-top: 1rem; }
+        .output-video-label {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--neutral-800);
+            margin-bottom: 0.5rem;
+            display: flex; align-items: center; gap: 0.35rem;
+        }
+        .output-video-placeholder {
+            margin-top: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--neutral-400);
+            font-size: 0.875rem;
+            background: linear-gradient(160deg, #F5F8FF 0%, #EEF3FA 100%);
+            border: 1.5px dashed var(--neutral-300);
+            border-radius: 10px;
+        }
+        .output-video-placeholder .material-symbols-outlined { font-size: 40px; display: block; margin-bottom: 0.5rem; opacity: 0.5; }
+        .output-video-placeholder.hidden { display: none; }
+        .output-video-wrap.hidden { display: none !important; }
+
+        /* ── OUTPUT STATE ────────────────────────────────── */
+        .output-state { text-align: center; color: var(--neutral-600); font-size: 0.9rem; }
+        .output-state .state-icon {
+            font-size: 2.75rem;
+            color: var(--neutral-300);
+            margin-bottom: 0.625rem;
+            display: block;
+        }
+        .output-state.progress .state-icon {
+            color: var(--primary-500);
+            animation: spin 1.5s linear infinite;
+            filter: drop-shadow(0 0 8px rgba(0,120,212,0.4));
+        }
+        .output-state.success .state-icon {
+            color: var(--success-500);
+            filter: drop-shadow(0 0 8px rgba(16,185,129,0.4));
+        }
+        .output-state.error .state-icon {
+            color: var(--error-500);
+            filter: drop-shadow(0 0 8px rgba(239,68,68,0.4));
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .output-detail { margin-top: 0.5rem; font-size: 0.8rem; color: var(--neutral-400); line-height: 1.5; }
+
+        /* ── SUMMARY BLOCK ───────────────────────────────── */
+        .summary-block { margin-top: 1rem; width: 100%; text-align: left; }
+        .summary-block h4 {
+            font-size: 0.8125rem;
+            font-weight: 700;
+            color: var(--neutral-800);
+            margin-bottom: 0.5rem;
+            display: flex; align-items: center; gap: 0.35rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .summary-block ul { margin: 0; padding-left: 1.25rem; font-size: 0.8rem; color: var(--neutral-600); line-height: 1.65; }
+        .summary-block .stock-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+        .summary-block .stock-badge.full { background: #DCFCE7; color: #166534; border: 1px solid rgba(22,101,52,0.15); }
+        .summary-block .stock-badge.low { background: #FEF9C3; color: #854D0E; border: 1px solid rgba(133,77,14,0.15); }
+        .summary-block .stock-badge.empty { background: #FEE2E2; color: #991B1B; border: 1px solid rgba(153,27,27,0.15); }
+        .summary-block .stock-badge.unknown { background: var(--neutral-100); color: var(--neutral-600); border: 1px solid var(--neutral-200); }
+
+        /* ── BTN VIDEO ───────────────────────────────────── */
+        .btn-video {
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            margin-top: 0.5rem;
+            padding: 0.45rem 0.875rem;
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+            color: white; border: none;
+            border-radius: 8px;
+            font-size: 0.8375rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: 'Outfit', sans-serif;
+            box-shadow: 0 2px 8px rgba(0,120,212,0.3);
+            transition: all 160ms ease;
+        }
+        .btn-video:hover {
+            box-shadow: 0 4px 14px rgba(0,120,212,0.45);
+            transform: translateY(-1px);
+            color: white;
+        }
+
+        /* ── LAST ANALYSIS BLOCK ─────────────────────────── */
+        .last-analysis-block {
+            margin-top: 1.5rem;
+            padding: 1.1rem 1.25rem;
+            background: linear-gradient(135deg, #FAFCFF 0%, #F4F7FD 100%);
+            border: 1px solid var(--neutral-200);
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+        }
+        .last-analysis-block h3 {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.625rem;
+            font-family: 'Syne', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .last-analysis-block .no-result { font-size: 0.8375rem; color: var(--neutral-500); }
+
+        /* ── BACKEND STATUS ──────────────────────────────── */
+        .backend-status {
+            margin-top: 0.875rem;
+            padding: 0.625rem 0.875rem;
+            background: linear-gradient(135deg, rgba(0,120,212,0.06) 0%, rgba(0,120,212,0.02) 100%);
+            border: 1px solid rgba(0,120,212,0.16);
+            border-radius: 10px;
+            font-size: 0.8rem;
+            color: var(--neutral-700);
+        }
+        .backend-status .ok { color: #047857; font-weight: 700; }
+        .backend-status .missing { color: #B91C1C; font-weight: 700; }
+        .backend-status .btn-retry {
+            margin-left: 0.5rem;
+            padding: 0.2rem 0.65rem;
+            background: var(--primary-500);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            transition: background 160ms;
+        }
+        .backend-status .btn-retry:hover { background: var(--primary-600); }
+
+        /* ── PROCESS STEPS ───────────────────────────────── */
+        .process-steps-section {
+            margin-top: 1.5rem;
+            padding: 1.375rem;
+            background: linear-gradient(160deg, #FAFCFF 0%, #F2F6FD 100%);
+            border: 1px solid var(--neutral-200);
+            border-radius: 14px;
+            max-width: 1200px;
+            box-shadow: var(--card-shadow);
+        }
+        .process-steps-section.hidden { display: none !important; }
+        .process-steps-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 1.125rem;
+            display: flex; align-items: center; gap: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-family: 'Syne', sans-serif;
+        }
+        .process-steps-title .material-symbols-outlined {
+            font-size: 1.25rem;
+            color: var(--primary-500);
+            background: var(--primary-glow);
+            padding: 0.2rem;
+            border-radius: 6px;
+        }
+        .process-steps-list { display: flex; flex-direction: column; gap: 2px; }
+        .process-step-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.55rem 0.625rem;
+            border-radius: 10px;
+            transition: all 220ms ease;
+        }
+        .process-step-row.pending { opacity: 0.55; }
+        .process-step-row.active {
+            background: linear-gradient(90deg, rgba(0,120,212,0.1) 0%, rgba(0,120,212,0.03) 100%);
+        }
+        .process-step-row.done { opacity: 1; }
+        .process-step-num {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center; justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            transition: all 220ms ease;
+        }
+        .process-step-row.pending .process-step-num {
+            background: var(--neutral-100);
+            color: var(--neutral-400);
+            border: 1.5px solid var(--neutral-200);
+        }
+        .process-step-row.active .process-step-num {
+            background: linear-gradient(135deg, var(--primary-400) 0%, var(--primary-500) 100%);
+            color: white;
+            box-shadow: 0 0 0 4px var(--primary-glow), 0 2px 8px rgba(0,120,212,0.3);
+        }
+        .process-step-row.done .process-step-num {
+            background: linear-gradient(135deg, #34D399 0%, var(--success-500) 100%);
+            color: white;
+            box-shadow: 0 2px 6px rgba(16,185,129,0.3);
+        }
+        .process-step-label { font-size: 0.875rem; font-weight: 500; color: var(--neutral-800); }
+        .process-step-row.pending .process-step-label { color: var(--neutral-400); }
+        .process-step-row.active .process-step-label { color: var(--primary-600); font-weight: 700; }
+        .process-step-row.done .process-step-label { color: var(--success-500); font-weight: 600; }
+        .process-step-detail { font-size: 0.75rem; color: var(--neutral-400); margin-top: 0.1rem; margin-left: 2.5rem; }
+        .process-step-row.active .process-step-detail { color: var(--neutral-600); }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="client-banner">
+                <svg class="marjane-logo" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="100" cy="30" r="18" fill="#E94E1B"/>
+                    <path d="M 60 45 L 60 85 L 75 85 L 75 60 L 100 70 L 125 60 L 125 85 L 140 85 L 140 45 L 100 60 Z" fill="#E94E1B"/>
+                    <text x="100" y="105" font-family="Arial" font-size="18" font-weight="bold" fill="#E94E1B" text-anchor="middle">marjane</text>
+                </svg>
+            </div>
+            <div class="logo-section">
+                <span style="font-size:1.75rem;">🍎</span>
+                <div>
+                    <div class="logo-text">FruitMaster</div>
+                    <div class="logo-subtitle">Executive Suite</div>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <div class="nav-section-title">Vue d'ensemble</div>
+                <a href="executive-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span>Tableau de Bord</span>
+                </a>
+                <a href="regional-overview.html" class="nav-item">
+                    <span class="material-symbols-outlined">public</span>
+                    <span>Vue Régionale</span>
+                </a>
+                <div class="nav-section-title">Opérations</div>
+                <a href="store-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">store</span>
+                    <span>Performance Magasins</span>
+                </a>
+                <a href="critical-issues.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                    <span>Alertes Critiques</span>
+                </a>
+                <a href="alert-management.html" class="nav-item">
+                    <span class="material-symbols-outlined">notification_important</span>
+                    <span>Gestion des Alertes</span>
+                </a>
+                <a href="manager-performance.html" class="nav-item">
+                    <span class="material-symbols-outlined">groups</span>
+                    <span>Performance Managers</span>
+                </a>
+                <div class="nav-section-title">ENTRÉE DONNÉES</div>
+                <a href="upload-video.html" class="nav-item active">
+                    <span class="material-symbols-outlined">videocam</span>
+                    <span>Upload vidéo & Détection IA</span>
+                </a>
+                <div class="nav-section-title">Analyses</div>
+                <a href="business-reports.html" class="nav-item">
+                    <span class="material-symbols-outlined">assessment</span>
+                    <span>Rapports d'Affaires</span>
+                </a>
+                <a href="trends-forecast.html" class="nav-item">
+                    <span class="material-symbols-outlined">trending_up</span>
+                    <span>Tendances & Prévisions</span>
+                </a>
+                <a href="best-practices.html" class="nav-item">
+                    <span class="material-symbols-outlined">auto_awesome</span>
+                    <span>Bonnes Pratiques</span>
+                </a>
+                <div class="nav-section-title">Système</div>
+                <a href="settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Paramètres</span>
+                </a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <div class="topbar">
+                <div class="page-title-section">
+                    <h1>Upload vidéo & Détection IA</h1>
+                    <p>Déposez une vidéo pour l'analyse qualité et l'état du rayon. Les résultats mettent à jour le tableau de bord et les alertes.</p>
+                </div>
+            </div>
+            <div class="upload-page-header">
+                <span class="material-symbols-outlined">videocam</span>
+                <h2>Ajouter ou modifier la vidéo</h2>
+            </div>
+            <div class="section-title">Sélectionner une vidéo</div>
+            <div class="upload-steps">
+                <div class="upload-step">
+                    <span class="step-index">1</span>
+                    Importer la vidéo
+                </div>
+                <div class="upload-step muted">
+                    <span class="step-index">2</span>
+                    Choisir magasin / rayon
+                </div>
+                <div class="upload-step muted">
+                    <span class="step-index">3</span>
+                    Lancer la détection IA
+                </div>
+            </div>
+            <div class="upload-layout">
+                <div>
+                    <div class="upload-zone" id="uploadZone" role="button" tabindex="0">
+                        <span class="material-symbols-outlined cloud-icon">cloud_upload</span>
+                        <p class="primary-text">Drag and drop file here</p>
+                        <p class="secondary-text">Glisser déposer ou cliquer pour sélectionner</p>
+                        <p class="limit-hint">Limit 200MB per file • MP4, AVI, MOV, MPEG4</p>
+                        <button type="button" class="btn-browse" id="btnBrowse">Browse files</button>
+                    </div>
+                    <p class="formats-required">* Formats supportés : MP4, AVI, MOV</p>
+                    <input type="file" id="fileInput" accept="video/mp4,video/avi,video/quicktime,video/mpeg" style="display:none;">
+                    <div id="fileDisplay" class="file-name-display" style="display:none;"></div>
+
+                    <!-- Panneaux gauche / droite : vidéo à traiter | sortie (transition d'état) -->
+                    <div id="videoPanels" class="video-panels">
+                        <div class="panel-box">
+                            <div class="panel-title">
+                                <span class="material-symbols-outlined">input</span>
+                                Vidéo à traiter (ENTRÉE)
+                            </div>
+                            <div class="panel-body video-wrap">
+                                <div id="videoPlaceholder" class="video-placeholder">
+                                    <span class="material-symbols-outlined">videocam</span>
+                                    <p>Aucune vidéo sélectionnée</p>
+                                    <p style="font-size:0.8125rem;margin-top:0.25rem;">Glissez-déposez ou cliquez sur « Parcourir » ci-dessus</p>
+                                </div>
+                                <video id="inputVideo" controls playsinline preload="auto" class="hidden" style="width:100%; min-height:280px; max-height:400px;"></video>
+                            </div>
+                        </div>
+                        <div class="panel-box">
+                            <div class="panel-title output">
+                                <span class="material-symbols-outlined">output</span>
+                                Sortie / Résultat
+                            </div>
+                            <div id="outputPanelBody" class="panel-body">
+                                <div id="outputState" class="output-state">
+                                    <span class="material-symbols-outlined state-icon">hourglass_empty</span>
+                                    <div>En attente</div>
+                                    <div class="output-detail">Sélectionnez une vidéo et cliquez sur « Lancer la détection IA ».</div>
+                                </div>
+                                <div id="outputVideoWrap" class="output-video-wrap" style="display:none;">
+                                    <p class="output-video-label"><span class="material-symbols-outlined" style="font-size:1rem;">movie</span> Vidéo de sortie (annotée)</p>
+                                    <video id="outputVideo" class="output-video" controls playsinline></video>
+                                </div>
+                                <div id="outputVideoPlaceholder" class="output-video-placeholder">
+                                    <span class="material-symbols-outlined">videocam_off</span>
+                                    <p>Vidéo annotée apparaîtra ici après l'analyse</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="processStepsSection" class="process-steps-section hidden">
+                        <div class="process-steps-title">
+                            <span class="material-symbols-outlined">account_tree</span>
+                            Processus vidéo étape par étape
+                        </div>
+                        <div id="processStepsList" class="process-steps-list">
+                            <div class="process-step-row pending" data-step="1">
+                                <span class="process-step-num"><span>1</span></span>
+                                <div>
+                                    <div class="process-step-label">Envoi de la vidéo au serveur</div>
+                                    <div class="process-step-detail">Upload et validation du fichier</div>
+                                </div>
+                            </div>
+                            <div class="process-step-row pending" data-step="2">
+                                <span class="process-step-num"><span>2</span></span>
+                                <div>
+                                    <div class="process-step-label">Décodage et extraction des images</div>
+                                    <div class="process-step-detail">Lecture des frames pour l’analyse</div>
+                                </div>
+                            </div>
+                            <div class="process-step-row pending" data-step="3">
+                                <span class="process-step-num"><span>3</span></span>
+                                <div>
+                                    <div class="process-step-label">Détection Azure Vision</div>
+                                    <div class="process-step-detail">Reconnaissance des fruits et objets</div>
+                                </div>
+                            </div>
+                            <div class="process-step-row pending" data-step="4">
+                                <span class="process-step-num"><span>4</span></span>
+                                <div>
+                                    <div class="process-step-label">Enrichissement GPT-4o</div>
+                                    <div class="process-step-detail">Qualité et défauts par crop</div>
+                                </div>
+                            </div>
+                            <div class="process-step-row pending" data-step="5">
+                                <span class="process-step-num"><span>5</span></span>
+                                <div>
+                                    <div class="process-step-label">État du rayon (shelf)</div>
+                                    <div class="process-step-detail">Niveau de remplissage</div>
+                                </div>
+                            </div>
+                            <div class="process-step-row pending" data-step="6">
+                                <span class="process-step-num"><span>6</span></span>
+                                <div>
+                                    <div class="process-step-label">Assemblage et vidéo annotée</div>
+                                    <div class="process-step-detail">Génération de la sortie visuelle</div>
+                                </div>
+                            </div>
+                            <div class="process-step-row pending" data-step="7">
+                                <span class="process-step-num"><span>7</span></span>
+                                <div>
+                                    <div class="process-step-label">Mise à jour tableau de bord</div>
+                                    <div class="process-step-detail">Indexation et synchronisation</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metadata-section">
+                        <div class="metadata-title">Magasin / Région / Fournisseur <span class="required">*</span> (obligatoire pour l'analyse)</div>
+                        <div class="metadata-grid">
+                            <div>
+                                <label class="field-label">Magasin</label>
+                                <select class="field-select" id="storeId" required>
+                                    <option value="">— Sélectionner —</option>
+                                    <option value="STORE-001">Magasin Rabat Centre</option>
+                                    <option value="STORE-002">Magasin Casa Plage</option>
+                                    <option value="STORE-003" selected>Magasin Marrakech Médina</option>
+                                    <option value="STORE-004">Magasin Fès Ville</option>
+                                    <option value="STORE-005">Magasin Tanger Centre</option>
+                                    <option value="STORE-006">Magasin Agadir Souss</option>
+                                    <option value="STORE-007">Magasin Meknès Centre</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label">Région</label>
+                                <select class="field-select" id="regionId" required>
+                                    <option value="">— Sélectionner —</option>
+                                    <option value="REG-001">Rabat</option>
+                                    <option value="REG-002">Casablanca</option>
+                                    <option value="REG-003" selected>Marrakech</option>
+                                    <option value="REG-004">Fès</option>
+                                    <option value="REG-005">Tanger</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label">Fournisseur</label>
+                                <select class="field-select" id="supplierId" required>
+                                    <option value="">— Sélectionner —</option>
+                                    <option value="SUP-001">Fournisseur Agrumes</option>
+                                    <option value="SUP-002">Fournisseur Fruits rouges</option>
+                                    <option value="SUP-003">Fournisseur Bananes</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="field-label">Section rayon (optionnel)</label>
+                                <select class="field-select" id="sectionId">
+                                    <option value="">— Tous / Non précisé —</option>
+                                    <option value="SEC-BANANES">Bananes</option>
+                                    <option value="SEC-AGRU">Agrumes</option>
+                                    <option value="SEC-POMMES">Pommes & fruits à pépins</option>
+                                    <option value="SEC-EXOT">Exotiques</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-submit" id="btnSubmit" disabled>
+                            <span class="material-symbols-outlined" style="font-size:1.25rem;">smart_toy</span>
+                            Lancer la détection IA (qualité & rayon)
+                        </button>
+                    </div>
+                    <div id="messageEl" class="message" style="display:none;"></div>
+
+                    <div id="lastAnalysisBlock" class="last-analysis-block" style="display:none;">
+                        <h3><span class="material-symbols-outlined" style="vertical-align:middle;font-size:1.1rem;">history</span> Dernière analyse</h3>
+                        <div id="lastAnalysisContent" class="no-result">Chargement…</div>
+                    </div>
+
+                    <div id="liaisonBlock" class="liaison-block">
+                        <div class="liaison-title">
+                            <span class="material-symbols-outlined" style="color:var(--primary-500);">link</span>
+                            Impact sur les autres interfaces
+                        </div>
+                        <p class="liaison-desc">Les données de cet upload (magasin, région, fournisseur) mettent à jour le tableau de bord, le statut des magasins, les alertes et les recommandations. Consultez les écrans ci-dessous pour voir les mises à jour.</p>
+                        <div class="liaison-links" id="liaisonLinks"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="info-box">
+                        Déposez une vidéo : elle s'affiche à gauche. À droite apparaissent le résultat, le niveau de stock, les alertes et les recommandations. Magasin, région et fournisseur enrichissent l'analyse. <strong>Les résultats mettent à jour le tableau de bord, les alertes et le statut des magasins.</strong> Vous pouvez revoir la dernière analyse plus bas.
+                    </div>
+                    <div class="backend-status" id="backendStatus">Vérification de la connexion…</div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script>
+        (function() {
+            var MAX_SIZE_MB = 200;
+            var ACCEPT = 'video/mp4,video/avi,video/quicktime,video/mpeg';
+            var API_BASE = window.UPLOAD_VIDEO_API || 'http://127.0.0.1:8502';
+            var BFF_BASE = window.BFF_BASE || 'http://127.0.0.1:8000';
+            var zone = document.getElementById('uploadZone');
+            var fileInput = document.getElementById('fileInput');
+            var btnBrowse = document.getElementById('btnBrowse');
+            var btnSubmit = document.getElementById('btnSubmit');
+            var fileDisplay = document.getElementById('fileDisplay');
+            var messageEl = document.getElementById('messageEl');
+            var selectedFile = null;
+            var videoObjectUrl = null;
+            var videoPanels = document.getElementById('videoPanels');
+            var inputVideo = document.getElementById('inputVideo');
+            var outputPanelBody = document.getElementById('outputPanelBody');
+            var outputState = document.getElementById('outputState');
+            var storeIdToSlug = {
+                'STORE-001': 'rabat-cv',
+                'STORE-002': 'casa-plage',
+                'STORE-003': 'marrakech-gueliz',
+                'STORE-004': 'fes-medina',
+                'STORE-005': 'tanger-mal',
+                'STORE-006': 'agadir-marina',
+                'STORE-007': 'meknes'
+            };
+
+            var processStepsSection = document.getElementById('processStepsSection');
+            var processStepsList = document.getElementById('processStepsList');
+            var processStepTimer = null;
+            var processStepCurrent = 0;
+            var PROCESS_STEP_INTERVAL_MS = 2800;
+            var outputPanelJustUpdatedFromPost = false;
+
+            function resetProcessSteps() {
+                if (processStepTimer) {
+                    clearInterval(processStepTimer);
+                    processStepTimer = null;
+                }
+                processStepCurrent = 0;
+                if (!processStepsList) return;
+                var rows = processStepsList.querySelectorAll('.process-step-row');
+                rows.forEach(function(row) {
+                    row.className = 'process-step-row pending';
+                    var num = row.querySelector('.process-step-num');
+                    if (num) {
+                        var step = row.getAttribute('data-step');
+                        num.innerHTML = '<span>' + (step || '') + '</span>';
+                    }
+                });
+            }
+            function setProcessStepActive(stepNum) {
+                if (!processStepsList) return;
+                var rows = processStepsList.querySelectorAll('.process-step-row');
+                rows.forEach(function(row) {
+                    var n = parseInt(row.getAttribute('data-step'), 10);
+                    row.classList.remove('active', 'done');
+                    row.classList.add(n === stepNum ? 'active' : (n < stepNum ? 'done' : 'pending'));
+                    var num = row.querySelector('.process-step-num');
+                    if (num && n < stepNum) num.innerHTML = '✓';
+                    else if (num && n === stepNum) num.innerHTML = '<span>' + stepNum + '</span>';
+                    else if (num) num.innerHTML = '<span>' + n + '</span>';
+                });
+                processStepCurrent = stepNum;
+            }
+            function setProcessStepsAllDone() {
+                if (processStepTimer) {
+                    clearInterval(processStepTimer);
+                    processStepTimer = null;
+                }
+                if (!processStepsList) return;
+                var rows = processStepsList.querySelectorAll('.process-step-row');
+                rows.forEach(function(row) {
+                    row.className = 'process-step-row done';
+                    var num = row.querySelector('.process-step-num');
+                    if (num) num.innerHTML = '✓';
+                });
+            }
+            function setProcessStepError(stepNum) {
+                if (processStepTimer) {
+                    clearInterval(processStepTimer);
+                    processStepTimer = null;
+                }
+                if (!processStepsList) return;
+                var rows = processStepsList.querySelectorAll('.process-step-row');
+                rows.forEach(function(row) {
+                    var n = parseInt(row.getAttribute('data-step'), 10);
+                    if (n === stepNum) {
+                        row.className = 'process-step-row active';
+                        row.style.color = 'var(--error-500)';
+                    } else if (n < stepNum) row.className = 'process-step-row done';
+                    else row.className = 'process-step-row pending';
+                });
+            }
+            function startProcessStepsAnimation() {
+                if (processStepsSection) {
+                    processStepsSection.classList.remove('hidden');
+                }
+                resetProcessSteps();
+                setProcessStepActive(1);
+                processStepTimer = setInterval(function() {
+                    var next = processStepCurrent + 1;
+                    if (next <= 7) setProcessStepActive(next);
+                    else if (processStepTimer) {
+                        clearInterval(processStepTimer);
+                        processStepTimer = null;
+                    }
+                }, PROCESS_STEP_INTERVAL_MS);
+            }
+
+            function showLiaisonLinks(storeId, regionId) {
+                var block = document.getElementById('liaisonBlock');
+                var container = document.getElementById('liaisonLinks');
+                container.innerHTML = '';
+                var slug = storeIdToSlug[storeId] || storeId.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                var links = [
+                    { href: 'executive-dashboard.html', icon: 'map', label: 'Carte magasins (tableau de bord)' },
+                    { href: 'store-drill-down.html?store=' + slug, icon: 'inventory_2', label: 'Stock & rayon — ce magasin' },
+                    { href: 'quality-drill-down.html?store=' + slug, icon: 'eco', label: 'Qualité & défauts — ce magasin' },
+                    { href: 'critical-issues.html', icon: 'warning', label: 'Alertes critiques' },
+                    { href: 'regional-overview.html', icon: 'public', label: 'Vue régionale' },
+                    { href: 'quality-breakdown.html', icon: 'bar_chart', label: 'Qualité par magasin' },
+                    { href: 'stock-breakdown.html', icon: 'stacked_bar_chart', label: 'Stock par magasin' }
+                ];
+                links.forEach(function(l) {
+                    var a = document.createElement('a');
+                    a.className = 'liaison-link';
+                    a.href = l.href;
+                    a.innerHTML = '<span class="material-symbols-outlined">' + l.icon + '</span> ' + l.label;
+                    container.appendChild(a);
+                });
+                block.classList.add('visible');
+            }
+
+            function loadReferenceData() {
+                function fillSelect(id, items, firstLabel) {
+                    var el = document.getElementById(id);
+                    if (!el || !items || !items.length) return;
+                    var first = el.options[0];
+                    el.innerHTML = '';
+                    if (firstLabel !== false) el.appendChild(new Option(firstLabel || '— Sélectionner —', ''));
+                    items.forEach(function(it) {
+                        var opt = new Option(it.label || it.name || it.value, it.value || it.id || '');
+                        el.appendChild(opt);
+                    });
+                }
+                fetch(BFF_BASE + '/api/bff/reference/stores').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+                    if (d && d.items && d.items.length) fillSelect('storeId', d.items);
+                }).catch(function() {});
+                fetch(BFF_BASE + '/api/bff/reference/regions').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+                    if (d && d.items && d.items.length) fillSelect('regionId', d.items);
+                }).catch(function() {});
+                fetch(BFF_BASE + '/api/bff/reference/suppliers').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+                    if (d && d.items && d.items.length) fillSelect('supplierId', d.items);
+                }).catch(function() {});
+                fetch(BFF_BASE + '/api/bff/reference/sections').then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+                    if (d && d.items && d.items.length) fillSelect('sectionId', d.items, '— Tous / Non précisé —');
+                }).catch(function() {});
+            }
+
+            function checkBackendStatus() {
+                var el = document.getElementById('backendStatus');
+                if (!el) return;
+                el.innerHTML = 'Vérification de la connexion…';
+                Promise.all([
+                    fetch(BFF_BASE + '/health').then(function(r) { return r.ok; }).catch(function() { return false; }),
+                    fetch(API_BASE + '/health').then(function(r) { return r.ok; }).catch(function() { return false; })
+                ]).then(function(results) {
+                    var bffOk = results[0], apiOk = results[1];
+                    var bothOk = bffOk && apiOk;
+                    if (bothOk) {
+                        el.innerHTML = '<span class="ok">Connexion au serveur d\'analyse : OK</span>';
+                    } else {
+                        el.innerHTML = '<span class="missing">Serveur d\'analyse indisponible.</span> Lancez <strong>start_backend.bat</strong> à la racine du projet, puis <button type="button" class="btn-retry" id="btnRetryBackend">Réessayer</button>';
+                        var btn = document.getElementById('btnRetryBackend');
+                        if (btn) btn.onclick = function() { checkBackendStatus(); };
+                    }
+                }).catch(function() {
+                    el.innerHTML = '<span class="missing">Connexion impossible.</span> Lancez <strong>start_backend.bat</strong>, puis <button type="button" class="btn-retry" id="btnRetryBackend">Réessayer</button>';
+                    var btn = document.getElementById('btnRetryBackend');
+                    if (btn) btn.onclick = function() { checkBackendStatus(); };
+                });
+            }
+
+            function restoreOutputPanelFromLastAnalysis(data) {
+                if (outputPanelJustUpdatedFromPost) return;
+                if (!data || !data.has_result) return;
+                videoPanels.classList.add('visible');
+                var totalDet = data.total_detections != null ? parseInt(data.total_detections, 10) : 0;
+                var shelf = data.shelf_state || '';
+                if ((!shelf || String(shelf).toUpperCase() === 'UNKNOWN') && totalDet >= 6) shelf = 'FULL';
+                setOutputState('success', 'Dernière analyse (toujours affichée)', (data.total_detections || 0) + ' détections, ' + (data.defects_count || 0) + ' défauts.', {
+                    shelf_state: shelf,
+                    stock_level: shelf,
+                    total_detections: data.total_detections,
+                    defects_count: data.defects_count,
+                    alerts: data.alerts || [],
+                    recommendations: data.recommendations || [],
+                    visual_evidence_url: (data.has_video || data.visual_evidence_url) ? '/analysis-output/video' : null
+                });
+            }
+
+            function loadLastAnalysisBlock() {
+                var block = document.getElementById('lastAnalysisBlock');
+                var content = document.getElementById('lastAnalysisContent');
+                if (!block || !content) return;
+                block.style.display = 'block';
+                content.innerHTML = 'Chargement…';
+                function renderLast(data) {
+                    if (!data || !data.has_result) {
+                        content.innerHTML = '<span class="no-result">Aucune analyse récente. Uploadez une vidéo et lancez la détection pour afficher le résultat.</span>';
+                        return;
+                    }
+                    var shelfForDisplay = data.shelf_state || '';
+                    var totalDetLast = data.total_detections != null ? parseInt(data.total_detections, 10) : 0;
+                    if ((!shelfForDisplay || String(shelfForDisplay).toUpperCase() === 'UNKNOWN') && totalDetLast >= 6) shelfForDisplay = 'FULL';
+                    var ray = rayonLabel(shelfForDisplay, totalDetLast);
+                    var html = '<p style="font-size:0.875rem;color:var(--neutral-700);">' + (data.store_name || 'Dernier magasin') + ' — ' + (data.total_detections || 0) + ' détections, ' + (data.defects_count || 0) + ' défauts. Rayon : <span class="stock-badge ' + stockClass(shelfForDisplay) + '">' + ray + '</span></p>';
+                    var videoUrl = data.visual_evidence_url || (API_BASE + (data.visual_evidence_path || '/analysis-output/video'));
+                    if (data.visual_evidence_url || data.has_video) {
+                        html += '<a href="' + videoUrl + '" target="_blank" class="btn-video"><span class="material-symbols-outlined" style="font-size:1.1rem;">photo_camera</span> Revoir la vidéo annotée</a>';
+                    }
+                    content.innerHTML = html;
+                    restoreOutputPanelFromLastAnalysis(data);
+                }
+                fetch(BFF_BASE + '/api/bff/last-analysis')
+                    .then(function(r) { return r.ok ? r.json() : null; })
+                    .then(function(data) {
+                        if (data && data.has_result) {
+                            renderLast(data);
+                            return;
+                        }
+                        return fetch(API_BASE + '/last-analysis').then(function(r) { return r.ok ? r.json() : null; });
+                    })
+                    .then(function(data) {
+                        if (data && data.has_result) renderLast(data);
+                        else if (!content.innerHTML.match(/Dernier magasin|détections/)) renderLast(null);
+                    })
+                    .catch(function() {
+                        content.innerHTML = '<span class="no-result">Aucune analyse récente. Lancez une détection pour afficher le résultat ici.</span>';
+                    });
+            }
+
+            function showMessage(text, type) {
+                messageEl.textContent = text;
+                messageEl.className = 'message ' + (type || 'info');
+                messageEl.style.display = 'block';
+            }
+            function hideMessage() {
+                messageEl.style.display = 'none';
+            }
+
+            var outputVideoWrap = document.getElementById('outputVideoWrap');
+            var outputVideoEl = document.getElementById('outputVideo');
+            var outputVideoPlaceholder = document.getElementById('outputVideoPlaceholder');
+
+            function setOutputState(status, label, detail, summaryData) {
+                outputState.className = 'output-state ' + (status || '');
+                var icon = 'hourglass_empty';
+                if (status === 'progress') icon = 'sync';
+                if (status === 'success') icon = 'check_circle';
+                if (status === 'error') icon = 'error';
+                outputState.innerHTML = '<span class="material-symbols-outlined state-icon">' + icon + '</span><div>' + (label || '') + '</div>' + (detail ? '<div class="output-detail">' + detail + '</div>' : '');
+                var existing = outputPanelBody.querySelector('.summary-block');
+                if (existing) existing.remove();
+                if (outputVideoWrap) outputVideoWrap.classList.add('hidden');
+                if (outputVideoPlaceholder) outputVideoPlaceholder.classList.remove('hidden');
+                if (outputVideoEl) outputVideoEl.removeAttribute('src');
+                if (status === 'success' && summaryData) {
+                    var videoUrl = summaryData.visual_evidence_url || summaryData.has_video && (API_BASE + '/analysis-output/video');
+                    if (videoUrl && outputVideoWrap && outputVideoEl) {
+                        var fullUrl = videoUrl.startsWith('http') ? videoUrl : (API_BASE + (videoUrl.startsWith('/') ? videoUrl : '/' + videoUrl));
+                        fullUrl += (fullUrl.indexOf('?') === -1 ? '?' : '&') + 't=' + (summaryData._ts || Date.now());
+                        outputVideoEl.src = '';
+                        outputVideoEl.src = fullUrl;
+                        outputVideoEl.load();
+                        outputVideoWrap.style.display = '';
+                        outputVideoWrap.classList.remove('hidden');
+                        if (outputVideoPlaceholder) outputVideoPlaceholder.classList.add('hidden');
+                    } else if (outputVideoPlaceholder) {
+                        outputVideoPlaceholder.classList.remove('hidden');
+                    }
+                    renderAnalysisSummary(summaryData);
+                }
+            }
+
+            function stockClass(s) {
+                if (!s) return 'unknown';
+                s = (s + '').toUpperCase();
+                if (s === 'FULL') return 'full';
+                if (s === 'LOW') return 'low';
+                if (s === 'EMPTY') return 'empty';
+                if (s === 'PARTIAL') return 'low';
+                return 'unknown';
+            }
+            function rayonLabel(s, totalDetections) {
+                if (!s) s = '';
+                s = (s + '').toUpperCase();
+                if (s === 'FULL') return 'Déjà rempli';
+                if (s === 'PARTIAL') return 'Partiel';
+                if (s === 'LOW' || s === 'EMPTY') return 'À remplir';
+                // Si état inconnu mais dernier frame bien rempli (nombreuses détections), afficher "Déjà rempli"
+                if ((!s || s === 'UNKNOWN') && totalDetections >= 6) return 'Déjà rempli';
+                return 'À remplir';
+            }
+
+            function renderAnalysisSummary(data) {
+                var wrap = document.createElement('div');
+                wrap.className = 'summary-block';
+                var html = '';
+                if (data.visual_evidence_url || data.has_video) {
+                    var videoUrl = (data.visual_evidence_url && data.visual_evidence_url.startsWith('http') ? data.visual_evidence_url : API_BASE + (data.visual_evidence_url || '/analysis-output/video'));
+                    videoUrl += (videoUrl.indexOf('?') === -1 ? '?' : '&') + 't=' + (data._ts || Date.now());
+                    html += '<h4 style="margin-top:1rem;"><span class="material-symbols-outlined" style="font-size:1rem;">link</span> Lien vidéo de sortie</h4>';
+                    html += '<a href="' + videoUrl + '" target="_blank" class="btn-video" style="margin-top:0.25rem;"><span class="material-symbols-outlined" style="font-size:1.1rem;">open_in_new</span> Ouvrir la vidéo annotée dans un nouvel onglet</a>';
+                }
+                var stock = data.stock_level || data.shelf_state;
+                var totalDet = data.total_detections != null ? parseInt(data.total_detections, 10) : 0;
+                if ((!stock || String(stock).toUpperCase() === 'UNKNOWN') && totalDet >= 6) stock = 'FULL';
+                html += '<h4 style="margin-top:1rem;"><span class="material-symbols-outlined" style="font-size:1rem;">inventory_2</span> Rayon</h4>';
+                html += '<p><span class="stock-badge ' + stockClass(stock) + '">' + rayonLabel(stock, totalDet) + '</span></p>';
+                if (data.alerts && data.alerts.length) {
+                    html += '<h4 style="margin-top:1rem;"><span class="material-symbols-outlined" style="font-size:1rem;">warning</span> Alertes</h4><ul>';
+                    data.alerts.forEach(function(a) { html += '<li>' + a + '</li>'; });
+                    html += '</ul>';
+                }
+                if (data.recommendations && data.recommendations.length) {
+                    html += '<h4 style="margin-top:1rem;"><span class="material-symbols-outlined" style="font-size:1rem;">recommendation</span> Recommandations</h4>';
+                    html += '<p style="font-size:0.75rem;color:var(--neutral-500);margin-top:0.25rem;">Actions recommandées</p><ul>';
+                    data.recommendations.forEach(function(r) { html += '<li>' + r + '</li>'; });
+                    html += '</ul>';
+                }
+                wrap.innerHTML = html;
+                outputPanelBody.appendChild(wrap);
+            }
+
+            var videoPlaceholder = document.getElementById('videoPlaceholder');
+            function setFile(file) {
+                if (videoObjectUrl) {
+                    URL.revokeObjectURL(videoObjectUrl);
+                    videoObjectUrl = null;
+                }
+                selectedFile = file;
+                if (file) {
+                    fileDisplay.textContent = file.name + ' (' + (file.size / 1024 / 1024).toFixed(2) + ' MB)';
+                    fileDisplay.style.display = 'block';
+                    btnSubmit.disabled = false;
+                    if (videoPlaceholder) videoPlaceholder.classList.add('hidden');
+                    inputVideo.classList.remove('hidden');
+                    videoObjectUrl = URL.createObjectURL(file);
+                    inputVideo.src = videoObjectUrl;
+                    inputVideo.load();
+                    inputVideo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setOutputState('', 'En attente', 'Cliquez sur « Lancer la détection IA (qualité & rayon) » pour lancer l\'analyse.');
+                } else {
+                    fileDisplay.textContent = '';
+                    fileDisplay.style.display = 'none';
+                    btnSubmit.disabled = true;
+                    if (videoPlaceholder) videoPlaceholder.classList.remove('hidden');
+                    inputVideo.classList.add('hidden');
+                    inputVideo.src = '';
+                    setOutputState('', 'En attente', 'Sélectionnez une vidéo et cliquez sur « Lancer la détection IA ».');
+                }
+            }
+
+            zone.addEventListener('click', function(e) {
+                if (e.target !== btnBrowse) fileInput.click();
+            });
+            btnBrowse.addEventListener('click', function(e) {
+                e.stopPropagation();
+                fileInput.click();
+            });
+            fileInput.addEventListener('change', function() {
+                var f = this.files && this.files[0];
+                if (!f) return;
+                if (f.size > MAX_SIZE_MB * 1024 * 1024) {
+                    showMessage('Fichier trop volumineux (max ' + MAX_SIZE_MB + ' MB).', 'error');
+                    return;
+                }
+                setFile(f);
+                hideMessage();
+            });
+
+            zone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                zone.classList.add('drag-over');
+            });
+            zone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                zone.classList.remove('drag-over');
+            });
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                zone.classList.remove('drag-over');
+                var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (!f || !f.type.match(/video\//)) {
+                    showMessage('Veuillez déposer un fichier vidéo (MP4, AVI, MOV).', 'error');
+                    return;
+                }
+                if (f.size > MAX_SIZE_MB * 1024 * 1024) {
+                    showMessage('Fichier trop volumineux (max ' + MAX_SIZE_MB + ' MB).', 'error');
+                    return;
+                }
+                setFile(f);
+                hideMessage();
+            });
+
+            btnSubmit.addEventListener('click', function() {
+                if (!selectedFile) return;
+                var storeEl = document.getElementById('storeId');
+                var regionEl = document.getElementById('regionId');
+                var supplierEl = document.getElementById('supplierId');
+                var storeId = storeEl.value;
+                var regionId = regionEl.value;
+                var supplierId = supplierEl.value;
+                if (!storeId || !regionId || !supplierId) {
+                    showMessage('Veuillez sélectionner Magasin, Région et Fournisseur.', 'error');
+                    return;
+                }
+                var storeName = (storeEl.options[storeEl.selectedIndex] && storeEl.options[storeEl.selectedIndex].text) ? storeEl.options[storeEl.selectedIndex].text.trim() : storeId;
+                var regionName = (regionEl.options[regionEl.selectedIndex] && regionEl.options[regionEl.selectedIndex].text) ? regionEl.options[regionEl.selectedIndex].text.trim() : regionId;
+                var supplierName = (supplierEl.options[supplierEl.selectedIndex] && supplierEl.options[supplierEl.selectedIndex].text) ? supplierEl.options[supplierEl.selectedIndex].text.trim() : supplierId;
+                var form = new FormData();
+                form.append('file', selectedFile);
+                form.append('store_id', storeId);
+                form.append('store_name', storeName);
+                form.append('region_id', regionId);
+                form.append('region_name', regionName);
+                form.append('supplier_id', supplierId);
+                form.append('supplier_name', supplierName);
+                var sectionId = document.getElementById('sectionId');
+                if (sectionId && sectionId.value) form.append('section_id', sectionId.value);
+                btnSubmit.disabled = true;
+                showMessage('Envoi et analyse en cours (qualité + rayon)…', 'info');
+                setOutputState('progress', 'Envoi et analyse en cours…', 'Analyse qualité et état du rayon. Les résultats mettront à jour le tableau de bord et les alertes.');
+                startProcessStepsAnimation();
+                fetch(API_BASE + '/upload-video', {
+                    method: 'POST',
+                    body: form
+                })
+                .then(function(r) {
+                    if (!r.ok) throw new Error(r.statusText || 'Erreur serveur');
+                    return r.json();
+                })
+                .then(function(data) {
+                    setProcessStepsAllDone();
+                    if (data.success) {
+                        outputPanelJustUpdatedFromPost = true;
+                        showMessage('Analyse terminée. Les données mettent à jour la carte, les KPIs et les alertes.', 'success');
+                        var det = (data.total_detections != null ? data.total_detections + ' détections' : '') + (data.defects_count != null ? ', ' + data.defects_count + ' défauts' : '') + '.';
+                        data._ts = Date.now();
+                        setOutputState('success', 'Analyse terminée', det || (data.detail || ''), data);
+                        showLiaisonLinks(storeId, regionId);
+                        setTimeout(function() {
+                            loadLastAnalysisBlock();
+                            setTimeout(function() { outputPanelJustUpdatedFromPost = false; }, 500);
+                        }, 1500);
+                    } else {
+                        showMessage(data.detail || data.error || 'Erreur inconnue', 'error');
+                        setOutputState('error', 'Échec de l\'analyse', (data.detail || data.error || '') + '');
+                        document.getElementById('liaisonBlock').classList.remove('visible');
+                    }
+                })
+                .catch(function(err) {
+                    setProcessStepsAllDone();
+                    var msg = err.message || 'Impossible de joindre le serveur.';
+                    var hint = ' Demarrez le serveur : double-cliquez sur start_backend.bat a la racine du projet, attendez les fenetres BFF et API Upload, puis cliquez sur Reessayer.';
+                    showMessage('Erreur : ' + msg + hint, 'error');
+                    setOutputState('error', 'Erreur', msg + ' — Demarrez start_backend.bat puis Reessayer.');
+                })
+                .finally(function() {
+                    btnSubmit.disabled = false;
+                });
+            });
+
+            checkBackendStatus();
+            loadReferenceData();
+            loadLastAnalysisBlock();
+            // Rafraîchissement du bloc « Dernière analyse »
+            setInterval(loadLastAnalysisBlock, 45000);
+        })();
+    </script>
+</body>
+</html>

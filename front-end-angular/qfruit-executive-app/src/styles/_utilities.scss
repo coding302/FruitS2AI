@@ -1,0 +1,244 @@
+/**
+ * Utility Classes
+ * Common single-purpose classes for rapid development
+ * Usage: Add classes directly to HTML elements
+ */
+
+@import './variables';
+
+// ============================================================================
+// FLEXBOX UTILITIES
+// ============================================================================
+
+/* Flex display */
+.d-flex { display: flex; }
+.d-inline-flex { display: inline-flex; }
+
+/* Flex direction */
+.flex-row { flex-direction: row; }
+.flex-column { flex-direction: column; }
+
+/* Align items */
+.align-start { align-items: flex-start; }
+.align-center { align-items: center; }
+.align-end { align-items: flex-end; }
+
+/* Justify content */
+.justify-start { justify-content: flex-start; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.justify-between { justify-content: space-between; }
+
+/* Flex wrap */
+.flex-wrap { flex-wrap: wrap; }
+
+/* Gap utilities */
+.gap-xs { gap: $spacing-xs; }
+.gap-sm { gap: $spacing-sm; }
+.gap-md { gap: $spacing-md; }
+.gap-lg { gap: $spacing-lg; }
+.gap-xl { gap: $spacing-xl; }
+.gap-2xl { gap: $spacing-2xl; }
+
+// ============================================================================
+// SPACING UTILITIES (Margin & Padding)
+// ============================================================================
+
+/* Padding - All sides */
+.p-0 { padding: 0; }
+.p-xs { padding: $spacing-xs; }
+.p-sm { padding: $spacing-sm; }
+.p-md { padding: $spacing-md; }
+.p-lg { padding: $spacing-lg; }
+.p-xl { padding: $spacing-xl; }
+.p-2xl { padding: $spacing-2xl; }
+.p-3xl { padding: $spacing-3xl; }
+
+/* Padding - Horizontal */
+.px-sm { padding-left: $spacing-sm; padding-right: $spacing-sm; }
+.px-md { padding-left: $spacing-md; padding-right: $spacing-md; }
+.px-lg { padding-left: $spacing-lg; padding-right: $spacing-lg; }
+.px-xl { padding-left: $spacing-xl; padding-right: $spacing-xl; }
+.px-2xl { padding-left: $spacing-2xl; padding-right: $spacing-2xl; }
+
+/* Padding - Vertical */
+.py-sm { padding-top: $spacing-sm; padding-bottom: $spacing-sm; }
+.py-md { padding-top: $spacing-md; padding-bottom: $spacing-md; }
+.py-lg { padding-top: $spacing-lg; padding-bottom: $spacing-lg; }
+.py-xl { padding-top: $spacing-xl; padding-bottom: $spacing-xl; }
+.py-2xl { padding-top: $spacing-2xl; padding-bottom: $spacing-2xl; }
+
+/* Margin - All sides */
+.m-0 { margin: 0; }
+.m-auto { margin: auto; }
+.m-xs { margin: $spacing-xs; }
+.m-sm { margin: $spacing-sm; }
+.m-md { margin: $spacing-md; }
+.m-lg { margin: $spacing-lg; }
+.m-xl { margin: $spacing-xl; }
+.m-2xl { margin: $spacing-2xl; }
+
+/* Margin - Top */
+.mt-0 { margin-top: 0; }
+.mt-sm { margin-top: $spacing-sm; }
+.mt-md { margin-top: $spacing-md; }
+.mt-lg { margin-top: $spacing-lg; }
+.mt-xl { margin-top: $spacing-xl; }
+.mt-2xl { margin-top: $spacing-2xl; }
+
+/* Margin - Bottom */
+.mb-0 { margin-bottom: 0; }
+.mb-sm { margin-bottom: $spacing-sm; }
+.mb-md { margin-bottom: $spacing-md; }
+.mb-lg { margin-bottom: $spacing-lg; }
+.mb-xl { margin-bottom: $spacing-xl; }
+.mb-2xl { margin-bottom: $spacing-2xl; }
+
+// ============================================================================
+// TEXT UTILITIES
+// ============================================================================
+
+/* Font sizes */
+.text-xs { font-size: $text-xs; }
+.text-sm { font-size: $text-sm; }
+.text-base { font-size: $text-base; }
+.text-lg { font-size: $text-lg; }
+.text-xl { font-size: $text-xl; }
+.text-2xl { font-size: $text-2xl; }
+
+/* Font weights */
+.font-normal { font-weight: $font-normal; }
+.font-medium { font-weight: $font-medium; }
+.font-semibold { font-weight: $font-semibold; }
+.font-bold { font-weight: $font-bold; }
+
+/* Text colors */
+.text-primary { color: $text-primary; }
+.text-secondary { color: $text-secondary; }
+.text-tertiary { color: $text-tertiary; }
+.text-white { color: white; }
+
+/* Text alignment */
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+
+/* Text transform */
+.uppercase { text-transform: uppercase; }
+.lowercase { text-transform: lowercase; }
+.capitalize { text-transform: capitalize; }
+
+/* Text overflow */
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// ============================================================================
+// STATUS COLOR UTILITIES
+// ============================================================================
+
+/* Status classes (from prototypes) */
+.status-critical {
+  color: $status-critical;
+  &.bg { background-color: rgba($status-critical, 0.1); }
+}
+
+.status-warning {
+  color: $status-warning;
+  &.bg { background-color: rgba($status-warning, 0.1); }
+}
+
+.status-good {
+  color: $status-good;
+  &.bg { background-color: rgba($status-good, 0.1); }
+}
+
+.status-excellent {
+  color: $status-excellent;
+  &.bg { background-color: rgba($status-excellent, 0.1); }
+}
+
+// ============================================================================
+// BORDER UTILITIES
+// ============================================================================
+
+/* Border radius */
+.rounded-sm { border-radius: $radius-sm; }
+.rounded-md { border-radius: $radius-md; }
+.rounded-lg { border-radius: $radius-lg; }
+.rounded-xl { border-radius: $radius-xl; }
+.rounded-full { border-radius: $radius-full; }
+
+/* Borders */
+.border { border: 1px solid $border-color; }
+.border-0 { border: none; }
+
+// ============================================================================
+// SHADOW UTILITIES
+// ============================================================================
+
+.shadow-none { box-shadow: none; }
+.shadow-sm { box-shadow: $shadow-sm; }
+.shadow-md { box-shadow: $shadow-md; }
+.shadow-lg { box-shadow: $shadow-lg; }
+.shadow-xl { box-shadow: $shadow-xl; }
+
+// ============================================================================
+// DISPLAY UTILITIES
+// ============================================================================
+
+.d-block { display: block; }
+.d-inline { display: inline; }
+.d-inline-block { display: inline-block; }
+.d-none { display: none; }
+
+// ============================================================================
+// POSITION UTILITIES
+// ============================================================================
+
+.position-relative { position: relative; }
+.position-absolute { position: absolute; }
+.position-fixed { position: fixed; }
+.position-sticky { position: sticky; }
+
+// ============================================================================
+// CURSOR UTILITIES
+// ============================================================================
+
+.cursor-pointer { cursor: pointer; }
+.cursor-default { cursor: default; }
+.cursor-not-allowed { cursor: not-allowed; }
+
+// ============================================================================
+// OVERFLOW UTILITIES
+// ============================================================================
+
+.overflow-hidden { overflow: hidden; }
+.overflow-auto { overflow: auto; }
+.overflow-scroll { overflow: scroll; }
+
+// ============================================================================
+// WIDTH/HEIGHT UTILITIES
+// ============================================================================
+
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+.w-auto { width: auto; }
+.h-auto { height: auto; }
+
+// ============================================================================
+// VISIBILITY UTILITIES
+// ============================================================================
+
+.invisible { visibility: hidden; }
+.visible { visibility: visible; }
+
+// ============================================================================
+// TRANSITION UTILITIES
+// ============================================================================
+
+.transition-fast { transition: all $transition-fast; }
+.transition-base { transition: all $transition-base; }
+.transition-slow { transition: all $transition-slow; }

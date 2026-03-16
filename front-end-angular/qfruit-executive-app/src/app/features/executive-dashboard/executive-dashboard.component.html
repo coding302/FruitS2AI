@@ -1,0 +1,204 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="1" [doneSteps]="[]"></app-workflow-bar>
+
+<!-- Page Content -->
+<div class="page-content">
+  <!-- Critical Alert Banner -->
+  <div class="alert-banner" *ngIf="executiveService.criticalStoreCount() > 0">
+    <div class="alert-content">
+      <span class="material-symbols-outlined">warning</span>
+      <div>
+        <h3 data-i18n="alert.title">
+          {{ executiveService.criticalStoreCount() }} 
+          {{ executiveService.criticalStoreCount() === 1 ? 'Problème Critique Nécessite' : 'Problèmes Critiques Nécessitent' }} 
+          une Attention Immédiate
+        </h3>
+        <p data-i18n="alert.description">Consultez les détails ci-dessous pour les magasins nécessitant une action urgente</p>
+      </div>
+    </div>
+    <div class="alert-actions">
+      <a routerLink="/alerts" class="btn-alert-primary" data-i18n="alert.button">🚨 Voir les Problèmes</a>
+      <a routerLink="/alerts" class="btn-alert" data-i18n="alert.dismiss">Ignorer</a>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="executiveService.loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des données...</p>
+  </div>
+
+  <!-- KPI Summary -->
+  <div class="kpi-grid" *ngIf="executiveService.kpis() as kpis">
+    <a routerLink="/quality-breakdown" class="kpi-card" [ngClass]="getQualityCardClass(kpis.overallQuality?.value)">
+      <div class="kpi-header">
+        <div class="kpi-label" data-i18n="kpi.overall">Qualité Globale</div>
+        <span class="material-symbols-outlined kpi-icon">eco</span>
+      </div>
+      <div class="kpi-value">{{ kpis.overallQuality?.value || 0 }}%</div>
+      <div class="kpi-trend" [ngClass]="getTrendClass(kpis.overallQuality?.trend)">
+        <span>{{ getTrendIcon(kpis.overallQuality?.trend) }}</span>
+        <span>{{ getTrendText(kpis.overallQuality?.trendValue, 'par rapport à la semaine dernière') }}</span>
+      </div>
+      <div class="kpi-link-hint">
+        <span>Qualité par magasin</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </div>
+    </a>
+
+    <a routerLink="/alerts" class="kpi-card error">
+      <div class="kpi-header">
+        <div class="kpi-label" data-i18n="kpi.stores">Magasins Nécessitant Attention</div>
+        <span class="material-symbols-outlined kpi-icon">store</span>
+      </div>
+      <div class="kpi-value">{{ kpis.storesRequiringAttention?.count || 0 }} / {{ kpis.storesRequiringAttention?.total || executiveService.totalStoreCount() }}</div>
+      <div class="kpi-trend down">
+        <span>↘</span>
+        <span>{{ kpis.storesRequiringAttention?.description || 'Problèmes critiques détectés' }}</span>
+      </div>
+      <div class="kpi-link-hint">
+        <span>Voir alertes critiques</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </div>
+    </a>
+
+    <a routerLink="/stock-breakdown" class="kpi-card success">
+      <div class="kpi-header">
+        <div class="kpi-label" data-i18n="kpi.stock">Disponibilité Stock</div>
+        <span class="material-symbols-outlined kpi-icon">inventory_2</span>
+      </div>
+      <div class="kpi-value">{{ kpis.stockAvailability?.percentage || 0 }}%</div>
+      <div class="kpi-trend" [ngClass]="getTrendClass(kpis.stockAvailability?.trend)">
+        <span>{{ getTrendIcon(kpis.stockAvailability?.trend) }}</span>
+        <span>{{ kpis.stockAvailability?.trend === 'up' ? 'Au-dessus du seuil cible' : 'En dessous du seuil cible' }}</span>
+      </div>
+      <div class="kpi-link-hint">
+        <span>Stock par magasin</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </div>
+    </a>
+
+    <a routerLink="/quality-breakdown" class="kpi-card error">
+      <div class="kpi-header">
+        <div class="kpi-label" data-i18n="kpi.spoilage">Taux de Pourriture</div>
+        <span class="material-symbols-outlined kpi-icon">dangerous</span>
+      </div>
+      <div class="kpi-value">{{ kpis.spoilageRate?.percentage || 0 }}%</div>
+      <div class="kpi-trend" [ngClass]="getTrendClass(kpis.spoilageRate?.trend)">
+        <span>{{ getTrendIcon(kpis.spoilageRate?.trend) }}</span>
+        <span>{{ getTrendText(kpis.spoilageRate?.trendValue, 'n\u00e9cessite action') }}</span>
+      </div>
+      <div class="kpi-link-hint">
+        <span>Qualité par magasin</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- Interactive Map Section -->
+  <div class="map-section">
+    <div class="section-header">
+      <div>
+        <div class="section-title" data-i18n="map.title">Emplacements & Performance des Magasins</div>
+        <div class="section-subtitle" data-i18n="map.subtitle">Cliquez sur les marqueurs pour voir les informations détaillées</div>
+      </div>
+    </div>
+    <!-- Map will be initialized here via Leaflet -->
+    <div id="map" class="map-container"></div>
+    <div class="map-legend">
+      <div class="legend-item">
+        <div class="legend-color excellent"></div>
+        <span class="legend-label" data-i18n="legend.excellent">Excellent (>90%)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color good"></div>
+        <span class="legend-label" data-i18n="legend.good">Bon (80-90%)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color attention"></div>
+        <span class="legend-label" data-i18n="legend.attention">Attention (70-80%)</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color critical"></div>
+        <span class="legend-label" data-i18n="legend.critical">Critique (<70%)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Status Cards Section -->
+  <div class="stores-section">
+    <div class="section-header">
+      <div>
+        <div class="section-title" data-i18n="stores.title">Résumé Statut Magasins</div>
+        <div class="section-subtitle" data-i18n="stores.subtitle">Magasins critiques et nécessitant attention affichés en premier</div>
+      </div>
+    </div>
+
+    <div class="stores-grid">
+      <!-- Store Cards (Dynamic Rendering) -->
+      <div 
+        *ngFor="let store of executiveService.storeDetails()"
+        class="store-card" 
+        [ngClass]="getStatusClass(store.status)"
+        [routerLink]="getStoreRoute(store)">>
+        
+        <div class="store-header">
+          <div class="store-location">
+            <span class="material-symbols-outlined">location_on</span>
+            {{ store.name }}
+          </div>
+          <div class="store-manager">
+            <span data-i18n="store.manager">Directrice/Directeur Magasin</span>: {{ store.manager?.name || 'N/A' }} 
+            <span class="manager-code">{{ store.manager?.code || '' }}</span>
+          </div>
+        </div>
+
+        <div class="store-body">
+          <!-- Issue Section -->
+          <div class="issue-section" *ngIf="store.section">
+            <div class="issue-header">
+              <div class="issue-title">
+                <span class="section-emoji">{{ store.section.icon || '🍎' }}</span>
+                <span>{{ store.section.name }}</span>
+              </div>
+              <span class="issue-badge" [ngClass]="getStatusClass(store.status)">
+                {{ store.status === 'critical' ? 'Critique' : (store.status === 'warning' ? 'Attention' : 'Excellent') }}
+              </span>
+            </div>
+
+            <!-- Metrics -->
+            <div class="issue-metrics" *ngIf="store.metrics?.length">
+              <div *ngFor="let metric of store.metrics" class="metric-item">
+                <span class="material-symbols-outlined metric-icon">{{ metric.icon }}</span>
+                <span><span class="metric-label">{{ metric.label }}</span>: 
+                  <span class="metric-value" [ngClass]="getStatusClass(store.status)">{{ metric.value }}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="issue-description" *ngIf="store.description">{{ store.description }}</div>
+
+            <!-- Timeline -->
+            <div class="issue-timeline" *ngIf="store.timeline">
+              <span class="material-symbols-outlined">schedule</span>
+              <span>{{ store.timeline }}</span>
+            </div>
+          </div>
+
+          <!-- Action Required -->
+          <div class="action-needed" *ngIf="store.actionRequired">
+            <span class="material-symbols-outlined">priority_high</span>
+            <span class="action-text">{{ store.actionRequired }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="executiveService.storeDetails().length === 0 && !executiveService.loading()" class="empty-state">
+        <span class="material-symbols-outlined">store</span>
+        <p>Aucun magasin à afficher</p>
+      </div>
+    </div>
+  </div>
+</div>

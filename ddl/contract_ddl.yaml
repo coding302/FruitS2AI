@@ -1,0 +1,111 @@
+# DDL model: BFF contract (executive-bff-api.yaml) → MongoDB + Azure AI Search
+# Source of truth: api-contracts/executive-bff-api.yaml
+# When the contract changes, run: python scripts/sync_ddl_from_bff_contract.py
+# This ensures MongoDB collections/indexes (and optional AI Search fields) stay in sync.
+
+contract:
+  path: api-contracts/executive-bff-api.yaml
+  version_key: info.version  # 3.0.0
+
+# Schema name (OpenAPI components.schemas) → MongoDB collection
+# Indexes: list of [field_name, direction] where direction is 1 (asc) or -1 (desc)
+# Fields use camelCase to match BFF contract and OPENAPI_CONTRACT_SCHEMAS.md
+collections:
+  detections:
+    schema_ref: QualityDetection / pipeline
+    indexes:
+      - [store_id, 1]
+      - [storeId, 1]
+      - [timestamp, -1]
+      - [fruit_type, 1]
+      - [quality_score, 1]
+  quality_assessments:
+    schema_ref: quality over time
+    indexes:
+      - [store_id, 1]
+      - [storeId, 1]
+      - [timestamp, -1]
+      - [quality_score, 1]
+      - [spoilage_rate, 1]
+  alerts:
+    schema_ref: CriticalAlert
+    indexes:
+      - [storeId, 1]
+      - [store_id, 1]
+      - [severity, 1]
+      - [detectedAt, -1]
+      - [status, 1]
+  stores:
+    schema_ref: StoreOverview
+    indexes:
+      - [storeId, 1]
+      - [store_id, 1]
+      - [regionId, 1]
+      - [region_id, 1]
+      - [status, 1]
+  regions:
+    schema_ref: reference
+    indexes:
+      - [region_id, 1]
+  managers:
+    schema_ref: ManagerRef / reference
+    indexes:
+      - [manager_id, 1]
+      - [store_id, 1]
+  suppliers:
+    schema_ref: reference
+    indexes:
+      - [supplier_id, 1]
+      - [name, 1]
+  videos:
+    schema_ref: video metadata
+    indexes:
+      - [video_id, 1]
+      - [store_id, 1]
+      - [timestamp, -1]
+  recommendations:
+    schema_ref: ActionRecommendation
+    indexes:
+      - [store_id, 1]
+      - [timestamp, -1]
+      - [priority, 1]
+  audit_logs:
+    schema_ref: audit
+    indexes:
+      - [timestamp, -1]
+      - [user_id, 1]
+      - [action, 1]
+  kpis:
+    schema_ref: ExecutiveKPIs
+    indexes:
+      - [viewId, 1]
+  store_drill_down:
+    schema_ref: StockAnalysis
+    indexes:
+      - [storeId, 1]
+  quality_drill_down:
+    schema_ref: SpoilageTrends / QualityDetection
+    indexes:
+      - [storeId, 1]
+  view_cache:
+    schema_ref: screen cache
+    indexes:
+      - [viewId, 1]
+      - [operationId, 1]
+  # System collections (do not drop)
+  _sync_metadata:
+    schema_ref: ingestion checkpoints
+    indexes:
+      - [source, 1]
+      - [lastRunAt, -1]
+      - [runId, 1]
+  _ddl_metadata:
+    schema_ref: applied contract version
+    indexes:
+      - [key, 1]
+
+# Optional: Azure AI Search index field names derived from BFF (for reference; index schema in fruit/search_indexer.py)
+aisearch_index:
+  name: fruits-quality
+  key_field: id
+  # When adding new BFF fields that should be searchable, add here and run sync (search_indexer.py)

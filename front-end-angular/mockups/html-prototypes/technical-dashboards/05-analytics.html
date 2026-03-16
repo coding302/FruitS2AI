@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Analytics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-700);
+            line-height: 1.5;
+        }
+
+        /* Layout Container */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--neutral-200);
+            padding: 1.5rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 300ms ease, width 300ms ease;
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .sidebar.collapsed .logo h1 span:not(.emoji) {
+            display: none;
+        }
+
+        .sidebar.collapsed .nav-link span:not(.material-symbols-outlined) {
+            display: none;
+        }
+
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 0.75rem;
+        }
+
+        .logo {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary-500);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 300ms ease;
+        }
+
+        .logo h1 .emoji {
+            display: inline-block;
+        }
+
+        .sidebar-toggle {
+            position: absolute;
+            top: 1.5rem;
+            right: -16px;
+            width: 32px;
+            height: 32px;
+            background: white;
+            border: 1px solid var(--neutral-200);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            transition: all 200ms ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-50);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-toggle .material-symbols-outlined {
+            font-size: 20px;
+            color: var(--neutral-600);
+            transition: transform 300ms ease;
+        }
+
+        .sidebar.collapsed .sidebar-toggle .material-symbols-outlined {
+            transform: rotate(180deg);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0.75rem;
+            color: var(--neutral-600);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 150ms ease;
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: var(--neutral-100);
+            color: var(--primary-500);
+        }
+
+        .nav-item.active {
+            background: #E6F3FF;
+            color: var(--primary-500);
+            font-weight: 600;
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            right: -0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--primary-500);
+            border-radius: 3px 0 0 3px;
+        }
+
+        .nav-text {
+            white-space: nowrap;
+            transition: opacity 300ms ease;
+        }
+
+        .sidebar.collapsed .nav-text {
+            opacity: 0;
+            width: 0;
+        }
+
+        /* Header (Topbar) */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 260px;
+            right: 0;
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 90;
+            transition: left 300ms ease;
+        }
+
+        .sidebar.collapsed ~ .main-content .topbar {
+            left: 72px;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .icon-button {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            color: var(--neutral-600);
+            transition: all 150ms ease;
+        }
+
+        .icon-button:hover {
+            background: var(--neutral-100);
+            color: var(--primary-500);
+        }
+
+        .badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: var(--error-500);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 999px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 2rem;
+            padding-bottom: 80px;
+            width: calc(100% - 260px);
+            transition: margin-left 300ms ease, width 300ms ease;
+            min-height: calc(100vh - 64px);
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 72px;
+            width: calc(100% - 72px);
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 260px;
+            right: 0;
+            height: 56px;
+            background: white;
+            border-top: 1px solid var(--neutral-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 90;
+            transition: left 300ms ease;
+            font-size: 0.875rem;
+            color: var(--neutral-600);
+        }
+
+        .sidebar.collapsed ~ .main-content .footer {
+            left: 72px;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-link {
+            color: var(--neutral-600);
+            text-decoration: none;
+            transition: color 150ms ease;
+        }
+
+        .footer-link:hover {
+            color: var(--primary-500);
+        }
+
+        .analytics-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 10px;
+            border: 2px solid var(--neutral-200);
+        }
+
+        .date-range select {
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--neutral-700);
+            cursor: pointer;
+            background: none;
+            font-family: inherit;
+        }
+
+        .date-range select:focus {
+            outline: none;
+        }
+
+        .btn-export {
+            background: var(--primary-500);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 150ms ease;
+        }
+
+        .btn-export:hover {
+            background: #0063B1;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+        }
+
+        .kpi-card.primary::before {
+            background: linear-gradient(90deg, var(--primary-500), #00A7E1);
+        }
+
+        .kpi-card.success::before {
+            background: linear-gradient(90deg, var(--success-500), #34D399);
+        }
+
+        .kpi-card.warning::before {
+            background: linear-gradient(90deg, var(--warning-500), #FCD34D);
+        }
+
+        .kpi-card.error::before {
+            background: linear-gradient(90deg, var(--error-500), #FCA5A5);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .kpi-label {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .kpi-icon.primary {
+            background: rgba(0, 120, 212, 0.1);
+            color: var(--primary-500);
+        }
+
+        .kpi-icon.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+        }
+
+        .kpi-icon.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+        }
+
+        .kpi-icon.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+        }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+            line-height: 1;
+        }
+
+        .kpi-subtitle {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            margin-bottom: 0.75rem;
+        }
+
+        .kpi-change {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .kpi-change.positive {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+        }
+
+        .kpi-change.negative {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error-500);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-card.wide {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+        }
+
+        .chart-options {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-chart-option {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid var(--neutral-300);
+            background: white;
+            color: var(--neutral-600);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .btn-chart-option.active {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+        .btn-chart-option:hover {
+            border-color: var(--primary-500);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--neutral-50);
+        }
+
+        th {
+            padding: 0.875rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--neutral-600);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--neutral-200);
+        }
+
+        td {
+            padding: 1rem 0.875rem;
+            border-bottom: 1px solid var(--neutral-200);
+            font-size: 0.875rem;
+        }
+
+        tr:hover {
+            background: var(--neutral-50);
+        }
+
+        .fruit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background: var(--neutral-100);
+            color: var(--neutral-700);
+        }
+
+        .quality-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .quality-indicator.fresh {
+            background: var(--success-500);
+        }
+
+        .quality-indicator.warning {
+            background: var(--warning-500);
+        }
+
+        .quality-indicator.rotten {
+            background: var(--error-500);
+        }
+
+        .trend-sparkline {
+            width: 80px;
+            height: 30px;
+        }
+
+        .insight-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            color: white;
+            padding: 1.75rem;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .insight-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .insight-card.warning {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        .insight-card.success {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+        }
+
+        .insight-icon {
+            font-size: 40px;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .insight-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .insight-description {
+            opacity: 0.9;
+            line-height: 1.6;
+            font-size: 0.875rem;
+        }
+
+        .insight-action {
+            margin-top: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .insight-action:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-section">
+                    <span style="font-size: 1.75rem;">🍎</span>
+                    <span class="logo-text">FruitMaster</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="01-dashboard.html" class="nav-item">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+                <a href="02-upload.html" class="nav-item">
+                    <span class="material-symbols-outlined">cloud_upload</span>
+                    <span class="nav-text">Upload Video</span>
+                </a>
+                <a href="03-processing-queue.html" class="nav-item">
+                    <span class="material-symbols-outlined">list_alt</span>
+                    <span class="nav-text">Processing Queue</span>
+                </a>
+                <a href="04-video-player.html" class="nav-item">
+                    <span class="material-symbols-outlined">smart_display</span>
+                    <span class="nav-text">Video Gallery</span>
+                </a>
+                <a href="05-analytics.html" class="nav-item active">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span class="nav-text">Analytics</span>
+                </a>
+                <a href="06-ai-search.html" class="nav-item">
+                    <span class="material-symbols-outlined">search</span>
+                    <span class="nav-text">AI Search</span>
+                </a>
+                <a href="07-alerts.html" class="nav-item">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="nav-text">Alerts</span>
+                </a>
+                <a href="08-settings.html" class="nav-item">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span class="nav-text">Settings</span>
+                </a>
+            </nav>
+            
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <div class="topbar">
+                <div class="search-bar">
+                    <span class="material-symbols-outlined">search</span>
+                    <input type="text" placeholder="Search analytics... (Ctrl+K)">
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">notifications</span>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <button class="icon-button">
+                        <span class="material-symbols-outlined">account_circle</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="analytics-container">
+                <!-- Header -->
+                <div class="header">
+            <div>
+                <h1>Analytics & Insights</h1>
+                <p style="color: var(--neutral-500); margin-top: 0.25rem;">Comprehensive quality data and trends</p>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <div class="date-range">
+                    <span class="material-symbols-outlined" style="color: var(--neutral-500);">calendar_today</span>
+                    <select>
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                        <option>Last 90 Days</option>
+                        <option>This Year</option>
+                        <option>Custom Range</option>
+                    </select>
+                </div>
+                <button class="btn-export">
+                    <span class="material-symbols-outlined">download</span>
+                    Export Report
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card primary">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-label">Total Analyzed</div>
+                    </div>
+                    <div class="kpi-icon primary">
+                        <span class="material-symbols-outlined">inventory_2</span>
+                    </div>
+                </div>
+                <div class="kpi-value">18,547</div>
+                <div class="kpi-subtitle">Fruit units this week</div>
+                <div class="kpi-change positive">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">trending_up</span>
+                    +12.5% vs last week
+                </div>
+            </div>
+
+            <div class="kpi-card success">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-label">Freshness Yield</div>
+                    </div>
+                    <div class="kpi-icon success">
+                        <span class="material-symbols-outlined">eco</span>
+                    </div>
+                </div>
+                <div class="kpi-value">87.3%</div>
+                <div class="kpi-subtitle">Fresh quality rating</div>
+                <div class="kpi-change positive">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span>
+                    +2.1% improvement
+                </div>
+            </div>
+
+            <div class="kpi-card warning">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-label">Quality Alerts</div>
+                    </div>
+                    <div class="kpi-icon warning">
+                        <span class="material-symbols-outlined">warning</span>
+                    </div>
+                </div>
+                <div class="kpi-value">247</div>
+                <div class="kpi-subtitle">Issues detected</div>
+                <div class="kpi-change negative">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">trending_down</span>
+                    -8.3% vs last week
+                </div>
+            </div>
+
+            <div class="kpi-card error">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-label">Critical Defects</div>
+                    </div>
+                    <div class="kpi-icon error">
+                        <span class="material-symbols-outlined">dangerous</span>
+                    </div>
+                </div>
+                <div class="kpi-value">42</div>
+                <div class="kpi-subtitle">Requiring immediate action</div>
+                <div class="kpi-change negative">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_downward</span>
+                    +15.4% increase
+                </div>
+            </div>
+
+            <div class="kpi-card primary">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-label">AI Confidence</div>
+                    </div>
+                    <div class="kpi-icon primary">
+                        <span class="material-symbols-outlined">psychology</span>
+                    </div>
+                </div>
+                <div class="kpi-value">94.8%</div>
+                <div class="kpi-subtitle">Average detection accuracy</div>
+                <div class="kpi-change positive">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">check_circle</span>
+                    Excellent
+                </div>
+            </div>
+
+            <div class="kpi-card success">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-label">Processing Time</div>
+                    </div>
+                    <div class="kpi-icon success">
+                        <span class="material-symbols-outlined">timer</span>
+                    </div>
+                </div>
+                <div class="kpi-value">4.2m</div>
+                <div class="kpi-subtitle">Average per video</div>
+                <div class="kpi-change positive">
+                    <span class="material-symbols-outlined" style="font-size: 16px;">trending_up</span>
+                    -23% faster
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insights -->
+        <div class="insight-cards">
+            <div class="insight-card warning">
+                <span class="material-symbols-outlined insight-icon">lightbulb</span>
+                <div class="insight-title">⚠️ Banana Quality Declining</div>
+                <div class="insight-description">
+                    AI detected a 15% drop in banana freshness over the past 3 days. Temperature fluctuations in Warehouse A may be the cause.
+                </div>
+                <div class="insight-action">
+                    <span>View Detailed Analysis</span>
+                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+                </div>
+            </div>
+
+            <div class="insight-card success">
+                <span class="material-symbols-outlined insight-icon">trending_up</span>
+                <div class="insight-title">✅ Apple Quality Improved</div>
+                <div class="insight-description">
+                    Store #1's new refrigeration system has improved apple freshness by 18% compared to last week. Great job!
+                </div>
+                <div class="insight-action">
+                    <span>View Success Report</span>
+                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+                </div>
+            </div>
+
+            <div class="insight-card" style="background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 100%);">
+                <span class="material-symbols-outlined insight-icon">auto_awesome</span>
+                <div class="insight-title">🤖 AI Recommendation</div>
+                <div class="insight-description">
+                    Consider increasing sampling frequency during peak hours (10 AM - 2 PM) to catch quality issues earlier.
+                </div>
+                <div class="insight-action">
+                    <span>Apply Recommendation</span>
+                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <!-- Quality Trend Chart -->
+            <div class="chart-card wide">
+                <div class="chart-header">
+                    <div class="chart-title">Quality Trend Over Time</div>
+                    <div class="chart-options">
+                        <button class="btn-chart-option active">7 Days</button>
+                        <button class="btn-chart-option">30 Days</button>
+                        <button class="btn-chart-option">90 Days</button>
+                    </div>
+                </div>
+                <canvas id="qualityTrendChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <!-- Fruit Type Distribution -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Fruit Type Distribution</div>
+                </div>
+                <canvas id="fruitDistributionChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <!-- Quality State Breakdown -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">Quality State Breakdown</div>
+                </div>
+                <canvas id="qualityBreakdownChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <!-- Location Performance -->
+            <div class="chart-card wide">
+                <div class="chart-header">
+                    <div class="chart-title">Location Performance Comparison</div>
+                </div>
+                <canvas id="locationPerformanceChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <!-- Hourly Analysis -->
+            <div class="chart-card wide">
+                <div class="chart-header">
+                    <div class="chart-title">Hourly Quality Analysis Pattern</div>
+                </div>
+                <canvas id="hourlyPatternChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Detailed Table -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <div class="chart-title">Top Fruit Types - Detailed Metrics</div>
+                <button class="btn-chart-option">View All →</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fruit Type</th>
+                        <th>Total Analyzed</th>
+                        <th>Fresh %</th>
+                        <th>Good %</th>
+                        <th>Rotten %</th>
+                        <th>Avg Confidence</th>
+                        <th>Trend</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <span class="fruit-badge">
+                                🍎 Apple
+                            </span>
+                        </td>
+                        <td><strong>4,852</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="quality-indicator fresh"></span>
+                                <strong>89.2%</strong>
+                            </div>
+                        </td>
+                        <td>7.8%</td>
+                        <td>3.0%</td>
+                        <td><strong>96.4%</strong></td>
+                        <td>
+                            <span style="color: var(--success-500); font-weight: 600;">↗ +2.3%</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="fruit-badge">
+                                🍌 Banana
+                            </span>
+                        </td>
+                        <td><strong>3,947</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="quality-indicator warning"></span>
+                                <strong>72.5%</strong>
+                            </div>
+                        </td>
+                        <td>18.2%</td>
+                        <td>9.3%</td>
+                        <td><strong>93.8%</strong></td>
+                        <td>
+                            <span style="color: var(--error-500); font-weight: 600;">↘ -15.1%</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="fruit-badge">
+                                🍊 Orange
+                            </span>
+                        </td>
+                        <td><strong>3,124</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="quality-indicator fresh"></span>
+                                <strong>91.7%</strong>
+                            </div>
+                        </td>
+                        <td>5.8%</td>
+                        <td>2.5%</td>
+                        <td><strong>95.2%</strong></td>
+                        <td>
+                            <span style="color: var(--success-500); font-weight: 600;">↗ +4.2%</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="fruit-badge">
+                                🍇 Grape
+                            </span>
+                        </td>
+                        <td><strong>2,856</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="quality-indicator fresh"></span>
+                                <strong>85.4%</strong>
+                            </div>
+                        </td>
+                        <td>10.2%</td>
+                        <td>4.4%</td>
+                        <td><strong>94.1%</strong></td>
+                        <td>
+                            <span style="color: var(--neutral-500); font-weight: 600;">→ -0.3%</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="fruit-badge">
+                                🍐 Pear
+                            </span>
+                        </td>
+                        <td><strong>2,147</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="quality-indicator fresh"></span>
+                                <strong>88.6%</strong>
+                            </div>
+                        </td>
+                        <td>8.1%</td>
+                        <td>3.3%</td>
+                        <td><strong>92.7%</strong></td>
+                        <td>
+                            <span style="color: var(--success-500); font-weight: 600;">↗ +1.8%</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <span class="fruit-badge">
+                                🍋 Lemon
+                            </span>
+                        </td>
+                        <td><strong>1,621</strong></td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="quality-indicator fresh"></span>
+                                <strong>93.2%</strong>
+                            </div>
+                        </td>
+                        <td>4.8%</td>
+                        <td>2.0%</td>
+                        <td><strong>97.1%</strong></td>
+                        <td>
+                            <span style="color: var(--success-500); font-weight: 600;">↗ +5.7%</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Quality Trend Chart
+        const qualityTrendCtx = document.getElementById('qualityTrendChart').getContext('2d');
+        new Chart(qualityTrendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Feb 19', 'Feb 20', 'Feb 21', 'Feb 22', 'Feb 23', 'Feb 24', 'Feb 25', 'Feb 26'],
+                datasets: [
+                    {
+                        label: 'Fresh',
+                        data: [85, 87, 86, 88, 89, 87, 88, 87],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Good',
+                        data: [10, 9, 10, 8, 7, 9, 8, 9],
+                        borderColor: '#F59E0B',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Rotten',
+                        data: [5, 4, 4, 4, 4, 4, 4, 4],
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Fruit Distribution Chart
+        const fruitDistCtx = document.getElementById('fruitDistributionChart').getContext('2d');
+        new Chart(fruitDistCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Apple', 'Banana', 'Orange', 'Grape', 'Pear', 'Lemon'],
+                datasets: [{
+                    data: [4852, 3947, 3124, 2856, 2147, 1621],
+                    backgroundColor: [
+                        '#EF4444',
+                        '#F59E0B',
+                        '#F97316',
+                        '#8B5CF6',
+                        '#10B981',
+                        '#FCD34D'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        // Quality Breakdown Chart
+        const qualityBreakdownCtx = document.getElementById('qualityBreakdownChart').getContext('2d');
+        new Chart(qualityBreakdownCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Fresh', 'Good', 'Rotten'],
+                datasets: [{
+                    data: [87.3, 8.5, 4.2],
+                    backgroundColor: ['#10B981', '#F59E0B', '#EF4444']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'right'
+                    }
+                }
+            }
+        });
+
+        // Location Performance Chart
+        const locationPerfCtx = document.getElementById('locationPerformanceChart').getContext('2d');
+        new Chart(locationPerfCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Warehouse A', 'Warehouse B', 'Store #1', 'Store #2'],
+                datasets: [
+                    {
+                        label: 'Fresh %',
+                        data: [89, 85, 91, 83],
+                        backgroundColor: '#10B981'
+                    },
+                    {
+                        label: 'Good %',
+                        data: [8, 10, 6, 12],
+                        backgroundColor: '#F59E0B'
+                    },
+                    {
+                        label: 'Rotten %',
+                        data: [3, 5, 3, 5],
+                        backgroundColor: '#EF4444'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true
+                    },
+                    y: {
+                        stacked: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Hourly Pattern Chart
+        const hourlyPatternCtx = document.getElementById('hourlyPatternChart').getContext('2d');
+        new Chart(hourlyPatternCtx, {
+            type: 'bar',
+            data: {
+                labels: ['6 AM', '8 AM', '10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM'],
+                datasets: [{
+                    label: 'Units Analyzed',
+                    data: [420, 850, 1240, 1580, 1450, 980, 650, 380],
+                    backgroundColor: '#0078D4'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+
+            </div>
+            <!-- End Analytics Container -->
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div style="display: flex; align-items: center; gap: 2rem;">
+                    <span style="color: var(--neutral-600);">&copy; 2026 FruitMaster AI</span>
+                    <div class="footer-links">
+                        <a href="#">Documentation</a>
+                        <a href="#">API Status</a>
+                        <a href="#">Support</a>
+                        <a href="#">Privacy Policy</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Sidebar toggle functionality
+        const sidebar = document.querySelector('.sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const mainContent = document.querySelector('.main-content');
+        
+        // Restore sidebar state from localStorage
+        const sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+        if (sidebarCollapsed) {
+            sidebar.classList.add('collapsed');
+        }
+        
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+        
+        // Search shortcut (Ctrl+K)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('.search-bar input').focus();
+            }
+        });
+        
+        // Highlight active page in navigation
+        const currentPage = window.location.pathname.split('/').pop();
+        document.querySelectorAll('.nav-item').forEach(item => {
+            if (item.getAttribute('href') === currentPage) {
+                item.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

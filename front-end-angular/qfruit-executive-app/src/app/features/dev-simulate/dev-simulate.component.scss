@@ -1,0 +1,469 @@
+@import '../../../styles/variables';
+@import '../../../styles/mixins';
+
+.dev-simulate-page {
+  padding: $spacing-2xl;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  @include respond-to('md') {
+    padding: $spacing-lg;
+  }
+}
+
+// ─── Header ────────────────────────────────────────────────────────────────
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-lg;
+  margin-bottom: $spacing-xl;
+}
+
+.header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-md;
+}
+
+.dev-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: white;
+  font-size: $text-xs;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border-radius: $radius-full;
+  white-space: nowrap;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  font-size: $text-2xl;
+  font-weight: 700;
+  color: $text-primary;
+  margin: 0 0 $spacing-xs;
+
+  .material-symbols-outlined {
+    color: #7c3aed;
+    font-size: 28px;
+  }
+}
+
+.page-subtitle {
+  font-size: $text-sm;
+  color: $text-secondary;
+  margin: 0;
+}
+
+// ─── Info Banner ────────────────────────────────────────────────────────────
+
+.info-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-lg;
+  background: rgba(124, 58, 237, 0.06);
+  border: 1px solid rgba(124, 58, 237, 0.2);
+  border-left: 4px solid #7c3aed;
+  border-radius: $radius-lg;
+  margin-bottom: $spacing-xl;
+  font-size: $text-sm;
+  color: $text-secondary;
+
+  .material-symbols-outlined {
+    color: #7c3aed;
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  strong {
+    color: $text-primary;
+  }
+}
+
+// ─── Layout Grid ────────────────────────────────────────────────────────────
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  gap: $spacing-xl;
+  align-items: start;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ─── Card ────────────────────────────────────────────────────────────────────
+
+.card {
+  background: white;
+  border: 1px solid $border-color;
+  border-radius: $radius-xl;
+  padding: $spacing-xl;
+  margin-bottom: $spacing-lg;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-lg;
+
+  .material-symbols-outlined {
+    color: #7c3aed;
+    font-size: 22px;
+  }
+
+  h2 {
+    font-size: $text-base;
+    font-weight: 600;
+    color: $text-primary;
+    margin: 0;
+  }
+}
+
+// ─── Store Options ──────────────────────────────────────────────────────────
+
+.store-options {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.store-option {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  padding: $spacing-md;
+  border: 2px solid $border-color;
+  border-radius: $radius-lg;
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  input[type="radio"] {
+    display: none;
+  }
+
+  &:hover {
+    border-color: #a78bfa;
+    background: rgba(124, 58, 237, 0.03);
+  }
+
+  &.selected {
+    border-color: #7c3aed;
+    background: rgba(124, 58, 237, 0.05);
+  }
+
+  &.placeholder {
+    opacity: 0.7;
+  }
+}
+
+.store-option-content {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  flex: 1;
+}
+
+.store-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.store-name {
+  font-size: $text-sm;
+  font-weight: 600;
+  color: $text-primary;
+}
+
+.store-scenario-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: $text-xs;
+  color: #7c3aed;
+  font-weight: 500;
+  margin-top: 2px;
+
+  &.placeholder-tag {
+    color: $text-secondary;
+  }
+}
+
+.placeholder-label {
+  background: $bg-tertiary;
+  color: $text-secondary;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: $radius-full;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+// ─── Scenario Card ──────────────────────────────────────────────────────────
+
+.scenario-card {
+  border-left: 4px solid #7c3aed;
+
+  &.scenario-placeholder {
+    border-left-color: $border-color;
+    opacity: 0.8;
+  }
+}
+
+.scenario-desc {
+  font-size: $text-sm;
+  color: $text-secondary;
+  line-height: 1.6;
+  margin: 0 0 $spacing-lg;
+}
+
+.state-row {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-lg;
+}
+
+.state-label {
+  font-size: $text-xs;
+  font-weight: 600;
+  color: $text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.state-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: $radius-full;
+  font-size: $text-xs;
+  font-weight: 600;
+
+  &.state-crisis {
+    background: rgba(239, 68, 68, 0.1);
+    color: $error-600;
+  }
+
+  &.state-triggered {
+    background: rgba(245, 158, 11, 0.1);
+    color: #b45309;
+  }
+
+  &.state-resolved {
+    background: rgba(16, 185, 129, 0.1);
+    color: #047857;
+  }
+
+  &.state-placeholder {
+    background: $bg-tertiary;
+    color: $text-secondary;
+  }
+}
+
+.state-icon {
+  font-size: 14px !important;
+}
+
+.scenario-steps {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $text-xs;
+  color: $text-secondary;
+  padding: $spacing-xs $spacing-sm;
+  border-radius: $radius-md;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+    color: $border-color;
+  }
+
+  &.step-active {
+    background: rgba(124, 58, 237, 0.06);
+    color: $text-primary;
+    font-weight: 500;
+
+    .material-symbols-outlined {
+      color: #7c3aed;
+    }
+  }
+}
+
+// ─── Upload Zone ────────────────────────────────────────────────────────────
+
+.upload-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  border: 2px dashed $border-color;
+  border-radius: $radius-xl;
+  padding: $spacing-2xl;
+  text-align: center;
+  transition: all 0.2s ease;
+  cursor: default;
+
+  &:hover,
+  &.dragging {
+    border-color: #a78bfa;
+    background: rgba(124, 58, 237, 0.03);
+  }
+}
+
+.upload-icon {
+  font-size: 56px !important;
+  color: #c4b5fd;
+  margin-bottom: $spacing-md;
+}
+
+.upload-primary {
+  font-size: $text-base;
+  font-weight: 600;
+  color: $text-primary;
+  margin: 0 0 4px;
+}
+
+.upload-secondary {
+  font-size: $text-sm;
+  color: $text-secondary;
+  margin: 0 0 $spacing-md;
+}
+
+.btn-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-xs;
+  padding: $spacing-sm $spacing-lg;
+  background: white;
+  border: 1px solid #a78bfa;
+  border-radius: $radius-lg;
+  color: #7c3aed;
+  font-size: $text-sm;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-bottom: $spacing-md;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: rgba(124, 58, 237, 0.06);
+    border-color: #7c3aed;
+  }
+}
+
+.upload-hint {
+  font-size: $text-xs;
+  color: $text-secondary;
+  margin: 0;
+}
+
+// ─── Video Preview ──────────────────────────────────────────────────────────
+
+.video-preview {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.video-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $text-sm;
+  color: $text-primary;
+  font-weight: 500;
+  overflow: hidden;
+
+  .material-symbols-outlined {
+    color: #7c3aed;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+}
+
+.file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 300px;
+}
+
+.btn-clear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid $border-color;
+  border-radius: $radius-md;
+  background: white;
+  color: $text-secondary;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+
+  &:hover {
+    background: $bg-tertiary;
+    color: $text-primary;
+  }
+}
+
+.video-player {
+  width: 100%;
+  border-radius: $radius-lg;
+  background: #0f172a;
+  max-height: 480px;
+}
+
+.video-note {
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+  font-size: $text-xs;
+  color: $text-secondary;
+  padding: $spacing-sm;
+  background: $bg-tertiary;
+  border-radius: $radius-md;
+
+  .material-symbols-outlined {
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+}

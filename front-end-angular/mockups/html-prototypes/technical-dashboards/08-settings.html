@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --error-500: #EF4444;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--neutral-50);
+            color: var(--neutral-700);
+        }
+
+        .settings-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .settings-sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--neutral-200);
+            padding: 2rem 0;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-header p {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+        }
+
+        .settings-nav {
+            list-style: none;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section-title {
+            padding: 0 1.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--neutral-500);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--neutral-600);
+            text-decoration: none;
+            transition: all 150ms ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: var(--neutral-50);
+            color: var(--neutral-900);
+        }
+
+        .nav-link.active {
+            background: rgba(0, 120, 212, 0.1);
+            color: var(--primary-500);
+            border-right: 3px solid var(--primary-500);
+        }
+
+        .settings-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .content-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h2 {
+            font-size: 2rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--neutral-500);
+        }
+
+        .settings-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--neutral-100);
+        }
+
+        .section-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--neutral-900);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setting-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--neutral-100);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+        }
+
+        .setting-info {
+            flex: 1;
+        }
+
+        .setting-label {
+            font-weight: 600;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .setting-description {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+        }
+
+        .setting-control {
+            margin-left: 2rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--neutral-300);
+            transition: 0.3s;
+            border-radius: 28px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary-500);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 150ms ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--neutral-300);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+            cursor: pointer;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary-500);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--neutral-700);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-helper {
+            font-size: 0.875rem;
+            color: var(--neutral-500);
+            margin-top: 0.375rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-500);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: #0063B1;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--neutral-700);
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--neutral-300);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary-500);
+            color: var(--primary-500);
+        }
+
+        .btn-danger {
+            background: var(--error-500);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 150ms ease;
+        }
+
+        .btn-danger:hover {
+            background: #DC2626;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--neutral-100);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-500), #00A7E1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            font-weight: 700;
+        }
+
+        .profile-section {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            padding: 1.5rem;
+            background: var(--neutral-50);
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-info h3 {
+            font-size: 1.25rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-info p {
+            color: var(--neutral-500);
+            font-size: 0.875rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .badge.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success-500);
+        }
+
+        .badge.warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning-500);
+        }
+
+        .danger-zone {
+            background: rgba(239, 68, 68, 0.05);
+            border: 2px solid rgba(239, 68, 68, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .danger-zone h3 {
+            color: var(--error-500);
+            font-size: 1.125rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .danger-zone p {
+            color: var(--neutral-600);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="settings-container">
+        <!-- Sidebar -->
+        <div class="settings-sidebar">
+            <div class="sidebar-header">
+                <h1>Settings</h1>
+                <p>Manage your preferences</p>
+            </div>
+            <nav>
+                <ul class="settings-nav">
+                    <li class="nav-section">
+                        <div class="nav-section-title">Account</div>
+                        <a href="#" class="nav-link active">
+                            <span class="material-symbols-outlined">person</span>
+                            Profile
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">security</span>
+                            Security
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">notifications</span>
+                            Notifications
+                        </a>
+                    </li>
+                    <li class="nav-section">
+                        <div class="nav-section-title">Application</div>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">palette</span>
+                            Appearance
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">language</span>
+                            Language & Region
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">devices</span>
+                            Devices
+                        </a>
+                    </li>
+                    <li class="nav-section">
+                        <div class="nav-section-title">Processing</div>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">tune</span>
+                            Default Settings
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">psychology</span>
+                            AI Configuration
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">storage</span>
+                            Storage & Backup
+                        </a>
+                    </li>
+                    <li class="nav-section">
+                        <div class="nav-section-title">Organization</div>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">groups</span>
+                            Team Members
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">admin_panel_settings</span>
+                            Roles & Permissions
+                        </a>
+                        <a href="#" class="nav-link">
+                            <span class="material-symbols-outlined">receipt_long</span>
+                            Billing
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Content -->
+        <div class="settings-content">
+            <div class="content-wrapper">
+                <div class="page-header">
+                    <h2>Profile Settings</h2>
+                    <p>Manage your personal information and preferences</p>
+                </div>
+
+                <!-- Profile Section -->
+                <div class="settings-section">
+                    <div class="profile-section">
+                        <div class="profile-avatar">JD</div>
+                        <div class="profile-info">
+                            <h3>John Doe</h3>
+                            <p>john.doe@fruitmaster.com</p>
+                            <span class="badge success">Administrator</span>
+                        </div>
+                        <div style="margin-left: auto;">
+                            <button class="btn-secondary">Change Avatar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <span class="material-symbols-outlined">badge</span>
+                            Personal Information
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-input" value="John Doe" placeholder="Enter your full name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" value="john.doe@fruitmaster.com" placeholder="your.email@example.com">
+                            <div class="form-helper">This email will be used for notifications and account recovery</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" value="+1 (555) 123-4567" placeholder="+1 (555) 000-0000">
+                            <div class="form-helper">Required for SMS alert notifications</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Job Title</label>
+                            <input type="text" class="form-input" value="Quality Manager" placeholder="Your role">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Location</label>
+                            <select class="form-select">
+                                <option>Warehouse A - Main</option>
+                                <option>Warehouse B - North</option>
+                                <option>Store #1 - Downtown</option>
+                                <option>Store #2 - Suburb</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn-primary">
+                            <span class="material-symbols-outlined">save</span>
+                            Save Changes
+                        </button>
+                        <button class="btn-secondary">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Preferences -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <span class="material-symbols-outlined">settings_suggest</span>
+                            Preferences
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Email Notifications</div>
+                                <div class="setting-description">Receive email alerts for important events</div>
+                            </div>
+                            <div class="setting-control">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">SMS Notifications</div>
+                                <div class="setting-description">Get SMS for critical alerts</div>
+                            </div>
+                            <div class="setting-control">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Weekly Summary</div>
+                                <div class="setting-description">Receive weekly performance summary</div>
+                            </div>
+                            <div class="setting-control">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Auto-Process Videos</div>
+                                <div class="setting-description">Automatically start processing after upload</div>
+                            </div>
+                            <div class="setting-control">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <div class="setting-label">Dark Mode</div>
+                                <div class="setting-description">Use dark theme for the interface</div>
+                            </div>
+                            <div class="setting-control">
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Default Processing Settings -->
+                <div class="settings-section">
+                    <div class="section-header">
+                        <div class="section-title">
+                            <span class="material-symbols-outlined">tune</span>
+                            Default Processing Settings
+                        </div>
+                    </div>
+                    <div class="setting-group">
+                        <div class="form-group">
+                            <label class="form-label">Default Sampling Rate</label>
+                            <select class="form-select">
+                                <option>Every 15 frames</option>
+                                <option selected>Every 30 frames (recommended)</option>
+                                <option>Every 60 frames</option>
+                                <option>Every 120 frames</option>
+                            </select>
+                            <div class="form-helper">Higher sampling rates increase processing time but improve accuracy</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Confidence Threshold</label>
+                            <select class="form-select">
+                                <option>5% - Very Sensitive</option>
+                                <option selected>10% - Recommended</option>
+                                <option>20% - Moderate</option>
+                                <option>30% - Conservative</option>
+                            </select>
+                            <div class="form-helper">Lower thresholds detect more potential issues but may increase false positives</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Processing Priority</label>
+                            <select class="form-select">
+                                <option>Low (slower, cheaper)</option>
+                                <option selected>Normal</option>
+                                <option>High (faster, priority queue)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Default Output Folder</label>
+                            <input type="text" class="form-input" value="hybrid_output" placeholder="Folder name">
+                        </div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn-primary">
+                            <span class="material-symbols-outlined">save</span>
+                            Save Defaults
+                        </button>
+                        <button class="btn-secondary">Reset to System Defaults</button>
+                    </div>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="settings-section">
+                    <div class="danger-zone">
+                        <h3>Danger Zone</h3>
+                        <p>These actions are irreversible. Please proceed with caution.</p>
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="btn-danger">
+                                <span class="material-symbols-outlined">delete_forever</span>
+                                Delete All Data
+                            </button>
+                            <button class="btn-danger">
+                                <span class="material-symbols-outlined">no_accounts</span>
+                                Deactivate Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Save changes simulation
+        document.querySelectorAll('.btn-primary').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (btn.textContent.includes('Save')) {
+                    btn.style.background = '#10B981';
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span>Saved!';
+                    setTimeout(() => {
+                        btn.style.background = '';
+                        btn.innerHTML = originalText;
+                    }, 2000);
+                }
+            });
+        });
+
+        // Toggle switches
+        document.querySelectorAll('.toggle-switch input').forEach(toggle => {
+            toggle.addEventListener('change', () => {
+                console.log('Setting toggled:', toggle.checked);
+            });
+        });
+    </script>
+</body>
+</html>

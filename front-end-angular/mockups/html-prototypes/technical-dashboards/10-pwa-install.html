@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitMaster - Install App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-500: #0078D4;
+            --success-500: #10B981;
+            --warning-500: #F59E0B;
+            --neutral-50: #F9FAFB;
+            --neutral-100: #F3F4F6;
+            --neutral-200: #E5E7EB;
+            --neutral-300: #D1D5DB;
+            --neutral-500: #6B7280;
+            --neutral-600: #4B5563;
+            --neutral-700: #374151;
+            --neutral-900: #111827;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .pwa-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header-banner {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .app-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary-500), #00A7E1);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 64px;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 120, 212, 0.3);
+        }
+
+        .header-banner h1 {
+            font-size: 2.5rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-banner p {
+            font-size: 1.25rem;
+            color: var(--neutral-500);
+            margin-bottom: 2rem;
+        }
+
+        .btn-install-large {
+            background: linear-gradient(135deg, var(--primary-500) 0%, #00A7E1 100%);
+            color: white;
+            padding: 1.25rem 3rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 200ms ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 8px 24px rgba(0, 120, 212, 0.3);
+        }
+
+        .btn-install-large:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0, 120, 212, 0.4);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 200ms ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            width: 72px;
+            height: 72px;
+            background: linear-gradient(135deg, rgba(0, 120, 212, 0.1), rgba(0, 167, 225, 0.1));
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            font-size: 36px;
+            color: var(--primary-500);
+        }
+
+        .feature-card h3 {
+            font-size: 1.25rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--neutral-600);
+            line-height: 1.6;
+        }
+
+        .installation-guide {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .guide-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .guide-header h2 {
+            font-size: 2rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .guide-header p {
+            color: var(--neutral-500);
+            font-size: 1.125rem;
+        }
+
+        .platform-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.875rem 2rem;
+            border: 2px solid var(--neutral-200);
+            background: white;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 200ms ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-500);
+            color: white;
+            border-color: var(--primary-500);
+        }
+
+        .tab-btn:hover:not(.active) {
+            border-color: var(--primary-500);
+        }
+
+        .installation-steps {
+            display: none;
+        }
+
+        .installation-steps.active {
+            display: block;
+        }
+
+        .step {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+            align-items: start;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-500), #00A7E1);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(0, 120, 212, 0.3);
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-content h3 {
+            font-size: 1.25rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.75rem;
+        }
+
+        .step-content p {
+            color: var(--neutral-600);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .step-screenshot {
+            background: var(--neutral-100);
+            border: 2px solid var(--neutral-200);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            text-align: center;
+            color: var(--neutral-500);
+            font-style: italic;
+        }
+
+        .benefits-section {
+            background: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .benefits-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .benefits-header h2 {
+            font-size: 2rem;
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .benefits-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .benefit-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--neutral-50);
+            border-radius: 12px;
+            border-left: 4px solid var(--success-500);
+        }
+
+        .benefit-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--success-500);
+            font-size: 24px;
+        }
+
+        .benefit-content h4 {
+            color: var(--neutral-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .benefit-content p {
+            color: var(--neutral-600);
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .cta-section {
+            background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .cta-section h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-section p {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+        }
+
+        .btn-white {
+            background: white;
+            color: #667EEA;
+            padding: 1.25rem 3rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 200ms ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-white:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(255, 255, 255, 0.3);
+        }
+
+        .offline-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.2);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 24px;
+            font-weight: 600;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            .header-banner {
+                padding: 2rem;
+            }
+
+            .header-banner h1 {
+                font-size: 1.75rem;
+            }
+
+            .step {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="pwa-container">
+        <!-- Header Banner -->
+        <div class="header-banner">
+            <div class="app-icon">🍎</div>
+            <h1>Install FruitMaster</h1>
+            <p>Access your quality dashboard anywhere, even offline</p>
+            <button class="btn-install-large" id="installBtn">
+                <span class="material-symbols-outlined">download</span>
+                Install App Now
+            </button>
+        </div>
+
+        <!-- Features Grid -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <span class="material-symbols-outlined">offline_bolt</span>
+                </div>
+                <h3>Works Offline</h3>
+                <p>Access your data and continue working even without internet connection</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <span class="material-symbols-outlined">bolt</span>
+                </div>
+                <h3>Lightning Fast</h3>
+                <p>Native app performance with instant load times and smooth animations</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <span class="material-symbols-outlined">notifications_active</span>
+                </div>
+                <h3>Push Notifications</h3>
+                <p>Real-time alerts for critical quality issues, even when app is closed</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <span class="material-symbols-outlined">security</span>
+                </div>
+                <h3>Secure & Private</h3>
+                <p>Enterprise-grade security with encrypted local data storage</p>
+            </div>
+        </div>
+
+        <!-- Installation Guide -->
+        <div class="installation-guide">
+            <div class="guide-header">
+                <h2>How to Install</h2>
+                <p>Choose your platform and follow the simple steps</p>
+            </div>
+
+            <!-- Platform Tabs -->
+            <div class="platform-tabs">
+                <button class="tab-btn active" data-platform="chrome">
+                    <svg width="24" height="24" viewBox="0 0 24 24"><path fill="currentColor" d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm.09 2.183c-1.242 0-2.411.232-3.497.653L12 8.5l5.657 9.8c1.463-1.426 2.385-3.394 2.385-5.608 0-4.268-3.456-7.724-7.724-7.724zm-8.28 4.023C2.554 7.533 2.1 9.23 2.1 11c0 1.77.454 3.467 1.245 4.794L9 6.5zm16.38 0L14.535 15.794l5.545 9.611c1.791-1.327 3.22-3.171 3.95-5.294z"/></svg>
+                    Chrome / Edge
+                </button>
+                <button class="tab-btn" data-platform="safari">
+                    <span class="material-symbols-outlined">phone_iphone</span>
+                    iOS / Safari
+                </button>
+                <button class="tab-btn" data-platform="android">
+                    <span class="material-symbols-outlined">phone_android</span>
+                    Android
+                </button>
+            </div>
+
+            <!-- Chrome/Edge Steps -->
+            <div class="installation-steps active" id="chrome-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Open the Menu</h3>
+                        <p>Click the three-dot menu icon (⋮) in the top-right corner of your browser.</p>
+                        <div class="step-screenshot">📸 Screenshot: Browser menu location</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Find "Install App"</h3>
+                        <p>Look for "Install FruitMaster" or "Install app" option in the menu. You may also see an install icon in the address bar.</p>
+                        <div class="step-screenshot">📸 Screenshot: Install option in menu</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Click Install</h3>
+                        <p>Click the install button and confirm the installation. The app will be added to your desktop or app drawer.</p>
+                        <div class="step-screenshot">📸 Screenshot: Install confirmation dialog</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Launch & Enjoy!</h3>
+                        <p>Find the FruitMaster icon on your desktop or in your applications. Launch it like any native app!</p>
+                        <div class="step-screenshot">🎉 You're all set! Start monitoring fruit quality.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- iOS/Safari Steps -->
+            <div class="installation-steps" id="safari-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Open Share Menu</h3>
+                        <p>Tap the Share button (square with arrow pointing up) at the bottom of Safari.</p>
+                        <div class="step-screenshot">📸 Screenshot: Safari share button</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Add to Home Screen</h3>
+                        <p>Scroll down and tap "Add to Home Screen" from the list of options.</p>
+                        <div class="step-screenshot">📸 Screenshot: Add to Home Screen option</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Name Your App</h3>
+                        <p>Edit the app name if desired (defaults to "FruitMaster"), then tap "Add" in the top-right corner.</p>
+                        <div class="step-screenshot">📸 Screenshot: Name confirmation screen</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Launch from Home Screen</h3>
+                        <p>Find the FruitMaster icon on your home screen and tap to open. Works just like a native app!</p>
+                        <div class="step-screenshot">🎉 Installed! Tap the icon to start.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Android Steps -->
+            <div class="installation-steps" id="android-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Look for Install Banner</h3>
+                        <p>Chrome will show an "Add to Home screen" banner at the bottom. Tap it.</p>
+                        <div class="step-screenshot">📸 Screenshot: Install banner on Android</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Or Use Menu</h3>
+                        <p>If banner doesn't appear, tap the three-dot menu and select "Add to Home screen" or "Install app".</p>
+                        <div class="step-screenshot">📸 Screenshot: Menu options</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Confirm Installation</h3>
+                        <p>Review the app details and tap "Install" or "Add" to confirm.</p>
+                        <div class="step-screenshot">📸 Screenshot: Install confirmation</div>
+                    </div>
+                </div>
+
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Open from App Drawer</h3>
+                        <p>Find FruitMaster in your app drawer alongside your other apps. Launch and start using!</p>
+                        <div class="step-screenshot">🎉 Ready to go! App is now installed.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="benefits-section">
+            <div class="benefits-header">
+                <h2>Why Install the App?</h2>
+            </div>
+            <div class="benefits-list">
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <span class="material-symbols-outlined">speed</span>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Faster Performance</h4>
+                        <p>Optimized loading and caching for instant access to your quality data</p>
+                    </div>
+                </div>
+
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <span class="material-symbols-outlined">offline_pin</span>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Offline Access</h4>
+                        <p>View reports and analytics even when you're not connected to the internet</p>
+                    </div>
+                </div>
+
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <span class="material-symbols-outlined">desktop_windows</span>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Native Experience</h4>
+                        <p>Runs in its own window without browser tabs cluttering your workspace</p>
+                    </div>
+                </div>
+
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <span class="material-symbols-outlined">storage</span>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Data Efficiency</h4>
+                        <p>Smart caching reduces data usage and improves battery life on mobile</p>
+                    </div>
+                </div>
+
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <span class="material-symbols-outlined">campaign</span>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Real-Time Alerts</h4>
+                        <p>Get instant push notifications for critical quality issues</p>
+                    </div>
+                </div>
+
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <span class="material-symbols-outlined">update</span>
+                    </div>
+                    <div class="benefit-content">
+                        <h4>Auto Updates</h4>
+                        <p>Always stay up-to-date with the latest features automatically</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="cta-section">
+            <h2>Ready to Get Started?</h2>
+            <p>Install FruitMaster now and take your quality monitoring to the next level</p>
+            <button class="btn-white" id="installBtn2">
+                <span class="material-symbols-outlined">download</span>
+                Install App
+            </button>
+            <div class="offline-badge">
+                <span class="material-symbols-outlined">check_circle</span>
+                Works offline • No app store required
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Platform tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all tabs
+                document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.installation-steps').forEach(s => s.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                btn.classList.add('active');
+                const platform = btn.dataset.platform;
+                document.getElementById(platform + '-steps').classList.add('active');
+            });
+        });
+
+        // Install button functionality
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('PWA install prompt available');
+        });
+
+        document.querySelectorAll('[id^="installBtn"]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User response: ${outcome}`);
+                    deferredPrompt = null;
+                } else {
+                    alert('PWA installation is available! Look for the install icon in your browser\'s address bar or menu.');
+                }
+            });
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('PWA was installed');
+            alert('✅ FruitMaster has been installed successfully! You can now access it from your home screen or applications.');
+        });
+    </script>
+</body>
+</html>

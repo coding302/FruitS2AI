@@ -1,0 +1,37 @@
+# ============================================================
+# FruitMaster - Dépendances Python (deploy-ready)
+# Install: pip install -r requirements.txt
+# ============================================================
+
+# ---- Core (obligatoires) ----
+streamlit>=1.28.0,<3.0
+pandas>=1.5.0
+numpy>=1.21.0,<2.0
+python-dotenv>=1.0.0
+
+# ---- Vision & Vidéo ----
+opencv-python-headless>=4.5.0
+# FFmpeg: binaire système (Dockerfile installe ffmpeg; local: apt install ffmpeg / winget install ffmpeg)
+
+# ---- Azure (détection + GPT-4o) ----
+azure-core>=1.26.0
+azure-ai-vision-imageanalysis>=1.0.0
+streamlit-webrtc
+openai>=1.0.0
+
+# ---- Azure Search (recherche cognitive) ----
+azure-search-documents>=11.4.0
+
+# ---- Visualisation & Rapports ----
+plotly>=5.14.0
+reportlab>=4.0.0
+
+# ---- Excel (hybrid_results.xlsx) ----
+openpyxl>=3.0.0
+
+# ---- YOLO + BoT-SORT (optionnel, pour détection live et tracking) ----
+# ultralytics>=8.0.0  # Décommenter si YOLO/BoT-SORT requis
+
+# ---- Email (alertes) ----
+sendgrid>=6.11.0
+#   twilio>=8.0.0

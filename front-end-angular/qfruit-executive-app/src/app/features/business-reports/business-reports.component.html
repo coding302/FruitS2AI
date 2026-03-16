@@ -1,0 +1,190 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="5" [doneSteps]="[1, 2, 3, 4]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<div class="page-content">
+  <div *ngIf="service.reportsLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement des rapports...</p>
+  </div>
+
+  <div *ngIf="service.reportsError()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.reportsError() }}</p>
+    <button class="btn-primary" (click)="service.loadBusinessReports()">R&eacute;essayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.reportsLoading() && !service.reportsError()">
+
+    <!-- Period Selector -->
+    <div class="period-bar">
+      <div class="period-tabs">
+        <button class="period-tab" [class.active]="activePeriod() === 'week'" (click)="activePeriod.set('week')">Semaine</button>
+        <button class="period-tab" [class.active]="activePeriod() === 'month'" (click)="activePeriod.set('month')">Mois</button>
+        <button class="period-tab" [class.active]="activePeriod() === 'quarter'" (click)="activePeriod.set('quarter')">Trimestre</button>
+      </div>
+      <div class="period-label">
+        P&eacute;riode : <strong>1 F&eacute;v &mdash; 28 F&eacute;v 2026</strong>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="summary-grid">
+      <div *ngFor="let card of summaryCards()" class="summary-card" [ngClass]="card.color">
+        <div class="summary-label">{{ card.label }}</div>
+        <div class="summary-value">{{ card.value }}</div>
+        <div class="summary-detail">{{ card.detail }}</div>
+      </div>
+    </div>
+
+    <!-- Impact Stories Section Header -->
+    <div class="section-header">
+      <span class="material-symbols-outlined" style="color: #10B981;">auto_stories</span>
+      <span>Interventions &amp; R&eacute;sultats Mesur&eacute;s</span>
+    </div>
+    <p class="section-subtitle">
+      Chaque intervention ci-dessous a &eacute;t&eacute; d&eacute;clench&eacute;e par une d&eacute;tection cam&eacute;ra IA.
+      Les m&eacute;triques &laquo;&nbsp;avant / apr&egrave;s&nbsp;&raquo; sont v&eacute;rifi&eacute;es par le m&ecirc;me syst&egrave;me de vision &mdash;
+      m&ecirc;me cam&eacute;ra, m&ecirc;me algorithme, m&ecirc;me seuils. Les estimations financi&egrave;res restent conservatrices.
+    </p>
+
+    <!-- Impact Stories -->
+    <div class="impact-stories">
+      <div *ngFor="let story of service.stories()" class="story-card">
+        <!-- Header -->
+        <div class="story-header">
+          <div class="story-title-block">
+            <h3>
+              <span class="material-symbols-outlined" [style.color]="getStoryIcon(story).iconColor">{{ getStoryIcon(story).iconName }}</span>
+              <span>{{ story.title }}</span>
+            </h3>
+            <div class="story-meta">
+              <span *ngFor="let m of getStoryMeta(story)">
+                <span class="material-symbols-outlined">{{ m.icon }}</span> {{ m.text }}
+              </span>
+            </div>
+          </div>
+          <span class="story-outcome-badge" [ngClass]="getStoryBadge(story).cls">
+            <span class="material-symbols-outlined" style="font-size: 0.875rem;">{{ getStoryBadge(story).icon }}</span>
+            {{ getStoryBadge(story).text }}
+          </span>
+        </div>
+
+        <!-- Body -->
+        <div class="story-body">
+          <div class="story-timeline">
+            <div class="timeline-phase">
+              <div class="phase-label">
+                <span class="dot red"></span>
+                <span>{{ story.before?.label }}</span>
+              </div>
+              <div class="phase-metrics">
+                <div *ngFor="let row of story.before?.metrics" class="phase-row">
+                  <span class="phase-row-label">{{ row.label }}</span>
+                  <span class="phase-row-value" [ngClass]="row.cls">{{ row.value }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="timeline-phase">
+              <div class="phase-label">
+                <span class="dot" [ngClass]="getAfterDotCls(story)"></span>
+                <span>{{ story.after?.label }}</span>
+              </div>
+              <div class="phase-metrics">
+                <div *ngFor="let row of story.after?.metrics" class="phase-row">
+                  <span class="phase-row-label">{{ row.label }}</span>
+                  <span class="phase-row-value" [ngClass]="row.cls">{{ row.value }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="story-narrative" [innerHTML]="story.narrative"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="story-footer">
+          <div class="story-action">
+            <span class="material-symbols-outlined">{{ story.footer?.actionIcon }}</span>
+            <span [innerHTML]="story.footer?.actionText"></span>
+          </div>
+          <div class="story-savings">
+            <span class="material-symbols-outlined">savings</span>
+            {{ story.footer?.savingsText }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Weekly Performance Table -->
+    <div class="weekly-section">
+      <div class="weekly-header">
+        <h3>
+          <span class="material-symbols-outlined">calendar_month</span>
+          <span>&Eacute;volution Hebdomadaire &mdash; F&eacute;vrier 2026</span>
+        </h3>
+      </div>
+      <table class="weekly-table">
+        <thead>
+          <tr>
+            <th>P&eacute;riode</th>
+            <th>Interventions</th>
+            <th>Temps R&eacute;ponse</th>
+            <th>Qualit&eacute; Moy.</th>
+            <th>Densit&eacute; Moy.</th>
+            <th>Alertes R&eacute;solues</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let w of weeklyRows()" [class.week-highlight]="w.highlight">
+            <td>{{ w.period }}</td>
+            <td [innerHTML]="w.interventions"></td>
+            <td [innerHTML]="w.responseTime"></td>
+            <td [innerHTML]="w.quality"></td>
+            <td [innerHTML]="w.density"></td>
+            <td>{{ w.resolved }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Savings Estimate -->
+    <div class="savings-section">
+      <div class="savings-header">
+        <span class="material-symbols-outlined" style="color: #10B981; font-size: 1.5rem;">account_balance</span>
+        <h3>Estimation Conservatrice &mdash; Co&ucirc;ts &Eacute;vit&eacute;s (F&eacute;vrier 2026)</h3>
+      </div>
+      <div class="savings-grid">
+        <div *ngFor="let s of savingsItems()" class="savings-item">
+          <div class="savings-item-label">{{ s.label }}</div>
+          <div class="savings-item-value">{{ s.value }}</div>
+          <div class="savings-item-note">{{ s.note }}</div>
+        </div>
+      </div>
+      <div class="savings-caveat">
+        Ces estimations sont bas&eacute;es sur les d&eacute;tections cam&eacute;ra IA crois&eacute;es avec des benchmarks retail
+        (revenus section, co&ucirc;ts unitaires). Elles ne sont pas v&eacute;rifi&eacute;es contre les donn&eacute;es POS ou comptables.
+        En Phase 2, la corr&eacute;lation avec les ventes r&eacute;elles permettra de remplacer ces fourchettes par des mesures exactes.
+        Nous pr&eacute;f&eacute;rons sous-estimer que surpromettre.
+      </div>
+    </div>
+
+    <!-- Next Step Navigation -->
+    <div class="next-step-banner">
+      <div class="next-step-content">
+        <span class="material-symbols-outlined">share</span>
+        <div>
+          <h3>Étape Suivante : Propager les Bonnes Pratiques</h3>
+          <p>Voir les leçons validées et suivre leur adoption à travers le réseau</p>
+        </div>
+      </div>
+      <a class="btn-next-step" routerLink="/best-practices">
+        Voir Bonnes Pratiques
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </a>
+    </div>
+
+  </ng-container>
+</div>

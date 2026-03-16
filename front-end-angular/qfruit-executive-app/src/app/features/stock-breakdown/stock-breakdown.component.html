@@ -1,0 +1,118 @@
+<!-- Workflow Pipeline Bar -->
+<app-workflow-bar [activeStep]="2" [doneSteps]="[1]"></app-workflow-bar>
+
+<!-- Breadcrumb -->
+<app-breadcrumb [crumbs]="breadcrumbs"></app-breadcrumb>
+
+<!-- Stock Breakdown -->
+<div class="page-content">
+  <div *ngIf="service.stockLoading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Chargement de l&apos;analyse stock...</p>
+  </div>
+
+  <div *ngIf="service.stockError()" class="error-state">
+    <span class="material-symbols-outlined">error</span>
+    <p>{{ service.stockError() }}</p>
+    <button class="btn-primary" (click)="service.loadStockBreakdown()">Réessayer</button>
+  </div>
+
+  <ng-container *ngIf="!service.stockLoading() && !service.stockError()">
+    <!-- Aggregate Summary Cards (4-column grid with colored borders) -->
+    <div class="aggregate-summary" *ngIf="service.stockKpis() as kpis">
+      <div class="summary-card success">
+        <div class="summary-label">Densité Stock Moyenne ({{ service.stockEntries().length }} magasins)</div>
+        <div class="summary-value">{{ kpis.avgDensity?.value || 0 }}%</div>
+        <div class="summary-detail">Seuil cible : ≥ {{ kpis.avgDensity?.target || 75 }}%</div>
+      </div>
+      <div class="summary-card error">
+        <div class="summary-label">Sections avec Rayons Vides</div>
+        <div class="summary-value">{{ kpis.emptyShelves?.count || 0 }}</div>
+        <div class="summary-detail">Sur {{ kpis.emptyShelves?.totalSections || 0 }} sections totales ({{ getEmptyPercentage() }}%)</div>
+      </div>
+      <div class="summary-card warning">
+        <div class="summary-label">Magasins sous le Seuil</div>
+        <div class="summary-value">{{ kpis.storesBelowThreshold?.count || 0 }} / {{ kpis.storesBelowThreshold?.total || 0 }}</div>
+        <div class="summary-detail">Densité &lt; 75% — réapprovisionnement nécessaire</div>
+      </div>
+      <div class="summary-card info">
+        <div class="summary-label">Couverture Section Moyenne</div>
+        <div class="summary-value">{{ kpis.avgCoverage || 0 }}%</div>
+        <div class="summary-detail">Sections actives avec stock détecté</div>
+      </div>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <h2>
+        <span class="material-symbols-outlined" style="color: var(--warning-500, #D97706);">leaderboard</span>
+        Classement Stock par Magasin
+      </h2>
+      <p>Magasins triés par disponibilité la plus faible — cliquez pour voir le détail</p>
+    </div>
+
+    <!-- Store Ranking Section -->
+    <div class="ranking-section">
+      <div class="ranking-header">
+        <h3>
+          <span class="material-symbols-outlined">sort</span>
+          {{ service.stockEntries().length }} Magasins Marjane
+        </h3>
+        <span class="sort-label">Trié par : Plus faible densité en premier ↓</span>
+      </div>
+
+      <!-- Column Headers -->
+      <div class="column-headers">
+        <div class="col-header">#</div>
+        <div class="col-header">Magasin</div>
+        <div class="col-header">Densité</div>
+        <div class="col-header">Couverture</div>
+        <div class="col-header">Rayons Vides</div>
+        <div class="col-header">Statut</div>
+        <div class="col-header"></div>
+      </div>
+
+      <!-- Store Rows -->
+      <a *ngFor="let entry of service.stockEntries(); let i = index"
+         class="store-row"
+         [class]="getRowStatusClass(entry.status || '')"
+         [routerLink]="['/store', entry.storeId]">
+        <div class="row-rank">{{ entry.rank || i + 1 }}</div>
+        <div class="store-info">
+          <div class="store-name">{{ entry.name }}</div>
+          <div class="store-region">{{ entry.region }}</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-value" [class]="entry.status || ''">{{ entry.density }}%</div>
+          <div class="metric-label">Densité</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-value" [class]="entry.status || ''">{{ entry.coverage }}%</div>
+          <div class="metric-label">Couverture</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-value" [class]="getEmptyShelvesClass(entry.emptyShelves)">{{ entry.emptyShelves }}</div>
+          <div class="metric-label">Sections</div>
+        </div>
+        <div class="metric-cell">
+          <span class="status-badge" [class]="entry.status || ''">{{ getStatusLabel(entry.status || '') }}</span>
+        </div>
+        <div class="row-action">
+          <span>Détail</span>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- AI Insights -->
+    <div *ngIf="service.stockInsights().length" class="insights-grid">
+      <div *ngFor="let insight of service.stockInsights()" class="insight-card">
+        <h4>
+          <span class="material-symbols-outlined" [style.color]="getInsightIconColor(insight.type || '')">{{ insight.icon || 'inventory_2' }}</span>
+          <span>{{ insight.title }}</span>
+        </h4>
+        <p [innerHTML]="insight.description || ''"></p>
+      </div>
+    </div>
+  </ng-container>
+</div>
